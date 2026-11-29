@@ -163,6 +163,10 @@ h1{letter-spacing:-.02em}
 dialog.ai{border:1px solid var(--glb);border-radius:24px;padding:18px;max-width:420px;color:var(--ink);background:light-dark(rgba(255,255,255,.9),rgba(38,32,28,.92));-webkit-backdrop-filter:blur(24px);backdrop-filter:blur(24px)}
 dialog.ai::backdrop{background:rgba(30,18,10,.35)}
 dialog.ai h3{margin:0 0 8px;font:700 19px var(--f-display)}dialog.ai p{margin:0 0 10px;font-size:14.5px}
+#printArea{display:none}
+@media print{@page{size:A4 portrait;margin:10mm}html,body{background:#fff!important;color:#000}body::before{display:none!important}body>*:not(#printArea){display:none!important}
+#printArea{display:block}.pp{width:190mm;height:277mm;overflow:hidden;break-after:page;page-break-after:always}.pp:last-child{break-after:auto;page-break-after:auto}
+.pph{height:8mm;font:8.5pt -apple-system,BlinkMacSystemFont,"Segoe UI",sans-serif;color:#000;display:flex;justify-content:space-between;align-items:center}.pph span{display:flex;align-items:center;white-space:nowrap}.pph span svg{display:inline-block}.pp>svg{display:block}}
 .mkpiece{margin-top:12px;padding-top:12px;border-top:1px solid var(--line);display:grid;gap:6px}
 </style>
 
@@ -255,6 +259,10 @@ dialog.ai h3{margin:0 0 8px;font:700 19px var(--f-display)}dialog.ai p{margin:0 
           </div>
           <div class="svgbox" id="svgbox"></div>
           <p class="hint" id="secNote">10 mm grid. Shaded band is the wall and base at your wall thickness.</p>
+          <div class="row" style="margin-top:10px;justify-content:space-between">
+            <button type="button" class="btn btn--primary" id="printTplBtn">Print cardboard templates</button>
+            <span class="hint" id="tplInfo" style="margin:0"></span>
+          </div>
         </section>
       </div>
 
@@ -271,12 +279,13 @@ dialog.ai h3{margin:0 0 8px;font:700 19px var(--f-display)}dialog.ai p{margin:0 
             <p class="note" style="margin-top: 2px;">Wet sizes to build to, measured up from the bat. The circumference is roughly the coil length for that ring.</p>
           </div>
           <div class="row" id="dlRow">
-            <button type="button" class="btn btn--primary" id="tplBtn">Profile template (.svg)</button>
+            <button type="button" class="btn btn--primary" id="printTplBtn2">Print cardboard templates</button>
+            <button type="button" class="btn" id="tplBtn">Templates (.svg)</button>
             <button type="button" class="btn" id="csvBtn">Coil sheet (.csv)</button>
           </div>
         </div>
         <div class="tablebox"><table id="sheet"></table></div>
-        <p class="note" id="dlNote">The template is the wet corner profile at 1:1. Print it at 100% and check the 100 mm bar before you cut a rib from card or plastic.</p>
+        <p class="note" id="dlNote">Templates are at wet (build) size, 1:1. Print at 100% / “Actual size” and check the 100 mm bar before you cut them from card. Big templates are split over several A4 pages: trim one page along the dashed glue line and lay it over the next.</p>
       </section>
     </main>
   </div>
@@ -710,9 +719,113 @@ dialog.ai h3{margin:0 0 8px;font:700 19px var(--f-display)}dialog.ai p{margin:0 
     $('#sheet').innerHTML = h + '</tbody>';
   }
 
-  function renderAll() { renderSection(); renderStats(); renderSheet(); if (!V.spin) draw3D(); }
+  function renderAll() { renderSection(); renderStats(); renderSheet(); tplInfo(); if (!V.spin) draw3D(); }
 
   /* ---------- downloads ---------- */
+  /* ---------- cardboard templates ---------- */
+  var HUL = function () { return typeof LANG !== 'undefined' && LANG === 'hu'; };
+  var T = function (en, hu) { return HUL() ? hu : en; };
+  function profileAt(m, th) {
+    var zs = [], i, n = 300, ze = m.zEdge(th);
+    for (i = 0; i <= n; i++) zs.push(m.H * i / n);
+    zs.push(ze, m.zN);
+    var sft = Math.min(m.p.soft, ze - 2, m.zN - ze - 2);
+    if (sft > 0.5) for (i = 1; i < 16; i++) zs.push(ze - sft + 2 * sft * i / 16);
+    zs = zs.filter(function (z) { return z >= 0 && z <= m.H; }).sort(function (a, b) { return a - b; });
+    var out = [], last = -1;
+    zs.forEach(function (z) { if (z - last > 1e-6) { out.push([m.r(z, th), z]); last = z; } });
+    return out;
+  }
+  function templateSet() {
+    var k = kWet(), mw = makeModel(scaled(P, k)), tilted = Math.abs(P.tilt) >= 1, faceted = P.facL >= 3 || P.facU >= 3, list;
+    if (tilted) list = [{ kind: 'rib', th: 0, label: T('High side of the edge', 'Az él magas oldala') }, { kind: 'rib', th: Math.PI / 2, label: T('Side, halfway round', 'Oldalt, félúton') }, { kind: 'rib', th: Math.PI, label: T('Low side of the edge', 'Az él alacsony oldala') }];
+    else if (faceted) { var nf = P.facU >= 3 ? P.facU : P.facL;
+      list = [{ kind: 'rib', th: 0, label: T('Through a corner', 'Sarkon át') }, { kind: 'rib', th: Math.PI / nf, label: T('Through the middle of a face', 'Lap közepén át') }, { kind: 'sil', label: T('Full outline', 'Teljes körvonal') }]; }
+    else list = [{ kind: 'rib', th: 0, label: T('Outside rib', 'Külső profilsablon') }, { kind: 'sil', label: T('Full outline', 'Teljes körvonal') }];
+    return { mw: mw, list: list };
+  }
+  function tplParts(t, idx, total, mw) {
+    var H = mw.H, top = 24, side = t.kind === 'rib' ? 8 : 12, foot = 34, parts = [], w, f2 = function (v) { return v.toFixed(2); };
+    var name = ($('#name').value.trim() || T('Vase form', 'Vázaforma')).replace(/[<&>"]/g, '');
+    if (t.kind === 'rib') {
+      var pts = profileAt(mw, t.th), maxR = 0; pts.forEach(function (p) { maxR = Math.max(maxR, p[0]); });
+      var back = maxR + 26, ox = side, poly = pts.map(function (p) { return f2(ox + p[0]) + ',' + f2(top + H - p[1]); });
+      poly.push(f2(ox + back) + ',' + top, f2(ox + back) + ',' + f2(top + H));
+      parts.push('<polygon points="' + poly.join(' ') + '" fill="#f1ebe3" stroke="#000" stroke-width="0.5" stroke-linejoin="round"/>');
+      var ze = mw.zEdge(t.th), re = mw.r(ze, t.th);
+      parts.push('<line x1="' + f2(ox + re + 2) + '" y1="' + f2(top + H - ze) + '" x2="' + f2(ox + back) + '" y2="' + f2(top + H - ze) + '" stroke="#000" stroke-width="0.25" stroke-dasharray="2 1.5"/>');
+      parts.push('<text x="' + f2(ox + back - 3) + '" y="' + f2(top + H - ze - 2) + '" font-size="3.5" text-anchor="end">' + T('edge ', 'él ') + Math.round(ze) + ' mm</text>');
+      parts.push('<text x="' + f2(ox + back - 3) + '" y="' + f2(top + H - 3) + '" font-size="3.5" text-anchor="end">' + T('BASE · stands on the bat', 'TALP · a korongfejen áll') + '</text>');
+      parts.push('<text x="' + f2(ox + back - 3) + '" y="' + f2(top + H / 2) + '" font-size="5" font-weight="bold" text-anchor="end">' + idx + '</text>');
+      w = ox + back + side;
+    } else {
+      var Rr = profileAt(mw, 0), Lr = profileAt(mw, Math.PI), mx = 0; Rr.concat(Lr).forEach(function (p) { mx = Math.max(mx, p[0]); });
+      var symm = Rr.length === Lr.length && Rr.every(function (p, i) { return Math.abs(p[0] - Lr[i][0]) < 0.5; });
+      if (symm) {
+        var fx = side + 6, half = ['' + fx + ',' + top].concat(Rr.slice().reverse().map(function (p) { return f2(fx + p[0]) + ',' + f2(top + H - p[1]); })).concat([fx + ',' + f2(top + H)]);
+        parts.push('<polygon points="' + half.join(' ') + '" fill="#f1ebe3" stroke="#000" stroke-width="0.5" stroke-linejoin="round"/>');
+        parts.push('<line x1="' + fx + '" y1="' + (top - 4) + '" x2="' + fx + '" y2="' + f2(top + H + 4) + '" stroke="#000" stroke-width="0.6" stroke-dasharray="6 2 1 2"/>');
+        parts.push('<text transform="translate(' + (fx - 2) + ' ' + f2(top + H / 2) + ') rotate(-90)" font-size="3.5" text-anchor="middle" font-weight="bold">' + T('FOLD · lay this line on the fold of the card, cut both layers', 'HAJTÁS · ezt a vonalat a karton hajtására tedd, mindkét réteget vágd') + '</text>');
+        var zh = mw.zEdge(0);
+        parts.push('<line x1="' + fx + '" y1="' + f2(top + H - zh) + '" x2="' + f2(fx + mw.r(zh, 0)) + '" y2="' + f2(top + H - zh) + '" stroke="#000" stroke-width="0.25" stroke-dasharray="2 1.5"/>');
+        parts.push('<text x="' + (fx + 6) + '" y="' + f2(top + H / 2) + '" font-size="5" font-weight="bold">' + idx + '</text>');
+        w = fx + mx + side; t.label = T('Half outline, on a fold', 'Fél körvonal, hajtásra');
+      } else {
+      var cx = side + mx, outl = Rr.map(function (p) { return f2(cx + p[0]) + ',' + f2(top + H - p[1]); })
+        .concat(Lr.slice().reverse().map(function (p) { return f2(cx - p[0]) + ',' + f2(top + H - p[1]); }));
+      parts.push('<polygon points="' + outl.join(' ') + '" fill="#f1ebe3" stroke="#000" stroke-width="0.5" stroke-linejoin="round"/>');
+      parts.push('<line x1="' + f2(cx) + '" y1="' + (top - 4) + '" x2="' + f2(cx) + '" y2="' + f2(top + H + 4) + '" stroke="#000" stroke-width="0.25" stroke-dasharray="4 2"/>');
+      var zr = mw.zEdge(0), zl = mw.zEdge(Math.PI);
+      parts.push('<line x1="' + f2(cx - mw.r(zl, Math.PI)) + '" y1="' + f2(top + H - zl) + '" x2="' + f2(cx + mw.r(zr, 0)) + '" y2="' + f2(top + H - zr) + '" stroke="#000" stroke-width="0.25" stroke-dasharray="2 1.5"/>');
+      parts.push('<text x="' + f2(cx) + '" y="' + f2(top + H / 2) + '" font-size="5" font-weight="bold" text-anchor="middle">' + idx + '</text>');
+      w = 2 * mx + 2 * side;
+      }
+    }
+    w = Math.max(w, 120);
+    parts.unshift('<text x="' + side + '" y="9" font-size="4" font-weight="bold">' + name + ' · ' + T('template', 'sablon') + ' ' + idx + '/' + total + ': ' + t.label + '</text>' +
+      '<text x="' + side + '" y="15" font-size="3.2">' + T('Wet size 1:1', 'Nedves méret 1:1') + ' · H ' + Math.round(H) + ' mm · ' + T('shrinkage ', 'zsugorodás ') + P.shrink + '% · ' + T('fired H ', 'égetett H ') + Math.round(P.H) + ' mm · ' + T('cut along the solid line', 'a folytonos vonal mentén vágd') + '</text>');
+    var by = top + H + 16;
+    parts.push('<line x1="' + side + '" y1="' + by + '" x2="' + (side + 100) + '" y2="' + by + '" stroke="#000" stroke-width="0.6"/>' +
+      '<line x1="' + side + '" y1="' + (by - 3) + '" x2="' + side + '" y2="' + (by + 3) + '" stroke="#000" stroke-width="0.4"/><line x1="' + (side + 100) + '" y1="' + (by - 3) + '" x2="' + (side + 100) + '" y2="' + (by + 3) + '" stroke="#000" stroke-width="0.4"/>' +
+      '<text x="' + (side + 50) + '" y="' + (by + 8) + '" font-size="3.2" text-anchor="middle">' + T('100 mm: check this before cutting', '100 mm: vágás előtt ellenőrizd') + '</text>');
+    return { w: w, h: top + H + foot, body: parts.join('') };
+  }
+  function templatesSVG() {
+    var set = templateSet(), x = 0, h = 0, g = [];
+    set.list.forEach(function (t, i) { var tp = tplParts(t, i + 1, set.list.length, set.mw); g.push('<g transform="translate(' + x.toFixed(1) + ' 0)">' + tp.body + '</g>'); x += tp.w + 10; h = Math.max(h, tp.h); });
+    return '<?xml version="1.0" encoding="UTF-8"?>\n<svg xmlns="http://www.w3.org/2000/svg" width="' + x.toFixed(1) + 'mm" height="' + h.toFixed(1) + 'mm" viewBox="0 0 ' + x.toFixed(1) + ' ' + h.toFixed(1) + '" font-family="sans-serif">' + g.join('') + '</svg>';
+  }
+  function printTemplates() {
+    var set = templateSet(), n = set.list.length, PW = 190, PH = 269, OV = 14, pages = [];
+    set.list.forEach(function (t, i) {
+      var tp = tplParts(t, i + 1, n, set.mw);
+      var cols = tp.w <= PW ? 1 : Math.ceil((tp.w - OV) / (PW - OV)), rows = tp.h <= PH ? 1 : Math.ceil((tp.h - OV) / (PH - OV)), tot = cols * rows, k = 0;
+      var glue = '';
+      for (var c = 1; c < cols; c++) { var gx = c * (PW - OV) + OV / 2; glue += '<line x1="' + gx + '" y1="0" x2="' + gx + '" y2="' + tp.h + '" stroke="#b00" stroke-width="0.3" stroke-dasharray="3 2"/>'; }
+      for (var r = 1; r < rows; r++) { var gy = r * (PH - OV) + OV / 2; glue += '<line x1="0" y1="' + gy + '" x2="' + tp.w + '" y2="' + gy + '" stroke="#b00" stroke-width="0.3" stroke-dasharray="3 2"/>'; }
+      for (var c2 = 1; c2 < cols; c2++) { var lx = c2 * (PW - OV) + OV / 2; for (var yy = 30; yy < tp.h; yy += 60) glue += '<text transform="translate(' + (lx - 1.2) + ' ' + yy + ') rotate(-90)" font-size="2.8" fill="#b00" text-anchor="middle">' + T('glue line · overlap here', 'ragasztóvonal · itt fedd át') + '</text>'; }
+      for (var r2 = 1; r2 < rows; r2++) { var ly = r2 * (PH - OV) + OV / 2; for (var xx = 20; xx < tp.w; xx += 70) glue += '<text x="' + xx + '" y="' + (ly - 1.2) + '" font-size="2.8" fill="#b00">' + T('glue line · overlap here', 'ragasztóvonal · itt fedd át') + '</text>'; }
+      function map(rc, cc0) { if (tot < 2) return ''; var u = 4, out = '<svg width="' + (cols * u + 1) + 'mm" height="' + (rows * u + 1) + 'mm" viewBox="0 0 ' + (cols * u + 1) + ' ' + (rows * u + 1) + '" style="vertical-align:middle;margin-right:2mm">';
+        for (var a = 0; a < rows; a++) for (var bq = 0; bq < cols; bq++) out += '<rect x="' + (bq * u + 0.5) + '" y="' + (a * u + 0.5) + '" width="' + (u - 0.6) + '" height="' + (u - 0.6) + '" fill="' + (a === rc && bq === cc0 ? '#000' : '#fff') + '" stroke="#000" stroke-width="0.3"/>';
+        return out + '</svg>'; }
+      for (var rr = 0; rr < rows; rr++) for (var cc = 0; cc < cols; cc++) {
+        k++;
+        var where = tot > 1 ? T('sheet ', 'lap ') + k + '/' + tot : T('one sheet', 'egy lap');
+        pages.push('<section class="pp"><div class="pph"><b>' + T('Template ', 'Sablon ') + (i + 1) + '/' + n + ' · ' + t.label + '</b><span>' + map(rr, cc) + where + (tot > 1 ? T(' · join on the red line', ' · a piros vonalnál illeszd') : '') + '</span></div>' +
+          '<svg xmlns="http://www.w3.org/2000/svg" width="' + PW + 'mm" height="' + PH + 'mm" viewBox="' + (cc * (PW - OV)) + ' ' + (rr * (PH - OV)) + ' ' + PW + ' ' + PH + '" font-family="sans-serif">' + tp.body + glue + '</svg></section>');
+      }
+    });
+    $('#printArea').innerHTML = pages.join('');
+    setTimeout(function () { window.print(); }, 50);
+  }
+  function tplInfo() {
+    var set = templateSet(), n = set.list.length, pages = 0;
+    set.list.forEach(function (t, i) { var tp = tplParts(t, i + 1, n, set.mw); pages += (tp.w <= 190 ? 1 : Math.ceil((tp.w - 14) / 176)) * (tp.h <= 269 ? 1 : Math.ceil((tp.h - 14) / 255)); });
+    var el = $('#tplInfo'); if (el) el.textContent = n + T(' templates', ' sablon') + ' · ' + pages + T(' A4 pages', ' A4 oldal');
+  }
+  $('#printTplBtn').addEventListener('click', printTemplates);
+  $('#printTplBtn2').addEventListener('click', printTemplates);
+
   function slug() { return ($('#name').value.trim() || 'vase-form').toLowerCase().replace(/[^a-z0-9áéíóöőúüű]+/gi, '-').replace(/^-|-$/g, '') || 'vase-form'; }
   function templateSVG() {
     var k = kWet(), mw = makeModel(scaled(P, k));
@@ -753,7 +866,7 @@ dialog.ai h3{margin:0 0 8px;font:700 19px var(--f-display)}dialog.ai p{margin:0 
     var a = document.createElement('a'); a.href = URL.createObjectURL(new Blob([data], { type: type })); a.download = filename;
     document.body.appendChild(a); a.click(); setTimeout(function () { URL.revokeObjectURL(a.href); a.remove(); }, 1500);
   }
-  $('#tplBtn').addEventListener('click', function () { offer(slug() + '-template.svg', templateSVG(), $('#tplBtn')); });
+  $('#tplBtn').addEventListener('click', function () { offer(slug() + '-templates.svg', templatesSVG()); });
   $('#csvBtn').addEventListener('click', function () { offer(slug() + '-coil-sheet.csv', sheetCSV(), $('#csvBtn')); });
 
   /* ---------- saved designs ---------- */
@@ -969,6 +1082,7 @@ dialog.ai h3{margin:0 0 8px;font:700 19px var(--f-display)}dialog.ai p{margin:0 
 </script>
 
 <dialog class="ai" id="aiDlg"><h3>Before using AI</h3><p>To read your sketch, Pottery Log sends a smaller copy of the image to Google’s Gemini service.</p><p>Pottery Log uses Gemini’s free version, so Google may keep what is sent, have people review it, and use it to improve its products. What has been sent cannot be called back.</p><p><a href="privacy.html" target="_blank" rel="noopener">Privacy policy</a></p><div class="row" style="justify-content:flex-end"><button type="button" class="btn" id="aiNo">Cancel</button><button type="button" class="btn btn--primary" id="aiYes">Agree and continue</button></div></dialog>
+<div id="printArea" aria-hidden="true"></div>
 <script>
 /* ---------- language: English / Magyar ----------
    The app is written in English. In Hungarian mode every text the page shows is swapped
@@ -1183,6 +1297,8 @@ if(LANG==='hu'){
 }
 
 Object.assign(HU,{
+'Print cardboard templates':'Kartonsablonok nyomtatása','Templates (.svg)':'Sablonok (.svg)',
+'Templates are at wet (build) size, 1:1. Print at 100% / “Actual size” and check the 100 mm bar before you cut them from card. Big templates are split over several A4 pages: trim one page along the dashed glue line and lay it over the next.':'A sablonok nedves (építési) méretűek, 1:1. Nyomtasd 100%-on / „Tényleges méret” beállítással, és vágás előtt ellenőrizd a 100 mm-es vonalat. A nagy sablonok több A4-es oldalra kerülnek: vágd le az egyik oldalt a szaggatott ragasztóvonal mentén, és illeszd a következőre.',
 'From a sketch':'Vázlatból','Upload a drawing or a photo of your sketch. AI reads the shape and sets the controls for you. Written measurements are used when it can read them.':'Tölts fel egy rajzot vagy a vázlatod fotóját. Az AI kiolvassa a formát és beállítja helyetted a csúszkákat. Ha talál ráírt méreteket, azokat használja.',
 'Choose sketch':'Vázlat kiválasztása','Recreate from sketch':'Újraalkotás vázlatból','Show sketch behind the section':'Vázlat mutatása a metszet mögött','Your sketch':'A vázlatod',
 'Sketch ready. Tap Recreate from sketch.':'A vázlat kész. Koppints az Újraalkotás vázlatból gombra.','Log in to Pottery Log to use AI. You can still show the sketch behind the section.':'Az AI-hoz jelentkezz be a Pottery Logba. A vázlatot így is megmutathatod a metszet mögött.',
