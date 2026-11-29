@@ -167,6 +167,12 @@ dialog.ai h3{margin:0 0 8px;font:700 19px var(--f-display)}dialog.ai p{margin:0 
 @media print{@page{size:A4 portrait;margin:10mm}html,body{background:#fff!important;color:#000}body::before{display:none!important}body>*:not(#printArea){display:none!important}
 #printArea{display:block}.pp{width:190mm;height:277mm;overflow:hidden;break-after:page;page-break-after:always}.pp:last-child{break-after:auto;page-break-after:auto}
 .pph{height:8mm;font:8.5pt -apple-system,BlinkMacSystemFont,"Segoe UI",sans-serif;color:#000;display:flex;justify-content:space-between;align-items:center}.pph span{display:flex;align-items:center;white-space:nowrap}.pph span svg{display:inline-block}.pp>svg{display:block}}
+.wbadge{position:absolute;left:10px;top:10px;padding:8px 12px;border-radius:16px;background:var(--surface);border:1px solid var(--glb);-webkit-backdrop-filter:blur(18px);backdrop-filter:blur(18px);box-shadow:0 6px 18px var(--gsh);pointer-events:none;line-height:1.25}
+.wbadge b{display:block;font:700 22px var(--f-display);letter-spacing:-.01em;font-variant-numeric:tabular-nums}.wbadge span{font-size:12.5px;color:var(--muted)}
+.wbadge.over{border-color:var(--warn);background:var(--warn-bg)}.wbadge.over b{color:var(--warn)}
+.wwarn{margin:0 0 8px;font-size:13.5px;color:var(--warn);font-weight:600}
+.svgbox .widest{stroke:var(--warn);stroke-width:1.4;vector-effect:non-scaling-stroke}
+.svgbox text.wid{fill:var(--warn);font-weight:600}
 .mkpiece{margin-top:12px;padding-top:12px;border-top:1px solid var(--line);display:grid;gap:6px}
 </style>
 
@@ -198,6 +204,13 @@ dialog.ai h3{margin:0 0 8px;font:700 19px var(--f-display)}dialog.ai p{margin:0 
         </div>
         <label class="skover"><input type="checkbox" id="skOver" disabled> Show sketch behind the section</label>
         <p class="status" id="skStatus" role="status" aria-live="polite"></p>
+      </section>
+
+      <section class="panel" aria-labelledby="wlH">
+        <h2 id="wlH">My width limit</h2>
+        <div class="ctl"><label for="wLimit">Widest I can build<span class="unit">mm, wet</span></label><input type="number" id="wLimit" min="50" max="800" step="5" placeholder="none" inputmode="numeric"></div>
+        <p class="empty" style="margin:6px 0 0">For example your bat, how far you can reach round the pot, or your kiln shelf. Leave it empty for no limit.</p>
+        <div id="wFitBox" hidden style="margin-top:10px"><p class="wwarn" id="wWarn"></p><button type="button" class="btn btn--primary" id="wFit">Fit to my limit</button></div>
       </section>
 
       <section class="panel" id="controls"></section>
@@ -235,7 +248,7 @@ dialog.ai h3{margin:0 0 8px;font:700 19px var(--f-display)}dialog.ai p{margin:0 
               </div>
             </div>
           </div>
-          <div class="canvasbox"><canvas id="cv" aria-label="3D view of the vase. Drag to turn it."></canvas></div>
+          <div class="canvasbox"><canvas id="cv" aria-label="3D view of the vase. Drag to turn it."></canvas><div class="wbadge" id="wBadge" aria-live="polite"></div></div>
           <div class="row" style="justify-content: space-between; margin-top: 6px;">
             <p class="hint">Drag to turn and tilt. Glaze colours are rough stand-ins, not previews.</p>
             <div class="row">
@@ -633,6 +646,12 @@ dialog.ai h3{margin:0 0 8px;font:700 19px var(--f-display)}dialog.ai p{margin:0 
     svg.push('<line class="dim" x1="' + hx + '" y1="0" x2="' + hx + '" y2="' + H + '"/>');
     svg.push('<line class="dim" x1="' + (hx - 4) + '" y1="0" x2="' + (hx + 4) + '" y2="0"/><line class="dim" x1="' + (hx - 4) + '" y1="' + H + '" x2="' + (hx + 4) + '" y2="' + H + '"/>');
     svg.push('<text x="' + (hx - fs * 0.45).toFixed(1) + '" y="' + (H / 2).toFixed(1) + '" font-size="' + fs.toFixed(1) + '" text-anchor="middle" transform="rotate(-90 ' + (hx - fs * 0.45).toFixed(1) + ' ' + (H / 2).toFixed(1) + ')">H ' + f0(H) + '</text>');
+    var wb = widest(m), wy = H - wb.z, wr = wb.d / 2;
+    svg.push('<line class="widest" x1="' + (-wr).toFixed(1) + '" y1="' + wy.toFixed(1) + '" x2="' + wr.toFixed(1) + '" y2="' + wy.toFixed(1) + '"/>');
+    svg.push('<line class="widest" x1="' + (-wr).toFixed(1) + '" y1="' + (wy - fs * 0.5).toFixed(1) + '" x2="' + (-wr).toFixed(1) + '" y2="' + (wy + fs * 0.5).toFixed(1) + '"/><line class="widest" x1="' + wr.toFixed(1) + '" y1="' + (wy - fs * 0.5).toFixed(1) + '" x2="' + wr.toFixed(1) + '" y2="' + (wy + fs * 0.5).toFixed(1) + '"/>');
+    if (Math.abs(wb.d - m.rE * 2) > 3 || Math.abs(wb.z - m.zEdge(0)) > 6) svg.push(txt(0, wy + fs * 1.2, (typeof LANG !== 'undefined' && LANG === 'hu' ? 'legszélesebb ' : 'widest ') + f0(wb.d), 'wid'));
+    if (wLimit) { var lim = (V.unit === 'wet' ? wLimit : wLimit / kWet()) / 2;
+      svg.push('<line class="widest" stroke-dasharray="4 3" x1="' + (-lim).toFixed(1) + '" y1="' + y0 + '" x2="' + (-lim).toFixed(1) + '" y2="' + y1 + '" opacity=".6"/><line class="widest" stroke-dasharray="4 3" x1="' + lim.toFixed(1) + '" y1="' + y0 + '" x2="' + lim.toFixed(1) + '" y2="' + y1 + '" opacity=".6"/>'); }
     svg.push('</svg>');
     $('#svgbox').innerHTML = svg.join('');
     var faceted = P.facL >= 3 || P.facU >= 3;
@@ -719,7 +738,29 @@ dialog.ai h3{margin:0 0 8px;font:700 19px var(--f-display)}dialog.ai p{margin:0 
     $('#sheet').innerHTML = h + '</tbody>';
   }
 
-  function renderAll() { renderSection(); renderStats(); renderSheet(); tplInfo(); if (!V.spin) draw3D(); }
+  /* ---------- widest point and width limit ---------- */
+  var wLimit = null; try { var wl = parseFloat(localStorage.getItem('vfd-wlimit')); if (wl > 0) wLimit = wl; } catch (e) {}
+  function widest(m) { var best = { d: 0, z: 0 }, i, z, d;
+    for (i = 0; i <= 120; i++) { z = m.H * i / 120; d = ringStats(m, z).maxD; if (d > best.d) best = { d: d, z: z }; }
+    var ze = m.zEdge(0); d = ringStats(m, ze).maxD; if (d > best.d) best = { d: d, z: ze };
+    return best; }
+  function renderWidth() {
+    var k = kWet(), wf = widest(model), wet = wf.d * k, over = wLimit && wet > wLimit + 0.5;
+    var hu = typeof LANG !== 'undefined' && LANG === 'hu';
+    var b = $('#wBadge'); b.className = 'wbadge' + (over ? ' over' : '');
+    b.innerHTML = '<span>' + (hu ? 'Legszélesebb pont' : 'Widest point') + '</span><b>' + f0(wf.d) + ' mm</b><span>' + f0(wet) + (hu ? ' mm nedvesen · ' : ' mm wet · ') + f0(wf.z) + (hu ? ' mm magasan' : ' mm up') + '</span>';
+    $('#wFitBox').hidden = !over;
+    if (over) $('#wWarn').textContent = (hu ? 'Nedvesen ' + f0(wet) + ' mm széles, ' + f0(wet - wLimit) + ' mm-rel több a korlátodnál (' + f0(wLimit) + ' mm).' : f0(wet) + ' mm wide when wet, ' + f0(wet - wLimit) + ' mm over your limit of ' + f0(wLimit) + ' mm.');
+  }
+  $('#wLimit').value = wLimit || '';
+  $('#wLimit').addEventListener('input', function () { var v = parseFloat(this.value); wLimit = v > 0 ? v : null; try { localStorage.setItem('vfd-wlimit', wLimit || ''); } catch (e) {} renderWidth(); renderSection(); });
+  $('#wFit').addEventListener('click', function () {
+    if (!wLimit) return; var wet = widest(model).d * kWet(), f = wLimit / wet; if (f >= 1) return;
+    ['footD', 'edgeD', 'mouthD'].forEach(function (key) { var it = inputs[key].it; P[key] = clamp(Math.floor(P[key] * f / it.step) * it.step, it.min, it.max); });
+    syncAll(); changed();
+  });
+
+  function renderAll() { renderSection(); renderStats(); renderSheet(); tplInfo(); renderWidth(); if (!V.spin) draw3D(); }
 
   /* ---------- downloads ---------- */
   /* ---------- cardboard templates ---------- */
@@ -1297,6 +1338,8 @@ if(LANG==='hu'){
 }
 
 Object.assign(HU,{
+'My width limit':'Szélességi korlátom','Widest I can build':'Legszélesebb, amit építeni tudok','mm, wet':'mm, nedves','none':'nincs','Fit to my limit':'Igazítás a korláthoz',
+'For example your bat, how far you can reach round the pot, or your kiln shelf. Leave it empty for no limit.':'Például a korongfejed, hogy meddig éred körbe a darabot, vagy a kemencepolcod. Ha üresen hagyod, nincs korlát.',
 'Print cardboard templates':'Kartonsablonok nyomtatása','Templates (.svg)':'Sablonok (.svg)',
 'Templates are at wet (build) size, 1:1. Print at 100% / “Actual size” and check the 100 mm bar before you cut them from card. Big templates are split over several A4 pages: trim one page along the dashed glue line and lay it over the next.':'A sablonok nedves (építési) méretűek, 1:1. Nyomtasd 100%-on / „Tényleges méret” beállítással, és vágás előtt ellenőrizd a 100 mm-es vonalat. A nagy sablonok több A4-es oldalra kerülnek: vágd le az egyik oldalt a szaggatott ragasztóvonal mentén, és illeszd a következőre.',
 'From a sketch':'Vázlatból','Upload a drawing or a photo of your sketch. AI reads the shape and sets the controls for you. Written measurements are used when it can read them.':'Tölts fel egy rajzot vagy a vázlatod fotóját. Az AI kiolvassa a formát és beállítja helyetted a csúszkákat. Ha talál ráírt méreteket, azokat használja.',
