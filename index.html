@@ -386,6 +386,18 @@ html.pvopen,html.pvopen body{overflow:hidden}
 .sd-from img{width:56px;height:56px;border-radius:12px;object-fit:cover}.sd-from>span{display:grid;gap:2px}.sd-from small{color:var(--acc);font-weight:600}
 .qr-img{display:block;width:min(240px,70vw);height:auto;margin:8px auto 4px;border-radius:12px;background:#fff;padding:8px}
 .qr-url{text-align:center;font-weight:600;font-size:17px;margin:0;user-select:all}
+#tour{position:fixed;inset:0;z-index:150}
+#tour.dim{background:rgba(20,12,8,.62)}
+.tour-hole{position:fixed;border-radius:18px;box-shadow:0 0 0 9999px rgba(20,12,8,.62);pointer-events:none;outline:2.5px solid #fff;outline-offset:2px;transition:left .25s,top .25s,width .25s,height .25s;animation:tourPulse 1.6s ease-in-out infinite}
+@keyframes tourPulse{50%{outline-offset:6px;outline-color:color-mix(in srgb,#fff 55%,transparent)}}
+@media (prefers-reduced-motion:reduce){.tour-hole{animation:none;transition:none}}
+.tour-card{position:fixed;background:light-dark(#fffaf6,#241d19);color:var(--ink);border-radius:20px;padding:16px 16px 12px;box-shadow:0 12px 40px rgba(0,0,0,.3)}
+.tour-card::after{content:"";position:absolute;left:calc(var(--ax,50%) - 9px);width:18px;height:18px;background:var(--card);transform:rotate(45deg);border-radius:3px;background:light-dark(#fffaf6,#241d19)}
+.tour-card.down::after{top:-7px}.tour-card.up::after{bottom:-7px}.tour-card:not(.up):not(.down)::after{display:none}
+.tour-card h3{margin:2px 0 6px;font-size:19px}.tour-card p{margin:0 0 14px;line-height:1.45;color:var(--ink)}
+.tour-step{font-size:12.5px;font-weight:600;color:var(--acc)}
+.tour-btns{display:flex;align-items:center;justify-content:space-between;gap:8px;flex-wrap:wrap}.tour-btns>span{display:flex;gap:8px;margin-left:auto;flex-wrap:wrap;justify-content:flex-end}
+.tour-skip{border:0;background:none;color:var(--mute);font:inherit;font-size:14px;padding:8px 4px;min-height:44px}
 .sd-note{background:color-mix(in srgb,#c9a227 18%,var(--card))!important}
 .sd-goal{display:flex;align-items:center}.sd-goal+.sd-goal{border-top:1px solid var(--line)}.sd-goal .grow{flex:1;min-width:0}
 .sd-goal.done .gt{color:var(--mute);text-decoration:line-through}
@@ -929,6 +941,7 @@ function vSettings(){
   const c=n=>`<span class="cnt">${n}</span>`;
   return `<div class="lt"><h1>Settings</h1></div><div class="status"><span class="dot ${S.on?'on':''}" id="stDot"></span><span id="stTxt">${esc(statusTxt)}</span></div>${banner()}
   <h2 class="gh">Language</h2><div class="group">${grow('lang','','Language',`<span class="val" data-noi18n>${LANG==='hu'?'Magyar':'English'}</span>`)}</div>
+  <h2 class="gh">Help</h2><div class="group">${grow('tour','','Show the app tour','','Where things are and what they’re for')}</div>
   <h2 class="gh">Account</h2><div class="group">${grow('acct','','Signed in as',`<span class="val">${esc(userEmail)}</span>`)}${grow('logout','','Log out')}${grow('delacct','','<span style="color:var(--danger)">Delete my account</span>')}</div>${driveGroup()}
   <h2 class="gh">Backup</h2><div class="group">${grow('page','backup','Export Backup','','Copy all your data as text')}${grow('page','restore','Import Backup','','Restore data from a previous backup')}</div>
   <h2 class="gh">Studio</h2><div class="group"><a class="grow" href="designer.html" style="text-decoration:none;color:inherit"><span class="gt">Vase Designer<small>Plan a form in 3D, get wet sizes and a coil sheet</small></span>${CHEV}</a>${grow('page','firings','Firing Log',c(S.firings.length))}${grow('page','shrink','Shrinkage Calculator')}</div>
@@ -1419,7 +1432,16 @@ $('#sheet').addEventListener('change',async e=>{const t=e.target;
    Members join with an invite code. Records live in studio_items, photos in the private
    "studio-photos" bucket under the studio's folder, so everyone in the studio sees them. */
 Object.assign(HU,{
-'Import from Notion':'Importálás Notionből','Share':'Megosztás','Share app':'App megosztása','Share Pottery Log':'Pottery Log megosztása','Scan the code with a phone camera, or send the link.':'Olvasd be a kódot a telefon kamerájával, vagy küldd el a linket.','Copy link':'Link másolása','Share…':'Megosztás…','Link copied':'Link másolva','Show the QR code and link to Pottery Log, so others can open it.':'A Pottery Log QR-kódja és linkje, hogy mások is megnyithassák.','Studio glaze':'Műhely máz','Your pieces':'Saját darabjaid','Only you see this list.':'Ezt a listát csak te látod.','In your studio':'A műhelyedben','Updated':'Frissítve','Left as edited in the app':'Az appban szerkesztett, nem módosítva',
+'Import from Notion':'Importálás Notionből','Help':'Súgó','Show the app tour':'Bemutató indítása','Where things are and what they’re for':'Mi hol található és mire jó',
+'Skip tour':'Kihagyás','Show me around':'Mutasd meg','Next':'Tovább','Back':'Vissza','Done':'Kész','Join with a code':'Csatlakozás kóddal',
+'Welcome to Pottery Log':'Üdv a Pottery Logban','Your pottery notebook: every piece from first idea to final firing, your glazes, and your studio’s shared glaze tests. This short tour shows where everything is.':'A kerámia jegyzetfüzeted: minden darabod az első ötlettől a végső égetésig, a mázaid, és a műhelyed közös máztesztjei. Ez a rövid bemutató megmutatja, mi hol van.',
+'My Pieces':'Darabjaim','Everything you make lives here, grouped by stage: idea, formed, trimmed, bisque, glazed and finished. Tap a piece to see its photos, clay, glazes and notes.':'Itt van minden, amit készítesz, szakaszok szerint: ötlet, formázva, esztergálva, zsenge, mázas és kész. Koppints egy darabra a fotóiért, agyagáért, mázaiért és jegyzeteiért.',
+'Add a piece':'Új darab','Tap New when you start something. A photo and a name are enough to begin. Add the clay, weight and glazes as it moves through the stages.':'Koppints az Új gombra, amikor elkezdesz valamit. Kezdésnek elég egy fotó és egy név. Az agyagot, a súlyt és a mázakat a szakaszok során add hozzá.',
+'Vase Designer':'Vázatervező','Plan a form in 3D before you throw or build it. You get the wet sizes after shrinkage, a coil sheet and cardboard templates to print.':'Tervezd meg a formát 3D-ben, mielőtt korongozod vagy felépíted. Megkapod a zsugorodás előtti nedves méreteket, egy hurkalapot és nyomtatható kartonsablonokat.',
+'Your glazes':'Mázaid','Every glaze and underglaze you use, with a test-tile photo and the pieces you used it on, so you can see how it really came out.':'Minden máz és engób, amit használsz, próbalap-fotóval és azokkal a darabokkal, amelyeken használtad, hogy lásd, hogyan sikerült valójában.',
+'Your studio':'A műhelyed','Join your studio with the code from its owner. You’ll see the studio’s glazes, the combinations everyone has tested and the house rules, and you can add your own results.':'Csatlakozz a műhelyedhez a tulajdonostól kapott kóddal. Látni fogod a műhely mázait, a mindenki által kipróbált kombinációkat és a házirendet, és hozzáadhatod a saját eredményeidet.',
+'Share the app':'Az app megosztása','Shows a QR code and link, so classmates and studio friends can open Pottery Log on their own phone.':'QR-kódot és linket mutat, hogy az osztálytársaid és műhelytársaid a saját telefonjukon is megnyithassák a Pottery Logot.',
+'Settings':'Beállítások','Language, units, backup and your account. You can start this tour again from here at any time.':'Nyelv, mértékegységek, mentés és a fiókod. Innen bármikor újraindíthatod ezt a bemutatót.','Share':'Megosztás','Share app':'App megosztása','Share Pottery Log':'Pottery Log megosztása','Scan the code with a phone camera, or send the link.':'Olvasd be a kódot a telefon kamerájával, vagy küldd el a linket.','Copy link':'Link másolása','Share…':'Megosztás…','Link copied':'Link másolva','Show the QR code and link to Pottery Log, so others can open it.':'A Pottery Log QR-kódja és linkje, hogy mások is megnyithassák.','Studio glaze':'Műhely máz','Your pieces':'Saját darabjaid','Only you see this list.':'Ezt a listát csak te látod.','In your studio':'A műhelyedben','Updated':'Frissítve','Left as edited in the app':'Az appban szerkesztett, nem módosítva',
 'Running it again with a newer export adds what’s new and updates what was imported before, unless someone has edited it in the app since. Glaze cover pictures aren’t part of Notion exports, so glazes show the photo of one of their combinations until you add their own.':'Újabb exporttal újra futtatva hozzáadja az újakat és frissíti a korábban importáltakat, kivéve amit azóta valaki szerkesztett az appban. A mázak borítóképei nincsenek benne a Notion exportban, ezért a máz egyik kombinációjának fotója látszik, amíg nem adsz hozzá sajátot.','Choose .zip file':'.zip fájl kiválasztása','Import':'Importálás','Reading the export…':'Az export beolvasása…','Photos that couldn’t be read':'Nem olvasható fotók','Not saved':'Nem mentve','Already there':'Már megvolt','Added':'Hozzáadva','Import finished.':'Az importálás kész.','Keep this screen open until it finishes.':'Hagyd nyitva ezt a képernyőt, amíg befejeződik.','House rules…':'Házirend…','Yes':'Igen',
 'In Notion, open the studio’s top page, then ••• → Export → “Markdown & CSV”, with “Include subpages” turned on. Choose the .zip file here.':'A Notionben nyisd meg a műhely legfelső oldalát, majd ••• → Export → „Markdown & CSV”, bekapcsolt „Include subpages” opcióval. Itt válaszd ki a .zip fájlt.',
 'Anything imported before is skipped. Glaze cover pictures aren’t part of Notion exports, so glazes show the photo of one of their combinations until you add their own.':'A korábban importált elemeket kihagyja. A mázak borítóképei nincsenek benne a Notion exportban, ezért a máz egyik kombinációjának fotója látszik, amíg nem adsz hozzá sajátot.',
@@ -1872,6 +1894,55 @@ function studioGlaze(l){try{if(!SD.items.length)return null}catch(e){return null
   if(!l||!l.name||!isLib(l.kind))return null;const k=sdKey(l.name);if(!k)return null;
   const hits=SD.items.filter(x=>isLib(x.kind)&&sdKeys(x.data.name).includes(k));return hits.find(x=>x.kind===l.kind)||hits[0]||null}
 const sdBadge=(g,still)=>!g?'':still?`<span class="sd-badge">Studio glaze</span>`:`<button type="button" class="sd-badge" data-act="sdgo" data-id="${esc(g.id)}">Studio glaze<span aria-hidden="true">›</span></button>`;
+/* ---------- First-time tour: dims the screen, rings one control at a time and says what it is for ----------
+   Starts by itself once for a new account (no pieces yet, not arriving through a studio invite link);
+   Settings → Show the app tour plays it again. */
+const TOUR_JOINING=new URLSearchParams(location.search).has('join');
+const TOUR=[
+  {t:'Welcome to Pottery Log',b:'Your pottery notebook: every piece from first idea to final firing, your glazes, and your studio’s shared glaze tests. This short tour shows where everything is.'},
+  {sel:'.tab[data-id=pieces]',view:'pieces',t:'My Pieces',b:'Everything you make lives here, grouped by stage: idea, formed, trimmed, bisque, glazed and finished. Tap a piece to see its photos, clay, glazes and notes.'},
+  {sel:'[data-act=newpiece]',view:'pieces',t:'Add a piece',b:'Tap New when you start something. A photo and a name are enough to begin. Add the clay, weight and glazes as it moves through the stages.'},
+  {sel:'a.pill[href="designer.html"]',view:'pieces',t:'Vase Designer',b:'Plan a form in 3D before you throw or build it. You get the wet sizes after shrinkage, a coil sheet and cardboard templates to print.'},
+  {sel:'.tab[data-id=glazes]',view:'glazes',t:'Your glazes',b:'Every glaze and underglaze you use, with a test-tile photo and the pieces you used it on, so you can see how it really came out.'},
+  {sel:'.tab[data-id=studio]',view:'studio',t:'Your studio',b:'Join your studio with the code from its owner. You’ll see the studio’s glazes, the combinations everyone has tested and the house rules, and you can add your own results.',join:true},
+  {sel:'[data-act=shareapp]',view:'pieces',t:'Share the app',b:'Shows a QR code and link, so classmates and studio friends can open Pottery Log on their own phone.'},
+  {sel:'.tab[data-id=settings]',view:'settings',t:'Settings',b:'Language, units, backup and your account. You can start this tour again from here at any time.'}];
+let tour=null,tourChecked=false;
+function tourStart(){closeModal();if(sheet)closeSheet();tour={i:0};tourShow()}
+function tourEnd(){tour=null;lsSet('tourDone',1);const o=$('#tour');if(o)o.remove();window.removeEventListener('resize',tourPos);document.removeEventListener('keydown',tourKey)}
+function tourShow(){const st=TOUR[tour.i];
+  if(st.view&&(view!==st.view||page)){view=st.view;page=null;lsSet('view',view);render();window.scrollTo(0,0)}
+  let o=$('#tour');
+  if(!o){o=document.createElement('div');o.id='tour';o.innerHTML='<div class="tour-hole"></div><div class="tour-card" role="dialog" aria-modal="true" aria-labelledby="tourT"></div>';
+    document.body.appendChild(o);window.addEventListener('resize',tourPos);document.addEventListener('keydown',tourKey);
+    o.addEventListener('click',e=>{const b=e.target.closest('[data-tour]');if(!b)return;const a=b.dataset.tour;
+      if(a==='next'){if(tour.i<TOUR.length-1){tour.i++;tourShow()}else tourEnd()}
+      else if(a==='back'){if(tour.i>0){tour.i--;tourShow()}}
+      else if(a==='skip')tourEnd();
+      else if(a==='join'){tourEnd();A.sdjoin()}})}
+  const last=tour.i===TOUR.length-1,join=st.join&&!sdNow();
+  o.querySelector('.tour-card').innerHTML=`<div class="tour-step">${tour.i+1} / ${TOUR.length}</div><h3 id="tourT">${st.t}</h3><p>${st.b}</p>
+    <div class="tour-btns"><button class="tour-skip" data-tour="skip">${last?'':'Skip tour'}</button><span>${tour.i?'<button class="btn" data-tour="back">Back</button>':''}
+    ${join?'<button class="btn" data-tour="join">Join with a code</button>':''}<button class="btn pri" data-tour="next">${last?'Done':tour.i?'Next':'Show me around'}</button></span></div>`;
+  requestAnimationFrame(()=>{tourPos();const n=o.querySelector('[data-tour=next]');if(n)n.focus({preventScroll:true})})}
+function tourKey(e){if(!tour)return;if(e.key==='Escape')tourEnd();else if(e.key==='ArrowRight'){e.preventDefault();o_click('next')}else if(e.key==='ArrowLeft'){e.preventDefault();o_click('back')}}
+const o_click=a=>{const b=$(`#tour [data-tour=${a}]`);if(b)b.click()};
+function tourPos(){const o=$('#tour');if(!o||!tour)return;const st=TOUR[tour.i],hole=o.querySelector('.tour-hole'),card=o.querySelector('.tour-card');
+  const el=st.sel&&[...document.querySelectorAll(st.sel)].find(x=>x.offsetParent!==null);
+  const W=innerWidth,H=innerHeight,cw=Math.min(360,W-32);card.style.width=cw+'px';
+  if(!el){o.classList.add('dim');hole.style.display='none';card.style.left=(W-cw)/2+'px';card.style.top=Math.max(16,(H-card.offsetHeight)/2)+'px';card.style.bottom='';card.classList.remove('up','down');return}
+  o.classList.remove('dim');
+  let r=el.getBoundingClientRect();if(r.top<0||r.bottom>H){el.scrollIntoView({block:'center'});r=el.getBoundingClientRect()}
+  const pad=6;hole.style.display='block';Object.assign(hole.style,{left:r.left-pad+'px',top:r.top-pad+'px',width:r.width+pad*2+'px',height:r.height+pad*2+'px'});
+  const left=Math.max(16,Math.min(W-cw-16,r.left+r.width/2-cw/2));card.style.left=left+'px';
+  card.style.setProperty('--ax',Math.max(18,Math.min(cw-18,r.left+r.width/2-left))+'px');
+  if(r.top+r.height/2>H/2){card.style.top='';card.style.bottom=(H-r.top+pad+14)+'px';card.classList.add('up');card.classList.remove('down')}
+  else{card.style.bottom='';card.style.top=(r.bottom+pad+14)+'px';card.classList.add('down');card.classList.remove('up')}}
+/* new account: wait for the first real load of pieces, then offer the tour once */
+function tourMaybe(){if(tourChecked)return;tourChecked=true;
+  if(S.pieces.length||lsGet('tourDone',0)||TOUR_JOINING)return;
+  setTimeout(()=>{if(!tour&&!sheet&&!$('#modal').classList.contains('open'))tourStart()},700)}
+Object.assign(A,{tour:()=>tourStart()});
 function sdInit(){refreshers.push(sdLoad);sdLoad();
   const code=new URLSearchParams(location.search).get('join');
   if(code){try{history.replaceState(null,'',location.pathname+location.hash)}catch(e){}view='studio';page=null;render();sdForm('join',code)}}
@@ -2041,7 +2112,7 @@ function startApp(user){
   db.collection('pieces').onSnapshot(snap=>{clearTimeout(timer);
     S.pieces=snap.docs.map(d=>normPiece({...d.data(),id:d.id}));
     if(snap.metadata.fromCache)setStatus(false,'Offline: showing your log from the last time you were online. Changes can’t be saved until you’re back online.');
-    else setStatus(true,'Synced to your account');if(!busyUI())render()},
+    else{setStatus(true,'Synced to your account');tourMaybe()}if(!busyUI())render()},
     ()=>{clearTimeout(timer);setStatus(false,'Could not load your log. Check your connection and reload.')});
   refreshAiLeft();sdInit();
   /* pick up changes made on another device when you come back to the app */
