@@ -379,6 +379,7 @@ html.pvopen,html.pvopen body{overflow:hidden}
 @media (prefers-reduced-motion:reduce){.tipbox{transition:none}}
 
 /* studio */
+.sd-note{background:color-mix(in srgb,#c9a227 18%,var(--card))!important}
 .sd-goal{display:flex;align-items:center}.sd-goal+.sd-goal{border-top:1px solid var(--line)}.sd-goal .grow{flex:1;min-width:0}
 .sd-goal.done .gt{color:var(--mute);text-decoration:line-through}
 .sd-chk{flex:none;width:28px;height:28px;margin-left:14px;border-radius:50%;border:2px solid var(--mute);background:none;display:grid;place-items:center;font-weight:700;color:#fff;padding:0}
@@ -927,6 +928,7 @@ function vPage(){
   const k=page.k;
   if(k==='glaze')return vGlazePage();
   if(k==='sdcombo')return vComboPage();
+  if(k==='sdlib')return vLibPage();
   if(k==='sdmembers')return vMembersPage();
   if(k==='archived'){const ps=S.pieces.filter(p=>p.status==='Archived').sort(byNew);return nav('Archived')+(ps.length?`<p class="intro hint">Pieces that didn't work out, or that you want out of the way. Open one and use ⋯ to unarchive.</p><div class="rlist" style="margin-top:12px">${ps.map(prow).join('')}</div>`:'<div class="empty"><p>No archived pieces. Long-press a piece and choose Archive to move it here.</p></div>')}
   if(k==='cat'){matCat=page.c;const items=[...lib(matCat)].sort((a,b)=>a.name.localeCompare(b.name));
@@ -1199,7 +1201,7 @@ const A={
   tab:id=>{view=id;page=null;stEdit=false;lsSet('view',view);selectMode=false;sel.clear();render();window.scrollTo(0,0)},
   page:id=>{page={k:id};stEdit=false;render();window.scrollTo(0,0)},
   cat:id=>{page={k:'cat',c:id};render();window.scrollTo(0,0)},
-  back:()=>{page=null;stEdit=false;render();window.scrollTo(0,0)},
+  back:()=>{page=page&&page.from||null;stEdit=false;render();window.scrollTo(0,0)},
   newpiece:()=>openEditor(null),
   open:id=>{closeModal();if(selectMode&&!sheet){sel.has(id)?sel.delete(id):sel.add(id);render();return}openSheet('detail',id);renderDetail()},
   quick:id=>quick(id),
@@ -1398,9 +1400,15 @@ $('#sheet').addEventListener('change',async e=>{const t=e.target;
    Members join with an invite code. Records live in studio_items, photos in the private
    "studio-photos" bucket under the studio's folder, so everyone in the studio sees them. */
 Object.assign(HU,{
+'Glazes':'Mázak','Underglazes':'Engóbok','House rules':'Házirend','Glaze':'Máz','Underglaze':'Engób','New glaze':'Új máz','New underglaze':'Új engób','Edit glaze':'Máz szerkesztése','Edit underglaze':'Engób szerkesztése',
+'Search glazes':'Mázak keresése','Search underglazes':'Engóbok keresése','Description':'Leírás','Colour':'Szín','No combinations yet':'Még nincs kombináció','Nothing matches.':'Nincs találat.',
+'No glazes yet. Tap New to add the studio’s first glaze.':'Még nincs máz. Koppints az Új gombra az első hozzáadásához.','No underglazes yet. Tap New to add one.':'Még nincs engób. Koppints az Új gombra.',
+'No combinations with this glaze yet.':'Ezzel a mázzal még nincs kombináció.','No combinations with this underglaze yet.':'Ezzel az engóbbal még nincs kombináció.',
+'No house rules yet.':'Még nincs házirend.','Edit house rules':'Házirend szerkesztése','Write house rules':'Házirend megírása','Everyone in the studio sees these.':'A műhely minden tagja látja.',
+'Give it a name':'Adj neki nevet','There’s already one with this name':'Már van ilyen nevű','Saved':'Mentve','e.g. matt, opaque glaze, tends to bubble when too thick':'pl. matt, fedő máz, vastagon hajlamos buborékozni','e.g. Black':'pl. Fekete',
 'Studio':'Műhely','Combinations':'Kombinációk','Goals':'Célok','Members':'Tagok','Combination':'Kombináció',
 'Join with a code':'Csatlakozás kóddal','Create a studio':'Műhely létrehozása','Work together with your studio':'Dolgozz együtt a műhelyeddel',
-'Share glaze combinations, test tiles and goals with everyone in your studio. Photos go into the studio’s shared folder, so everyone sees them.':'Oszd meg a mázkombinációkat, próbalapokat és célokat a műhely minden tagjával. A fotók a műhely közös mappájába kerülnek, így mindenki látja őket.',
+'Share the studio’s glazes, the combinations you try with them, and goals with everyone in your studio. Photos go into the studio’s shared folder, so everyone sees them.':'Oszd meg a mázkombinációkat, próbalapokat és célokat a műhely minden tagjával. A fotók a műhely közös mappájába kerülnek, így mindenki látja őket.',
 'Studio name':'Műhely neve','Your name in this studio':'A neved ebben a műhelyben','Invite code':'Meghívókód','Join':'Csatlakozás','Create':'Létrehozás',
 'Shown to other members next to what you add.':'A többi tag ezt látja a hozzáadott dolgaid mellett.',
 'Ask the studio owner for the 8-letter code.':'Kérd el a műhely tulajdonosától a 8 betűs kódot.',
@@ -1420,9 +1428,10 @@ Object.assign(HU,{
 'Combination saved':'Kombináció mentve','Goal saved':'Cél mentve','Deleted':'Törölve','Joined':'Csatlakoztál','Studio created':'Műhely létrehozva','You left the studio':'Kiléptél a műhelyből',
 'Everyone in the studio can see and edit these.':'A műhely minden tagja látja és szerkesztheti ezeket.','Loading…':'Betöltés…','e.g. Celadon over Tenmoku':'pl. Celadon Tenmokun',
 'e.g. Glaze test tiles for the spring firing':'pl. Próbalapok a tavaszi égetéshez','e.g. 6':'pl. 6','Invite copied':'Meghívó másolva'});
-HU_RX.push([/^(\d+) combinations? · (\d+) members?$/,(m,a,b)=>a+' kombináció · '+b+' tag'],[/^(\d+) open · (\d+) done$/,(m,a,b)=>a+' nyitott · '+b+' kész'],[/^(\d+) coats?$/,(m,a)=>a+' réteg'],[/^Due (.+)$/,(m,d)=>'Határidő: '+d]);
+HU_RX.push([/^(\d+) glazes? · (\d+) combinations?$/,(m,a,b)=>a+' máz · '+b+' kombináció'],[/^(\d+) underglazes?$/,(m,a)=>a+' engób'],[/^(\d+) combinations?$/,(m,a)=>a+' kombináció'],[/^(\d+) combinations? · (\d+) members?$/,(m,a,b)=>a+' kombináció · '+b+' tag'],[/^(\d+) open · (\d+) done$/,(m,a,b)=>a+' nyitott · '+b+' kész'],[/^(\d+) coats?$/,(m,a)=>a+' réteg'],[/^Due (.+)$/,(m,d)=>'Határidő: '+d]);
 
-let SD={loaded:false,err:'',list:[],cur:lsGet('studio',null),members:[],items:[],tab:lsGet('studioTab','combo')==='goal'?'goal':'combo',q:''};
+const SD_TABS=[['glaze','Glazes'],['underglaze','Underglazes'],['combo','Combinations'],['goal','Goals'],['policy','House rules']];
+let SD={loaded:false,err:'',list:[],cur:lsGet('studio',null),members:[],items:[],tab:SD_TABS.some(t=>t[0]===lsGet('studioTab',''))?lsGet('studioTab',''):'glaze',q:''};
 let ce=null;
 const sdNow=()=>SD.list.find(s=>s.id===SD.cur)||null;
 const sdOwner=()=>{const s=sdNow();return !!s&&s.role==='owner'};
@@ -1431,10 +1440,22 @@ const sdMine=it=>it.by===me.id||sdOwner();
 const ATMO=['Oxidation','Reduction'];
 function sdNormCombo(d){d=d&&typeof d==='object'?d:{};
   return{name:String(d.name||''),clay:String(d.clay||''),cone:String(d.cone||''),atmo:ATMO.includes(d.atmo)?d.atmo:'',date:String(d.date||''),notes:String(d.notes||''),created:+d.created||0,
-    layers:(Array.isArray(d.layers)?d.layers:[]).filter(l=>l&&typeof l==='object').map(l=>({kind:KC[l.kind]?l.kind:'glaze',name:String(l.name||''),coats:Math.max(1,Math.min(9,+l.coats||1)),color:isHex(l.color)?l.color:KC[KC[l.kind]?l.kind:'glaze'][2],method:String(l.method||'')})),
-    photos:(Array.isArray(d.photos)?d.photos:[]).filter(p=>p&&typeof p.aid==='string').map(p=>({aid:p.aid,src:p.src||''}))}}
+    layers:(Array.isArray(d.layers)?d.layers:[]).filter(l=>l&&typeof l==='object').map(l=>({kind:KC[l.kind]?l.kind:'glaze',name:String(l.name||''),coats:Math.max(1,Math.min(9,+l.coats||1)),color:isHex(l.color)?l.color:KC[KC[l.kind]?l.kind:'glaze'][2],method:String(l.method||''),ref:typeof l.ref==='string'?l.ref:''})),
+    photos:sdPhotos(d)}}
 function sdNormGoal(d){d=d&&typeof d==='object'?d:{};return{title:String(d.title||''),notes:String(d.notes||''),due:String(d.due||''),done:!!d.done,created:+d.created||0}}
-const sdRow=r=>({id:r.id,kind:r.kind,by:r.created_by,upBy:r.updated_by,at:r.updated_at,data:r.kind==='combo'?sdNormCombo(r.data):sdNormGoal(r.data)});
+const sdPhotos=d=>(Array.isArray(d.photos)?d.photos:[]).filter(p=>p&&typeof p.aid==='string').map(p=>({aid:p.aid,src:p.src||''}));
+function sdNormGlaze(d,kind){d=d&&typeof d==='object'?d:{};return{name:String(d.name||''),notes:String(d.notes||''),color:isHex(d.color)?d.color:KC[kind==='underglaze'?'underglaze':'glaze'][2],created:+d.created||0,photos:sdPhotos(d)}}
+const sdNorm=(kind,d)=>kind==='combo'?sdNormCombo(d):kind==='goal'?sdNormGoal(d):kind==='policy'?{text:String(d&&d.text||'')}:sdNormGlaze(d,kind);
+const sdRow=r=>({id:r.id,kind:r.kind,by:r.created_by,upBy:r.updated_by,at:r.updated_at,data:sdNorm(r.kind,r.data)});
+const isLib=k=>k==='glaze'||k==='underglaze';
+/* a combination belongs under a glaze when one of its layers points at it, or carries its name
+   (accents, spaces and case ignored; "Fehér7100/White7100" matches either half) */
+const sdKey=x=>String(x||'').normalize('NFD').replace(/[\u0300-\u036f]/g,'').toLowerCase().replace(/[^a-z0-9]/g,'');
+const sdKeys=n=>[n,...String(n||'').split('/')].map(sdKey).filter(Boolean);
+const sdUses=(combo,g)=>{const ks=sdKeys(g.data.name);return combo.data.layers.some(l=>l.ref===g.id||sdKeys(l.name).some(k=>ks.includes(k)))};
+const sdLib=kind=>SD.items.filter(x=>x.kind===kind).sort((a,b)=>a.data.name.localeCompare(b.data.name,undefined,{sensitivity:'base'}));
+const sdCombosFor=g=>SD.items.filter(x=>x.kind==='combo'&&sdUses(x,g)).sort((a,b)=>(b.data.created||0)-(a.data.created||0));
+const sdFind=name=>{const k=sdKey(name);return k?SD.items.find(x=>isLib(x.kind)&&sdKeys(x.data.name).includes(k)):null};
 async function sdSign(list){const paths=[...new Set(list.map(p=>p.aid).filter(Boolean))],map={};
   for(let i=0;i<paths.length;i+=100){const {data,error}=await sb.storage.from('studio-photos').createSignedUrls(paths.slice(i,i+100),URL_TTL);
     if(!error&&data)data.forEach(d=>{if(d&&d.signedUrl&&d.path)map[d.path]=d.signedUrl})}
@@ -1457,13 +1478,13 @@ async function sdUpload(blob){const path=SD.cur+'/'+uid()+'.jpg';
 async function sdRemove(paths){paths=paths.filter(Boolean);if(paths.length)try{await sb.storage.from('studio-photos').remove(paths)}catch(e){}}
 async function sdPut(kind,id,data){
   if(!navigator.onLine){const x=new Error('offline');x.code='offline';throw x}
-  const store=kind==='combo'?{...data,photos:data.photos.map(p=>({aid:p.aid}))}:data;const ex=SD.items.find(x=>x.id===id);
+  const store=data.photos?{...data,photos:data.photos.map(p=>({aid:p.aid}))}:data;const ex=SD.items.find(x=>x.id===id);
   const {error}=ex?await sb.from('studio_items').update({data:store}).eq('id',id):await sb.from('studio_items').insert({id,studio_id:SD.cur,kind,data:store});
   if(error)throw sbErr(error);
   const row={id,kind,by:ex?ex.by:me.id,upBy:me.id,at:nowIso(),data:clone(data)};SD.items=ex?SD.items.map(x=>x.id===id?row:x):[...SD.items,row]}
 async function sdDel(id){const it=SD.items.find(x=>x.id===id);if(!it)return;
   const {error}=await sb.from('studio_items').delete().eq('id',id);if(error)throw sbErr(error);
-  SD.items=SD.items.filter(x=>x.id!==id);if(it.kind==='combo')await sdRemove(it.data.photos.map(p=>p.aid))}
+  SD.items=SD.items.filter(x=>x.id!==id);if(it.data.photos)await sdRemove(it.data.photos.map(p=>p.aid))}
 const sdErr=e=>{const m=e&&e.message||'';toast(/bad code/.test(m)?'That code didn’t match a studio. Check it and try again.':/too many/.test(m)?'You can make up to 5 studios.':e&&e.code==='offline'?'You’re offline. This change was not saved.':'Could not save. Try again.')};
 
 /* --- names and pictures for a combination --- */
@@ -1473,11 +1494,22 @@ function sdTile(d,hero){const ph=d.photos.find(p=>safeSrc(p.src)),L=d.layers;
   const grad=L.length?'linear-gradient(180deg,'+[...L].reverse().map((l,i,a)=>`${l.color} ${(i/a.length*100).toFixed(1)}% ${((i+1)/a.length*100).toFixed(1)}%`).join(',')+')':'var(--fill)';
   return `<div class="gz-tile${hero?' gz-hero':''}">${ph?`<img src="${esc(safeSrc(ph.src))}" alt="${esc(comboTitle(d))}" loading="lazy">`:`<i style="background:${grad}"></i>`}</div>`}
 function sdMatch(it){if(!SD.q)return true;const d=it.data;
-  return [d.name,d.clay,d.cone&&'cone '+d.cone,d.atmo,d.notes,sdName(it.by),...d.layers.map(l=>l.name)].join(' ').toLowerCase().includes(SD.q)}
+  return [d.name,d.clay,d.cone&&'cone '+d.cone,d.atmo,d.notes,sdName(it.by),...(d.layers||[]).map(l=>l.name)].join(' ').toLowerCase().includes(SD.q)}
+const snip=t=>{t=String(t||'').replace(/\s+/g,' ').trim();return t.length>70?t.slice(0,68)+'…':t};
+function libTile(d){const ph=d.photos.find(p=>safeSrc(p.src));return `<div class="gz-tile">${ph?`<img src="${esc(safeSrc(ph.src))}" alt="${esc(d.name)}" loading="lazy">`:`<i style="background:${d.color}"></i>`}</div>`}
+function comboCard(it){const d=it.data;return `<button class="gz-card" data-act="sdopen" data-id="${esc(it.id)}">${sdTile(d)}<b data-noi18n>${esc(comboTitle(d))}</b>${strip(d.layers)}<small>${d.notes?`<span data-noi18n>${esc(snip(d.notes))}</span>`:esc([d.clay,d.cone?'Cone '+d.cone:'',d.atmo].filter(Boolean).join(' · ')||sdName(it.by))}</small></button>`}
 function sdCombos(){const list=SD.items.filter(x=>x.kind==='combo').sort((a,b)=>(b.data.created||0)-(a.data.created||0));const shown=list.filter(sdMatch);
   if(!list.length)return '<div class="empty"><p>No combinations yet. Tap New to add the first one.</p></div>';
   if(!shown.length)return '<div class="empty"><p>No combinations match.</p></div>';
-  return `<div class="gz-grid">${shown.map(it=>{const d=it.data;return `<button class="gz-card" data-act="sdopen" data-id="${esc(it.id)}">${sdTile(d)}<b data-noi18n>${esc(comboTitle(d))}</b>${strip(d.layers)}<small>${esc([d.clay,d.cone?'Cone '+d.cone:'',d.atmo].filter(Boolean).join(' · ')||sdName(it.by))}</small></button>`}).join('')}</div>`}
+  return `<div class="gz-grid">${shown.map(comboCard).join('')}</div>`}
+function sdLibList(kind){const list=sdLib(kind),shown=list.filter(sdMatch);
+  if(!list.length)return `<div class="empty"><p>${kind==='glaze'?'No glazes yet. Tap New to add the studio’s first glaze.':'No underglazes yet. Tap New to add one.'}</p></div>`;
+  if(!shown.length)return '<div class="empty"><p>Nothing matches.</p></div>';
+  return `<div class="gz-grid">${shown.map(it=>{const n=sdCombosFor(it).length;return `<button class="gz-card" data-act="sdlib" data-id="${esc(it.id)}">${libTile(it.data)}<b data-noi18n>${esc(it.data.name)}</b><small>${n?`${n} combination${n===1?'':'s'}`:'No combinations yet'}</small></button>`}).join('')}</div>`}
+const sdRes=()=>SD.tab==='combo'?sdCombos():sdLibList(SD.tab);
+function sdRules(){const it=SD.items.find(x=>x.kind==='policy'),t=it&&it.data.text.trim();
+  return `<div style="padding:12px 16px 0;display:grid;gap:12px">${t?`<div class="panel"><div style="white-space:pre-wrap" data-noi18n>${esc(t)}</div></div>`:`<div class="empty" style="padding-top:20px"><p>No house rules yet.</p></div>`}
+   ${sdOwner()?`<button class="btn" style="justify-self:start" data-act="sdrules">${t?'Edit house rules':'Write house rules'}</button>`:''}</div>`}
 function sdGoalRow(it){const g=it.data;return `<div class="sd-goal${g.done?' done':''}"><button class="sd-chk" data-act="sdtick" data-id="${esc(it.id)}" aria-pressed="${g.done}" aria-label="${g.done?'Mark as open':'Mark as done'}">${g.done?'✓':''}</button>
   <button class="grow" data-act="sdgoal" data-id="${esc(it.id)}"><span class="gt"><span data-noi18n>${esc(g.title)}</span><small>${esc([g.due?'Due '+fmtDate(g.due):'',sdName(it.by)].filter(Boolean).join(' · '))}</small></span>${CHEV}</button></div>`}
 function sdGoals(){const list=SD.items.filter(x=>x.kind==='goal'),open=list.filter(x=>!x.data.done).sort((a,b)=>(a.data.due||'9999').localeCompare(b.data.due||'9999')||a.data.created-b.data.created),done=list.filter(x=>x.data.done).sort((a,b)=>String(b.at).localeCompare(String(a.at)));
@@ -1488,19 +1520,28 @@ function vStudio(){
   if(!SD.loaded)return top()+'<div class="status"><span>Loading…</span></div>';
   if(SD.err)return top()+`<div class="empty"><p>${esc(SD.err)}</p></div>`;
   const s=sdNow();
-  if(!s)return top()+`<div class="empty">${pot(56)}<h2>Work together with your studio</h2><p>Share glaze combinations, test tiles and goals with everyone in your studio. Photos go into the studio’s shared folder, so everyone sees them.</p><button class="bigbtn" data-act="sdjoin">Join with a code</button><button class="btn" data-act="sdcreate">Create a studio</button></div>`;
-  const nc=SD.items.filter(x=>x.kind==='combo').length,gl=SD.items.filter(x=>x.kind==='goal'),nd=gl.filter(x=>x.data.done).length;
-  return top(`<button class="pill pri" data-act="sdnew">New <span class="plus">+</span></button>`,s.name)+
+  if(!s)return top()+`<div class="empty">${pot(56)}<h2>Work together with your studio</h2><p>Share the studio’s glazes, the combinations you try with them, and goals with everyone in your studio. Photos go into the studio’s shared folder, so everyone sees them.</p><button class="bigbtn" data-act="sdjoin">Join with a code</button><button class="btn" data-act="sdcreate">Create a studio</button></div>`;
+  const gl=SD.items.filter(x=>x.kind==='goal'),nd=gl.filter(x=>x.data.done).length,cnt=k=>SD.items.filter(x=>x.kind===k).length;
+  const stat=SD.tab==='goal'?`${gl.length-nd} open · ${nd} done`:SD.tab==='glaze'?`${cnt('glaze')} glaze${cnt('glaze')===1?'':'s'} · ${cnt('combo')} combination${cnt('combo')===1?'':'s'}`:SD.tab==='underglaze'?`${cnt('underglaze')} underglaze${cnt('underglaze')===1?'':'s'}`:SD.tab==='combo'?`${cnt('combo')} combination${cnt('combo')===1?'':'s'} · ${SD.members.length} member${SD.members.length===1?'':'s'}`:'';
+  const ph={glaze:'Search glazes',underglaze:'Search underglazes',combo:'Search combinations'}[SD.tab];
+  return top(SD.tab!=='policy'?`<button class="pill pri" data-act="sdnew">New <span class="plus">+</span></button>`:'',s.name)+
    (SD.list.length>1?`<div class="fchips" style="margin-top:0;padding-bottom:8px">${SD.list.map(x=>`<button class="fchip ${x.id===s.id?'on':''}" data-act="sdswitch" data-id="${esc(x.id)}" data-noi18n>${esc(x.name)}</button>`).join('')}</div>`:'')+
-   `<div class="status"><span>${SD.tab==='combo'?`${nc} combination${nc===1?'':'s'} · ${SD.members.length} member${SD.members.length===1?'':'s'}`:`${gl.length-nd} open · ${nd} done`}</span></div>
-   <div class="gz-kinds" role="toolbar" aria-label="Section"><button class="fchip ${SD.tab==='combo'?'on':''}" data-act="sdtab" data-id="combo">Combinations</button><button class="fchip ${SD.tab==='goal'?'on':''}" data-act="sdtab" data-id="goal">Goals</button></div>`+
-   (SD.tab==='combo'?`<div style="padding:12px 16px 0"><input type="search" id="sdq" placeholder="Search combinations" value="${esc(SD.q)}" aria-label="Search combinations" autocomplete="off"></div><div id="sdRes">${sdCombos()}</div>`:sdGoals())}
+   (stat?`<div class="status"><span>${stat}</span></div>`:'')+
+   `<div class="gz-kinds" role="toolbar" aria-label="Section">${SD_TABS.map(([k,l])=>`<button class="fchip ${SD.tab===k?'on':''}" data-act="sdtab" data-id="${k}">${l}</button>`).join('')}</div>`+
+   (ph?`<div style="padding:12px 16px 0"><input type="search" id="sdq" placeholder="${ph}" value="${esc(SD.q)}" aria-label="${ph}" autocomplete="off"></div><div id="sdRes">${sdRes()}</div>`:SD.tab==='goal'?sdGoals():sdRules())}
+function vLibPage(){const it=SD.items.find(x=>x.id===page.id);if(!it)return nav('Studio')+'<div class="empty"><p>Deleted</p></div>';const d=it.data,ph=d.photos.filter(p=>safeSrc(p.src)),combos=sdCombosFor(it);
+  return nav('Studio','<button class="navb r" data-act="sdedit" data-id="'+esc(it.id)+'">Edit</button>')+
+   (ph.length?`<div class="sd-ph">${ph.map((p,i)=>`<button data-act="sdview" data-id="${i}"><img src="${esc(safeSrc(p.src))}" alt="Photo ${i+1}"></button>`).join('')}</div>`:`<div class="gz-tile gz-hero"><i style="background:${d.color}"></i></div>`)+
+   `<div class="lt" style="padding-top:16px"><div class="hint" style="margin:0 0 2px">${it.kind==='glaze'?'Glaze':'Underglaze'}</div><h1 style="font-size:30px" data-noi18n>${esc(d.name)}</h1></div>
+   ${d.notes?`<div class="panel sd-note" style="margin:0 16px"><div style="white-space:pre-wrap" data-noi18n>${esc(d.notes)}</div></div>`:''}
+   <div class="ltbar" style="padding:22px 16px 0"><h2 class="gh" style="margin:0;padding:0">Combinations</h2><button class="pill pri" data-act="sdnewwith" data-id="${esc(it.id)}">New <span class="plus">+</span></button></div>
+   ${combos.length?`<div class="gz-grid">${combos.map(comboCard).join('')}</div>`:`<div class="empty" style="padding-top:12px"><p>No combinations with ${it.kind==='glaze'?'this glaze':'this underglaze'} yet.</p></div>`}`}
 function vComboPage(){const it=SD.items.find(x=>x.id===page.id);if(!it)return nav('Studio')+'<div class="empty"><p>Deleted</p></div>';const d=it.data,ph=d.photos.filter(p=>safeSrc(p.src));
   return nav('Studio','<button class="navb r" data-act="sdedit" data-id="'+esc(it.id)+'">Edit</button>')+
    (ph.length?`<div class="sd-ph">${ph.map((p,i)=>`<button data-act="sdview" data-id="${i}"><img src="${esc(safeSrc(p.src))}" alt="Photo ${i+1}"></button>`).join('')}</div>`:sdTile(d,true))+
    `<div class="lt" style="padding-top:16px"><h1 style="font-size:30px" data-noi18n>${esc(comboTitle(d))}</h1></div>
    <div style="display:grid;gap:16px"><div class="panel"><dl class="facts">${[['Clay body',d.clay],['Cone',d.cone],['Atmosphere',d.atmo],['Test date',d.date&&fmtDate(d.date)],['Added by',sdName(it.by)],['Last edited by',it.upBy&&it.upBy!==it.by?sdName(it.upBy):'']].filter(x=>x[1]).map(([k,v])=>`<div><dt>${k}</dt><dd>${esc(v)}</dd></div>`).join('')}</dl></div>
-   ${d.layers.length?`<div class="panel"><h3>Layers, in the order they go on</h3><div data-noi18n>${xsecSvg(d.layers,d.clay)}</div><div class="group" style="margin:0">${d.layers.map((l,i)=>`<div class="grow"><span class="num">${i+1}</span><span class="sw" style="background:${l.color}"></span><span class="gt">${l.name?`<span data-noi18n>${esc(l.name)}</span>`:KC[l.kind][1]}<small>${esc([KC[l.kind][1],l.coats+' coat'+(l.coats===1?'':'s'),l.method].filter(Boolean).join(' · '))}</small></span></div>`).join('')}</div></div>`:''}
+   ${d.layers.length?`<div class="panel"><h3>Layers, in the order they go on</h3><div data-noi18n>${xsecSvg(d.layers,d.clay)}</div><div class="group" style="margin:0">${d.layers.map((l,i)=>{const g=SD.items.find(x=>x.id===l.ref)||sdFind(l.name);return `<${g?`button data-act="sdlib" data-id="${esc(g.id)}"`:'div'} class="grow"><span class="num">${i+1}</span><span class="sw" style="background:${l.color}"></span><span class="gt">${l.name?`<span data-noi18n>${esc(l.name)}</span>`:KC[l.kind][1]}<small>${esc([KC[l.kind][1],l.coats+' coat'+(l.coats===1?'':'s'),l.method].filter(Boolean).join(' · '))}</small></span>${g?CHEV+'</button>':'</div>'}`}).join('')}</div></div>`:''}
    ${d.notes?`<div class="panel"><h3>Result and notes</h3><div style="white-space:pre-wrap" data-noi18n>${esc(d.notes)}</div></div>`:''}</div>`}
 function vMembersPage(){const s=sdNow();if(!s)return nav('Members');const own=sdOwner(),mine=SD.members.find(m=>m.user_id===me.id)||{};
   return nav('Members')+`<div style="display:grid;gap:16px;margin-top:20px">
@@ -1518,8 +1559,13 @@ function sdForm(kind,code){modal(kind==='join'?`<h3>Join with a code</h3><label>
 async function sdEnter(sid,msg){SD.cur=sid;lsSet('studio',sid);SD.q='';closeModal();page=null;view='studio';lsSet('view',view);toast(msg);SD.loaded=false;render();await sdLoad()}
 
 /* --- combination editor --- */
-function sdNames(){const n=new Set([...SD.items.filter(x=>x.kind==='combo').flatMap(x=>x.data.layers.map(l=>l.name)),...KINDS.flatMap(k=>libNames(k[0]))].filter(Boolean));return [...n].sort((a,b)=>a.localeCompare(b))}
-function openCombo(it){ce={kind:'combo',id:it?it.id:uid(),isNew:!it,d:it?clone(it.data):sdNormCombo({created:Date.now(),date:today()}),added:[],removed:[],busy:0};
+function sdNames(){const lib=[...sdLib('glaze'),...sdLib('underglaze')].map(x=>x.data.name);
+  const rest=[...new Set([...SD.items.filter(x=>x.kind==='combo').flatMap(x=>x.data.layers.map(l=>l.name)),...KINDS.flatMap(k=>libNames(k[0]))].filter(n=>n&&!lib.includes(n)))].sort((a,b)=>a.localeCompare(b));
+  return [...lib,...rest]}
+/* a layer typed as a studio glaze takes that glaze's type and colour */
+function ceLink(l){const g=sdFind(l.name);if(!g){l.ref='';return false}const changed=l.ref!==g.id;l.ref=g.id;if(changed){l.kind=g.kind;l.color=g.data.color}return changed}
+function openCombo(it,withLib){ce={kind:'combo',id:it?it.id:uid(),isNew:!it,d:it?clone(it.data):sdNormCombo({created:Date.now(),date:today()}),added:[],removed:[],busy:0};
+  if(withLib)ce.d.layers.push({kind:withLib.kind,name:withLib.data.name,coats:withLib.kind==='glaze'?2:1,color:withLib.data.color,method:'',ref:withLib.id});
   modal(`<h3>${ce.isNew?'New combination':'Edit combination'}</h3>
    <label>Name<input type="text" data-ce="name" value="${esc(ce.d.name)}" placeholder="e.g. Celadon over Tenmoku" maxlength="120"></label>
    <div class="panel sd-lp"><h3 style="font-size:16px">Layers, in the order they go on</h3><div id="ceLayers"></div><div class="addrow">${KINDS.map(k=>`<button class="btn" data-act="cel" data-id="${k[0]}">+ ${k[1]}</button>`).join('')}</div></div>
@@ -1542,11 +1588,21 @@ async function ceAddPhotos(files){if(!ce)return;const c=ce;
     catch(e){toast(e.message==='read'?'That image format could not be read':'A photo could not be saved')}
     c.busy--;if(ce===c)cePhotos()}
   if(ce!==c)sdRemove(c.added)}
-function ceAbandon(){const c=ce;ce=null;if(c&&c.kind==='combo')sdRemove(c.added)}
+function ceAbandon(){const c=ce;ce=null;if(c&&c.added)sdRemove(c.added)}
+function openLib(it,kind){kind=it?it.kind:kind;ce={kind,id:it?it.id:uid(),isNew:!it,d:it?clone(it.data):sdNormGlaze({created:Date.now()},kind),added:[],removed:[],busy:0};
+  modal(`<h3>${ce.isNew?(kind==='glaze'?'New glaze':'New underglaze'):(kind==='glaze'?'Edit glaze':'Edit underglaze')}</h3>
+   <div class="row"><label>Name<input type="text" data-ce="name" value="${esc(ce.d.name)}" maxlength="120" placeholder="${kind==='glaze'?'e.g. Anthrazit':'e.g. Black'}"></label><label style="flex:0 0 72px">Colour<input type="color" data-ce="color" value="${ce.d.color}" style="height:44px;padding:2px"></label></div>
+   <label>Description<textarea data-ce="notes" rows="4" placeholder="${kind==='glaze'?'e.g. matt, opaque glaze, tends to bubble when too thick':''}">${esc(ce.d.notes)}</textarea></label>
+   <div class="panel sd-lp"><h3 style="font-size:16px">Photos</h3><div id="cePhotos"></div><label class="btn" style="display:inline-flex;align-items:center;justify-self:start;cursor:pointer;color:var(--ink)">Add photos<input type="file" id="cePh" accept="image/*" multiple style="position:absolute;width:1px;height:1px;opacity:0"></label></div>
+   <div class="mact">${!ce.isNew&&sdMine(it)?'<button class="btn" style="color:var(--danger);margin-right:auto" data-act="cedel">Delete</button>':''}<button class="btn" data-act="closemodal">Cancel</button><button class="btn pri" data-act="cesave">Save</button></div>`);
+  cePhotos()}
+function openRules(){const it=SD.items.find(x=>x.kind==='policy');ce={kind:'policy',id:it?it.id:'policy-'+SD.cur,isNew:!it,d:{text:it?it.data.text:''}};
+  modal(`<h3>House rules</h3><label>Everyone in the studio sees these.<textarea data-ce="text" rows="12">${esc(ce.d.text)}</textarea></label><div class="mact"><button class="btn" data-act="closemodal">Cancel</button><button class="btn pri" data-act="cesave">Save</button></div>`)}
 async function ceSave(){const c=ce;if(!c)return;if(c.busy)return toast('Uploading…');
-  if(c.kind==='combo'){c.d.name=c.d.name.trim();c.d.layers=c.d.layers.map(l=>({...l,name:l.name.trim()}));if(!c.d.name&&!c.d.layers.some(l=>l.name))return toast('Give it a name or add a layer')}
-  else{c.d.title=c.d.title.trim();if(!c.d.title)return toast('Give the goal a title')}
-  try{await sdPut(c.kind,c.id,c.d);ce=null;closeModal();if(c.kind==='combo')sdRemove(c.removed);toast(c.kind==='combo'?'Combination saved':'Goal saved');render()}catch(e){sdErr(e)}}
+  if(c.kind==='combo'){c.d.name=c.d.name.trim();c.d.layers=c.d.layers.map(l=>{l={...l,name:l.name.trim()};const g=sdFind(l.name);l.ref=g?g.id:'';if(g&&sdKeys(g.data.name).includes(sdKey(l.name)))l.name=g.data.name;return l});if(!c.d.name&&!c.d.layers.some(l=>l.name))return toast('Give it a name or add a layer')}
+  else if(isLib(c.kind)){c.d.name=c.d.name.trim();if(!c.d.name)return toast('Give it a name');const dup=sdFind(c.d.name);if(dup&&dup.id!==c.id&&dup.kind===c.kind)return toast('There’s already one with this name')}
+  else if(c.kind==='goal'){c.d.title=c.d.title.trim();if(!c.d.title)return toast('Give the goal a title')}
+  try{await sdPut(c.kind,c.id,c.d);ce=null;closeModal();if(c.removed)sdRemove(c.removed);toast({combo:'Combination saved',goal:'Goal saved'}[c.kind]||'Saved');render()}catch(e){sdErr(e)}}
 function openGoal(it){ce={kind:'goal',id:it?it.id:uid(),isNew:!it,d:it?clone(it.data):sdNormGoal({created:Date.now()})};
   modal(`<h3>${ce.isNew?'New goal':'Edit goal'}</h3><label>Title<input type="text" data-ce="title" value="${esc(ce.d.title)}" placeholder="e.g. Glaze test tiles for the spring firing" maxlength="160"></label>
    <label>Details<textarea data-ce="notes" rows="4">${esc(ce.d.notes)}</textarea></label><div class="row"><label>Due<input type="date" data-ce="due" value="${esc(ce.d.due)}"></label><label class="sd-done"><input type="checkbox" data-ce="done" ${ce.d.done?'checked':''}> Done</label></div>
@@ -1558,10 +1614,10 @@ $('#modal').addEventListener('input',e=>{const t=e.target;if(!ce)return;
   if(t.dataset.cl){const l=ce.d.layers[+t.dataset.i];if(!l)return;const k=t.dataset.cl;
     if(k==='coats')l.coats=Math.max(1,Math.min(9,Math.round(+t.value)||1));
     else if(k==='kind'){if(l.color===KC[l.kind][2])l.color=KC[t.value][2];l.kind=t.value;ceLayers();return}
-    else l[k]=t.value;
+    else{l[k]=t.value;if(k==='name'&&ceLink(l)){const r=t.closest('.sd-l');if(r){r.querySelector('[data-cl=color]').value=l.color;r.querySelector('[data-cl=kind]').value=l.kind}const s=$('#ceLayers .strip');if(s)s.outerHTML=strip(ce.d.layers)}}
     if(k==='color'){const s=$('#ceLayers .strip');if(s)s.outerHTML=strip(ce.d.layers)}}});
 $('#modal').addEventListener('change',e=>{const t=e.target;if(t.id==='cePh'){const f=[...t.files];t.value='';ceAddPhotos(f)}else if(ce&&t.dataset.ce==='done')ce.d.done=t.checked});
-$('#main').addEventListener('input',e=>{if(e.target.id==='sdq'){SD.q=e.target.value.trim().toLowerCase();const r=$('#sdRes');if(r)r.innerHTML=sdCombos()}});
+$('#main').addEventListener('input',e=>{if(e.target.id==='sdq'){SD.q=e.target.value.trim().toLowerCase();const r=$('#sdRes');if(r)r.innerHTML=sdRes()}});
 
 Object.assign(A,{
   sdcreate:()=>sdForm('create'),
@@ -1572,10 +1628,13 @@ Object.assign(A,{
   sdjoingo:async(id,t)=>{const c=$('#sd_code').value.trim();if(!c)return $('#sd_code').focus();t.disabled=true;
     const {data,error}=await sb.rpc('join_studio',{p_code:c,p_member_name:$('#sd_me').value.trim()});t.disabled=false;if(error)return sdErr(error);sdEnter(data,'Joined')},
   sdswitch:async id=>{SD.cur=id;lsSet('studio',id);SD.q='';SD.loaded=false;render();await sdLoad()},
-  sdtab:id=>{SD.tab=id;lsSet('studioTab',id);render()},
-  sdnew:()=>SD.tab==='goal'?openGoal(null):openCombo(null),
-  sdopen:id=>{page={k:'sdcombo',id};render();window.scrollTo(0,0)},
-  sdedit:id=>{const it=SD.items.find(x=>x.id===id);if(it)openCombo(it)},
+  sdtab:id=>{SD.tab=id;SD.q='';lsSet('studioTab',id);render()},
+  sdnew:()=>SD.tab==='goal'?openGoal(null):isLib(SD.tab)?openLib(null,SD.tab):openCombo(null),
+  sdnewwith:id=>{const g=SD.items.find(x=>x.id===id);if(g)openCombo(null,g)},
+  sdlib:id=>{page={k:'sdlib',id,from:page&&page.k==='sdcombo'?page:null};render();window.scrollTo(0,0)},
+  sdrules:()=>openRules(),
+  sdopen:id=>{page={k:'sdcombo',id,from:page&&page.k==='sdlib'?page:null};render();window.scrollTo(0,0)},
+  sdedit:id=>{const it=SD.items.find(x=>x.id===id);if(it)(isLib(it.kind)?openLib(it):openCombo(it))},
   sdview:i=>{const it=page&&SD.items.find(x=>x.id===page.id);if(it)openViewer(it.data.photos.filter(p=>safeSrc(p.src)),i,false)},
   sdgoal:id=>{const it=SD.items.find(x=>x.id===id);if(it)openGoal(it)},
   sdtick:async id=>{const it=SD.items.find(x=>x.id===id);if(!it)return;const d=clone(it.data);d.done=!d.done;try{await sdPut('goal',id,d);render()}catch(e){sdErr(e)}},
@@ -1585,7 +1644,7 @@ Object.assign(A,{
   cephrm:i=>{const [p]=ce.d.photos.splice(+i,1);if(p){if(ce.added.includes(p.aid)){ce.added=ce.added.filter(a=>a!==p.aid);sdRemove([p.aid])}else ce.removed.push(p.aid)}cePhotos()},
   cesave:()=>ceSave(),
   cedel:async(id,t)=>{if(armed!==t){armed=t;t.textContent='Tap again to delete';return}const c=ce;
-    try{await sdDel(c.id);if(c.kind==='combo')sdRemove(c.added);ce=null;closeModal();if(page&&page.k==='sdcombo')page=null;toast('Deleted');render()}catch(e){sdErr(e)}},
+    try{await sdDel(c.id);if(c.added)sdRemove(c.added);ce=null;closeModal();if(page&&(page.k==='sdcombo'||page.k==='sdlib')&&page.id===c.id)page=page.from||null;toast('Deleted');render()}catch(e){sdErr(e)}},
   sdinvite:async()=>{const s=sdNow();if(!s)return;const link=location.origin+location.pathname+'?join='+s.invite_code;
     const txt=(LANG==='hu'?'Csatlakozz a(z) „'+s.name+'” műhelyhez a Pottery Logban: ':'Join "'+s.name+'" on Pottery Log: ')+link+(LANG==='hu'?' (kód: ':' (code: ')+s.invite_code+')';
     try{if(navigator.share)await navigator.share({text:txt});else{await navigator.clipboard.writeText(txt);toast('Invite copied')}}catch(e){if(e&&e.name!=='AbortError')toast(s.invite_code)}},

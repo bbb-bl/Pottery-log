@@ -26,13 +26,17 @@ create index if not exists studio_members_user on public.studio_members (user_id
 create table if not exists public.studio_items (
   id text primary key,
   studio_id uuid not null references public.studios on delete cascade,
-  kind text not null check (kind in ('combo','goal')),
+  kind text not null,
   data jsonb not null,
   created_by uuid default auth.uid() references auth.users on delete set null,
   updated_by uuid default auth.uid() references auth.users on delete set null,
   updated_at timestamptz not null default now()
 );
 create index if not exists studio_items_studio on public.studio_items (studio_id, kind);
+-- glaze and underglaze library, combinations, goals, and one house-rules page per studio
+alter table public.studio_items drop constraint if exists studio_items_kind_check;
+alter table public.studio_items add constraint studio_items_kind_check
+  check (kind in ('glaze','underglaze','combo','goal','policy'));
 
 -- ---------- who is in which studio ----------
 create or replace function public.is_studio_member(sid uuid)
@@ -107,6 +111,9 @@ returns trigger language plpgsql set search_path = public as $$
 begin
   if tg_op = 'UPDATE' then
     new.created_by := old.created_by; new.studio_id := old.studio_id; new.kind := old.kind;
+  end if;
+  if new.kind = 'policy' and not public.is_studio_owner(new.studio_id) then
+    raise exception 'only the owner edits house rules';
   end if;
   new.updated_by := auth.uid(); new.updated_at := now();
   return new;
