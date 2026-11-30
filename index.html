@@ -1401,7 +1401,8 @@ $('#sheet').addEventListener('change',async e=>{const t=e.target;
    Members join with an invite code. Records live in studio_items, photos in the private
    "studio-photos" bucket under the studio's folder, so everyone in the studio sees them. */
 Object.assign(HU,{
-'Import from Notion':'Importálás Notionből','Choose .zip file':'.zip fájl kiválasztása','Import':'Importálás','Reading the export…':'Az export beolvasása…','Photos that couldn’t be read':'Nem olvasható fotók','Not saved':'Nem mentve','Already there':'Már megvolt','Added':'Hozzáadva','Import finished.':'Az importálás kész.','Keep this screen open until it finishes.':'Hagyd nyitva ezt a képernyőt, amíg befejeződik.','House rules…':'Házirend…','Yes':'Igen',
+'Import from Notion':'Importálás Notionből','Updated':'Frissítve','Left as edited in the app':'Az appban szerkesztett, nem módosítva',
+'Running it again with a newer export adds what’s new and updates what was imported before, unless someone has edited it in the app since. Glaze cover pictures aren’t part of Notion exports, so glazes show the photo of one of their combinations until you add their own.':'Újabb exporttal újra futtatva hozzáadja az újakat és frissíti a korábban importáltakat, kivéve amit azóta valaki szerkesztett az appban. A mázak borítóképei nincsenek benne a Notion exportban, ezért a máz egyik kombinációjának fotója látszik, amíg nem adsz hozzá sajátot.','Choose .zip file':'.zip fájl kiválasztása','Import':'Importálás','Reading the export…':'Az export beolvasása…','Photos that couldn’t be read':'Nem olvasható fotók','Not saved':'Nem mentve','Already there':'Már megvolt','Added':'Hozzáadva','Import finished.':'Az importálás kész.','Keep this screen open until it finishes.':'Hagyd nyitva ezt a képernyőt, amíg befejeződik.','House rules…':'Házirend…','Yes':'Igen',
 'In Notion, open the studio’s top page, then ••• → Export → “Markdown & CSV”, with “Include subpages” turned on. Choose the .zip file here.':'A Notionben nyisd meg a műhely legfelső oldalát, majd ••• → Export → „Markdown & CSV”, bekapcsolt „Include subpages” opcióval. Itt válaszd ki a .zip fájlt.',
 'Anything imported before is skipped. Glaze cover pictures aren’t part of Notion exports, so glazes show the photo of one of their combinations until you add their own.':'A korábban importált elemeket kihagyja. A mázak borítóképei nincsenek benne a Notion exportban, ezért a máz egyik kombinációjának fotója látszik, amíg nem adsz hozzá sajátot.',
 'No glazes or combinations were found in this file. Make sure “Include subpages” was on when exporting.':'Ebben a fájlban nincs máz vagy kombináció. Exportáláskor kapcsold be az „Include subpages” opciót.',
@@ -1447,13 +1448,13 @@ const sdName=id=>id===me.id?'You':(SD.members.find(x=>x.user_id===id)||{}).name|
 const sdMine=it=>it.by===me.id||sdOwner();
 const ATMO=['Oxidation','Reduction'];
 function sdNormCombo(d){d=d&&typeof d==='object'?d:{};
-  return{name:String(d.name||''),clay:String(d.clay||''),cone:String(d.cone||''),atmo:ATMO.includes(d.atmo)?d.atmo:'',date:String(d.date||''),notes:String(d.notes||''),created:+d.created||0,
+  return{edited:!!d.edited,name:String(d.name||''),clay:String(d.clay||''),cone:String(d.cone||''),atmo:ATMO.includes(d.atmo)?d.atmo:'',date:String(d.date||''),notes:String(d.notes||''),created:+d.created||0,
     layers:(Array.isArray(d.layers)?d.layers:[]).filter(l=>l&&typeof l==='object').map(l=>({kind:KC[l.kind]?l.kind:'glaze',name:String(l.name||''),coats:Math.max(1,Math.min(9,+l.coats||1)),color:isHex(l.color)?l.color:KC[KC[l.kind]?l.kind:'glaze'][2],method:String(l.method||''),ref:typeof l.ref==='string'?l.ref:''})),
     photos:sdPhotos(d)}}
 function sdNormGoal(d){d=d&&typeof d==='object'?d:{};return{title:String(d.title||''),notes:String(d.notes||''),due:String(d.due||''),done:!!d.done,created:+d.created||0}}
 const sdPhotos=d=>(Array.isArray(d.photos)?d.photos:[]).filter(p=>p&&typeof p.aid==='string').map(p=>({aid:p.aid,src:p.src||''}));
-function sdNormGlaze(d,kind){d=d&&typeof d==='object'?d:{};return{name:String(d.name||''),notes:String(d.notes||''),color:isHex(d.color)?d.color:KC[kind==='underglaze'?'underglaze':'glaze'][2],created:+d.created||0,photos:sdPhotos(d)}}
-const sdNorm=(kind,d)=>kind==='combo'?sdNormCombo(d):kind==='goal'?sdNormGoal(d):kind==='policy'?{text:String(d&&d.text||'')}:sdNormGlaze(d,kind);
+function sdNormGlaze(d,kind){d=d&&typeof d==='object'?d:{};return{edited:!!d.edited,name:String(d.name||''),notes:String(d.notes||''),color:isHex(d.color)?d.color:KC[kind==='underglaze'?'underglaze':'glaze'][2],created:+d.created||0,photos:sdPhotos(d)}}
+const sdNorm=(kind,d)=>kind==='combo'?sdNormCombo(d):kind==='goal'?sdNormGoal(d):kind==='policy'?{text:String(d&&d.text||''),fromNotion:!!(d&&d.fromNotion)}:sdNormGlaze(d,kind);
 const sdRow=r=>({id:r.id,kind:r.kind,by:r.created_by,upBy:r.updated_by,at:r.updated_at,data:sdNorm(r.kind,r.data)});
 const isLib=k=>k==='glaze'||k==='underglaze';
 /* a combination belongs under a glaze when one of its layers points at it, or carries its name
@@ -1611,6 +1612,7 @@ async function ceSave(){const c=ce;if(!c)return;if(c.busy)return toast('Uploadin
   if(c.kind==='combo'){c.d.name=c.d.name.trim();c.d.layers=c.d.layers.map(l=>{l={...l,name:l.name.trim()};const g=sdFind(l.name);l.ref=g?g.id:'';if(g&&sdKeys(g.data.name).includes(sdKey(l.name)))l.name=g.data.name;return l});if(!c.d.name&&!c.d.layers.some(l=>l.name))return toast('Give it a name or add a layer')}
   else if(isLib(c.kind)){c.d.name=c.d.name.trim();if(!c.d.name)return toast('Give it a name');const dup=sdFind(c.d.name);if(dup&&dup.id!==c.id&&dup.kind===c.kind)return toast('There’s already one with this name')}
   else if(c.kind==='goal'){c.d.title=c.d.title.trim();if(!c.d.title)return toast('Give the goal a title')}
+  if(String(c.id).startsWith('nx-'))c.d.edited=true;
   try{await sdPut(c.kind,c.id,c.d);ce=null;closeModal();if(c.removed)sdRemove(c.removed);toast({combo:'Combination saved',goal:'Goal saved'}[c.kind]||'Saved');render()}catch(e){sdErr(e)}}
 function openGoal(it){ce={kind:'goal',id:it?it.id:uid(),isNew:!it,d:it?clone(it.data):sdNormGoal({created:Date.now()})};
   modal(`<h3>${ce.isNew?'New goal':'Edit goal'}</h3><label>Title<input type="text" data-ce="title" value="${esc(ce.d.title)}" placeholder="e.g. Glaze test tiles for the spring firing" maxlength="160"></label>
@@ -1715,42 +1717,70 @@ function nxMd(t){const L=String(t||'').replace(/\r/g,'').split('\n');let i=0,tit
   while(i<L.length&&!L[i].trim())i++;
   while(i<L.length&&/^[^\s:#!\[<>*-][^:]{0,40}: \S/.test(L[i])){const k=L[i].indexOf(':');props[L[i].slice(0,k).trim()]=L[i].slice(k+1).trim();i++}
   const body=L.slice(i).join('\n');
+  const links=ext=>[...body.matchAll(/(?:^|[^!])\[[^\]]*\]\(([^)]+)\)/g)].map(m=>nxNFC(nxDec(m[1]))).filter(h=>!/^https?:/i.test(h)&&ext.test(h));
   const imgs=[...body.matchAll(/!\[[^\]]*\]\(([^)]+)\)/g)].map(m=>nxNFC(nxDec(m[1].replace(/\s+"[^"]*"$/,'')))).filter(p=>!/^https?:/i.test(p));
-  const csvs=[...body.matchAll(/\[[^\]]*\]\(([^)]+\.csv)\)/g)].map(m=>nxNFC(nxDec(m[1])));
-  const text=body.replace(/!\[[^\]]*\]\([^)]+\)/g,'').replace(/\[([^\]]*)\]\(([^)]+)\)/g,(m,a,h)=>/\.(csv|md)$/i.test(nxDec(h))?'':a)
-    .replace(/<\/?aside>/g,'').replace(/^\s*[\p{Extended_Pictographic}️‍]+\s*$/gmu,'').replace(/\*\*|__/g,'').replace(/^#{1,6} /gm,'').replace(/^---+$/gm,'')
+  const text=body.replace(/!\[[^\]]*\]\([^)]+\)/g,'').replace(/\[([^\]]*)\]\(([^)]+)\)/g,(m,a,h)=>/\.(csv|md|pdf)$/i.test(nxDec(h))?'':a)
+    .replace(/<\/?aside>/g,'').replace(/^\s*>\s?/gm,'').replace(/\*\*|__/g,'').replace(/^#{1,6} /gm,'').replace(/^---+$/gm,'')
+    .split('\n').map(l=>l.replace(/^[\s\p{Extended_Pictographic}️‍]+/u,'').trimEnd()).join('\n')
     .replace(/\n{3,}/g,'\n\n').trim();
-  return{title,props,imgs,csvs,text}}
+  return{title,props,imgs,csvs:links(/\.csv$/i),mds:links(/\.md$/i),pdfs:links(/\.pdf$/i),text}}
 const nxLev=(a,b)=>{if(Math.abs(a.length-b.length)>2)return 9;const d=[...Array(b.length+1).keys()];
   for(let i=1;i<=a.length;i++){let p=d[0];d[0]=i;for(let j=1;j<=b.length;j++){const t=d[j];d[j]=Math.min(d[j]+1,d[j-1]+1,p+(a[i-1]===b[j-1]?0:1));p=t}}return d[b.length]};
-const nxNear=(a,b)=>{a=sdKey(a);b=sdKey(b);return !!a&&!!b&&(a===b||nxLev(a,b)<=(Math.min(a.length,b.length)>6?2:1))};
+/* "Grün kristal" ≈ "Zöldkristály / Grünkristall", "BSZ2051" ≈ "Bsz2051 Borkenweiss", "Turkiz" ≈ "Türkiz" */
+const nxNear=(part,name)=>{const a=sdKey(part);if(!a)return false;
+  return sdKeys(name).some(b=>a===b||nxLev(a,b)<=(Math.min(a.length,b.length)>6?2:1)||(/\d/.test(a)&&a.length>=4&&b.startsWith(a)))};
+/* "Celadon on 371" → Celadon on clay 371; "(FAIL)", "(Bad Combo)" and "?" are not glazes */
+function nxParts(title){let clay='',t=String(title).replace(/\([^)]*\)/g,' ');
+  const m=t.match(/\s+on\s+(\S+)\s*$/i);if(m){clay=m[1];t=t.slice(0,m.index)}
+  return{clay,parts:t.split(/\s*(?:\+|&|\bés\b|\band\b|\bwith\b|\bover\b)\s*/i).map(x=>x.trim()).filter(x=>/\p{L}/u.test(x))}}
+const nxNotes=pg=>[...Object.entries(pg.props).filter(([k])=>/^(text|le[ií]r[aá]s|description|notes?|megjegyz[eé]s)$/i.test(k)).map(x=>x[1]),pg.text].filter(Boolean).join('\n\n');
 
 async function nxScan(z){
   const pages=new Map();
   for(const p of z.paths().filter(p=>/\.md$/i.test(p)))pages.set(p,{path:p,id:nxIdOf(p),...nxMd(await z.text(p))});
   const under=(pg,rx)=>nxDir(pg.path).split('/').some(seg=>rx.test(nxNoId(seg)));
   const UG=/eng[oó]b|underglaze/i,POL=/h[aá]zirend|policy|rules/i,GL=/^m[aá]zak\b|^glazes\b|\bglazes$/i,CMB=/kombin[aá]ci|combination/i;
-  async function rows(csv){const all=csv.replace(/\.csv$/i,'_all.csv');const t=await z.text(z.has(all)?all:csv);if(t==null)return{names:new Set(),pages:[]};
+  const nameOf=pg=>nxNoId(nxFile(pg.path).replace(/\.md$/i,''));
+  async function rows(csv){const all=csv.replace(/\.csv$/i,'_all.csv');const t=await z.text(z.has(all)?all:csv);if(t==null)return[];
     const r=nxCsv(t).slice(1),names=new Set(r.map(x=>x[0].trim()).filter(Boolean)),base=csv.replace(/\.csv$/i,''),dirs=new Set([base+'/',nxNoId(base)+'/',nxDir(csv)]);
-    return{names,pages:[...pages.values()].filter(pg=>dirs.has(nxDir(pg.path))&&names.has(pg.title))}}
-  const role=new Map(),parent=new Map();
+    return [...pages.values()].filter(pg=>dirs.has(nxDir(pg.path))&&names.has(pg.title))}
+  const role=new Map(),parent=new Map(),set=(pg,r)=>{if(pg&&!role.has(pg.path))role.set(pg.path,r)};
+  const linked=(pg,rel)=>pages.get(nxJoin(nxDir(pg.path),rel));
+  // 1. a page with a Combinations table is a glaze (or underglaze); the table's rows are its combinations
   for(const pg of pages.values())for(const rel of pg.csvs){const csv=nxJoin(nxDir(pg.path),rel);if(!CMB.test(nxFile(csv)))continue;
-    for(const c of (await rows(csv)).pages){if(c===pg)continue;role.set(c.path,'combo');parent.set(c.path,pg.path)}
-    if(!role.has(pg.path))role.set(pg.path,under(pg,UG)?'underglaze':'glaze')}
+    for(const c of await rows(csv)){if(c===pg||role.get(c.path)==='combo')continue;role.set(c.path,'combo');parent.set(c.path,pg.path)}
+    set(pg,under(pg,UG)||UG.test(nameOf(pg))?'underglaze':'glaze')}
+  // 2. container pages: Glazes lists every glaze, Underglazes holds a gallery, House rules is a table
+  for(const pg of pages.values()){const n=nameOf(pg)||pg.title;
+    if(GL.test(n))for(const rel of pg.mds)set(linked(pg,rel),'glaze');
+    if(UG.test(n)){for(const rel of pg.mds)set(linked(pg,rel),'underglaze');for(const rel of pg.csvs)for(const c of await rows(nxJoin(nxDir(pg.path),rel)))set(c,'underglaze')}}
+  for(const csv of z.paths().filter(p=>/\.csv$/i.test(p)&&!/_all\.csv$/i.test(p)&&POL.test(nxNoId(nxFile(p).replace(/\.csv$/i,'')))))for(const c of await rows(csv))set(c,'policy');
+  // 3. nested exports: position in the folder tree
   for(const pg of pages.values()){if(role.has(pg.path))continue;const seg=nxNoId(nxDir(pg.path).split('/').filter(Boolean).pop()||'');
-    if(under(pg,POL))role.set(pg.path,'policy');
-    else if(under(pg,UG)&&!pg.csvs.length)role.set(pg.path,'underglaze');
-    else if(GL.test(seg)&&!pg.csvs.length)role.set(pg.path,'glaze')}
-  const pick=r=>[...pages.values()].filter(pg=>role.get(pg.path)===r&&pg.title);
+    if(under(pg,POL))set(pg,'policy');else if(under(pg,UG)&&!pg.csvs.length)set(pg,'underglaze');else if(GL.test(seg)&&!pg.csvs.length)set(pg,'glaze')}
+  const pick=r=>[...pages.values()].filter(pg=>role.get(pg.path)===r&&pg.title&&!/^untitled$/i.test(pg.title));
   const photosOf=pg=>{let list=pg.imgs.map(r=>nxJoin(nxDir(pg.path),r)).filter(p=>z.has(p));
     if(!list.length){const v=Object.entries(pg.props).find(([k])=>/photo|fot[oó]|k[eé]p|image|files/i.test(k));
       if(v)list=v[1].split(/,\s*/).map(f=>[nxDir(pg.path)+f,nxDir(pg.path)+nxNoId(nxFile(pg.path).replace(/\.md$/i,''))+'/'+f,nxDir(pg.path)+nxFile(pg.path).replace(/\.md$/i,'')+'/'+f].find(p=>z.has(p))).filter(Boolean)}
     return [...new Set(list)].filter(p=>IMG_RX.test(p))};
-  const dateOf=pg=>{for(const [k,v] of Object.entries(pg.props))if(/creat|l[eé]trehoz|date|d[aá]tum/i.test(k)){const d=nxDate(v);if(d)return d}return ''};
+  const dateOf=pg=>{for(const [k,v] of Object.entries(pg.props))if(/creat|l[eé]trehoz|date|d[aá]tum/i.test(k)&&!/edited|by$/i.test(k)){const d=nxDate(v);if(d)return d}return ''};
   const lib=[...pick('glaze').map(pg=>({kind:'glaze',pg})),...pick('underglaze').map(pg=>({kind:'underglaze',pg}))];
   const combos=pick('combo').map(pg=>({pg,parent:pages.get(parent.get(pg.path))}));
-  const pol=pick('policy');
+  const pol=pick('policy').sort((a,b)=>/h[aá]zirend/i.test(b.title)-/h[aá]zirend/i.test(a.title));
   return{lib,combos,pol,photosOf,dateOf,photoCount:[...lib.map(x=>x.pg),...combos.map(x=>x.pg)].reduce((n,pg)=>n+photosOf(pg).length,0)}}
+
+/* house rules are often PDFs: read their text with pdf.js, re-joining the PDF's wrapped lines */
+const PDFJS='https://cdnjs.cloudflare.com/ajax/libs/pdf.js/3.11.174/';
+function loadPdf(){return window.pdfjsLib?Promise.resolve(window.pdfjsLib):new Promise((res,rej)=>{const s=document.createElement('script');s.src=PDFJS+'pdf.min.js';
+  s.onload=()=>{window.pdfjsLib.GlobalWorkerOptions.workerSrc=PDFJS+'pdf.worker.min.js';res(window.pdfjsLib)};s.onerror=()=>rej(new Error('pdfjs'));document.head.appendChild(s)})}
+async function pdfText(blob){const P=await loadPdf();const doc=await P.getDocument({data:new Uint8Array(await blob.arrayBuffer())}).promise;const lines=[];
+  for(let n=1;n<=doc.numPages;n++){const c=await (await doc.getPage(n)).getTextContent();let cur='';
+    for(const it of c.items){cur+=it.str;if(it.hasEOL){lines.push(cur.trim());cur=''}}if(cur.trim())lines.push(cur.trim())}
+  const out=[];for(const l of lines){if(!l)continue;const prev=out[out.length-1];
+    const heading=s=>s.length<60&&s===s.toUpperCase()&&/\p{Lu}/u.test(s);
+    if(prev&&!heading(prev)&&!heading(l)&&!/[.!?:]$/.test(prev)&&/^[\p{Ll}\d(„"]/u.test(l))out[out.length-1]=prev+' '+l;
+    else{if(heading(l)&&out.length)out.push('');out.push(l)}}
+  return out.join('\n').replace(/\n{3,}/g,'\n\n').trim()}
 
 let nx=null;
 function openImport(){nx={busy:false};
@@ -1764,38 +1794,52 @@ async function nxRead(file){const run=nx;if(!run)return;nxSay('<p>Reading the ex
   const s=run.scan,ng=s.lib.filter(x=>x.kind==='glaze').length,nu=s.lib.length-ng,nc=s.combos.length;
   if(!s.lib.length&&!nc&&!s.pol.length)return nxSay('<p>No glazes or combinations were found in this file. Make sure “Include subpages” was on when exporting.</p>');
   nxSay(`<dl class="facts" style="margin:4px 0 8px">${[['Glazes',ng],['Underglazes',nu],['Combinations',nc],['Photos',s.photoCount],['House rules',s.pol.length?'Yes':'']].filter(x=>x[1]).map(([k,v])=>`<div><dt>${k}</dt><dd>${v}</dd></div>`).join('')}</dl>
-    <p class="hint">Anything imported before is skipped. Glaze cover pictures aren’t part of Notion exports, so glazes show the photo of one of their combinations until you add their own.</p>
+    <p class="hint">Running it again with a newer export adds what’s new and updates what was imported before, unless someone has edited it in the app since. Glaze cover pictures aren’t part of Notion exports, so glazes show the photo of one of their combinations until you add their own.</p>
     <button class="btn pri" data-act="nxgo">Import</button>`)}
 async function nxRun(){const run=nx;if(!run||run.busy||!run.scan)return;run.busy=true;const s=run.scan,z=run.z;
-  const stat={items:0,skipped:0,photos:0,bad:0,failed:0};let done=0;const total=s.lib.length+s.combos.length+(s.pol.length?1:0);
+  const stat={items:0,updated:0,skipped:0,photos:0,bad:0,failed:0};let done=0;const total=s.lib.length+s.combos.length+(s.pol.length?1:0);
   const prog=t=>nxSay(`<p>${t}</p><div class="sd-bar"><i style="width:${Math.round(done/Math.max(1,total)*100)}%"></i></div><p class="hint">Keep this screen open until it finishes.</p>`);
   const up=async pg=>{const out=[];for(const p of s.photosOf(pg)){try{const b=await z.blob(p);out.push(await sdUpload(await shrinkImg(b,1600)));stat.photos++}catch(e){stat.bad++}}return out};
   const nid=pg=>'nx-'+(pg.id||sdKey(pg.path).slice(-40));
+  // already imported and not edited in the app since: refresh its text, keep its photos (add them if it had none)
+  /* an imported item counts as edited when the app marked it, someone else saved it, or its name or text
+     no longer matches its Notion page (edits made before the app kept the mark) */
+  const same=(a,b)=>String(a||'').normalize('NFD').replace(/[^\p{L}\p{N}]/gu,'').toLowerCase()===String(b||'').normalize('NFD').replace(/[^\p{L}\p{N}]/gu,'').toLowerCase();
+  const save=async(kind,pg,fresh)=>{const ex=SD.items.find(x=>x.id===nid(pg));
+    if(ex){if(ex.data.edited||(ex.upBy&&ex.by&&ex.upBy!==ex.by)||!same(ex.data.name,fresh.name)||!same(ex.data.notes,fresh.notes)){stat.skipped++;return ex}
+      const d={...fresh,photos:ex.data.photos,created:ex.data.created||fresh.created};if(!d.photos.length)d.photos=await up(pg);
+      await sdPut(kind,ex.id,d);stat.updated++;return SD.items.find(x=>x.id===ex.id)}
+    fresh.photos=await up(pg);await sdPut(kind,nid(pg),fresh);stat.items++;return SD.items.find(x=>x.id===nid(pg))};
   const libMap=new Map();
   for(const {kind,pg} of s.lib){prog(`Glazes ${done+1} of ${total}…`);
-    const same=SD.items.find(x=>x.id===nid(pg))||SD.items.find(x=>x.kind===kind&&sdKey(x.data.name)===sdKey(pg.title));
-    if(same){libMap.set(pg.path,same);stat.skipped++;done++;continue}
-    try{const d=sdNormGlaze({name:pg.title,notes:pg.text,created:Date.now()},kind);d.photos=await up(pg);await sdPut(kind,nid(pg),d);libMap.set(pg.path,SD.items.find(x=>x.id===nid(pg)));stat.items++}catch(e){stat.failed++}
+    const own=SD.items.find(x=>x.kind===kind&&!x.id.startsWith('nx-')&&sdKey(x.data.name)===sdKey(pg.title));
+    if(own){libMap.set(pg.path,own);stat.skipped++;done++;continue}
+    const ex=SD.items.find(x=>x.id===nid(pg));
+    try{libMap.set(pg.path,await save(kind,pg,sdNormGlaze({name:pg.title,notes:nxNotes(pg),color:ex?ex.data.color:'',created:Date.now()},kind)))}catch(e){stat.failed++}
     done++}
   const libs=()=>SD.items.filter(x=>isLib(x.kind));
+  const match=t=>sdFind(t)||libs().find(x=>nxNear(t,x.data.name));
   let order=0;
   for(const {pg,parent} of s.combos){prog(`Combinations ${done+1} of ${total}…`);order++;
-    if(SD.items.some(x=>x.id===nid(pg))){stat.skipped++;done++;continue}
-    try{const par=parent&&libMap.get(parent.path);
-      const parts=pg.title.split(/\s*\+\s*/).map(t=>t.trim()).filter(Boolean);
-      const layers=parts.map(t=>{const g=(par&&nxNear(t,par.data.name)?par:null)||sdFind(t)||libs().find(x=>nxNear(t,x.data.name));
-        return g?{kind:g.kind,name:g.data.name,coats:g.kind==='glaze'?2:1,color:g.data.color,method:'',ref:g.id}:{kind:'glaze',name:t,coats:2,color:KC.glaze[2],method:'',ref:''}});
-      if(par&&!layers.some(l=>l.ref===par.id))layers.unshift({kind:par.kind,name:par.data.name,coats:par.kind==='glaze'?2:1,color:par.data.color,method:'',ref:par.id});
+    try{const par=parent&&libMap.get(parent.path),{parts,clay}=nxParts(pg.title);
+      const layers=[];for(const t of parts){const g=(par&&nxNear(t,par.data.name)?par:null)||match(t);
+        if(g&&layers.some(l=>l.ref===g.id))continue;
+        layers.push(g?{kind:g.kind,name:g.data.name,coats:g.kind==='glaze'?2:1,color:g.data.color,method:'',ref:g.id}:{kind:'glaze',name:t,coats:2,color:KC.glaze[2],method:'',ref:''})}
+      // the studio files a combination under the glaze that goes on first (bottom layer)
+      if(par){const i=layers.findIndex(l=>l.ref===par.id);const pl=i>=0?layers.splice(i,1)[0]:{kind:par.kind,name:par.data.name,coats:par.kind==='glaze'?2:1,color:par.data.color,method:'',ref:par.id};layers.unshift(pl)}
       const date=s.dateOf(pg);
-      const d=sdNormCombo({name:pg.title,notes:pg.text,date,created:date?Date.parse(date+'T12:00:00')||0:Date.now()-order*1000,layers});
-      d.photos=await up(pg);await sdPut('combo',nid(pg),d);stat.items++}catch(e){stat.failed++}
+      await save('combo',pg,sdNormCombo({name:pg.title,notes:nxNotes(pg),clay,date,created:date?Date.parse(date+'T12:00:00')||0:Date.now()-order*1000,layers}))}catch(e){stat.failed++}
     done++}
-  if(s.pol.length){prog('House rules…');
-    if(SD.items.some(x=>x.kind==='policy'&&x.data.text.trim()))stat.skipped++;
-    else try{const text=s.pol.map(pg=>[pg.title,pg.text].filter(Boolean).join('\n')).join('\n\n');await sdPut('policy','policy-'+SD.cur,{text});stat.items++}catch(e){stat.failed++}
+  if(s.pol.length){prog('House rules…');const ex=SD.items.find(x=>x.kind==='policy');
+    if(ex&&ex.data.text.trim()&&!ex.data.fromNotion)stat.skipped++;
+    else try{const parts=[];for(const pg of s.pol){let t=nxNotes(pg);
+        for(const rel of pg.pdfs){const p=nxJoin(nxDir(pg.path),rel),alt=nxDir(pg.path)+nxFile(p).normalize('NFD').replace(/[̀-ͯ]/g,'');
+          const b=await z.blob(z.has(p)?p:alt);if(b)try{t=[t,await pdfText(b)].filter(Boolean).join('\n\n')}catch(e){}}
+        parts.push(t||pg.title)}
+      await sdPut('policy','policy-'+SD.cur,{text:parts.join('\n\n— — —\n\n'),fromNotion:true});ex?stat.updated++:stat.items++}catch(e){stat.failed++}
     done++}
   run.busy=false;
-  nxSay(`<p><b>Import finished.</b></p><dl class="facts" style="margin:4px 0 8px">${[['Added',stat.items],['Already there',stat.skipped],['Photos',stat.photos],['Photos that couldn’t be read',stat.bad],['Not saved',stat.failed]].filter(x=>x[1]).map(([k,v])=>`<div><dt>${k}</dt><dd>${v}</dd></div>`).join('')}</dl>
+  nxSay(`<p><b>Import finished.</b></p><dl class="facts" style="margin:4px 0 8px">${[['Added',stat.items],['Updated',stat.updated],['Left as edited in the app',stat.skipped],['Photos',stat.photos],['Photos that couldn’t be read',stat.bad],['Not saved',stat.failed]].filter(x=>x[1]).map(([k,v])=>`<div><dt>${k}</dt><dd>${v}</dd></div>`).join('')}</dl>
     ${stat.bad?'<p class="hint">Some photos are in a format this browser can’t open (often iPhone HEIC photos outside Safari). Running the import again in Safari on an iPhone or Mac picks them up.</p>':''}
     ${stat.failed?'<p class="hint">Some items weren’t saved, usually because the connection dropped. Run the import again with the same file to add the rest.</p>':''}`);
   const c=$('#nxClose');if(c)c.textContent='Done';render()}
