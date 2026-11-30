@@ -379,6 +379,7 @@ html.pvopen,html.pvopen body{overflow:hidden}
 @media (prefers-reduced-motion:reduce){.tipbox{transition:none}}
 
 /* studio */
+.sd-bar{height:6px;border-radius:3px;background:var(--fill);overflow:hidden;margin:6px 0}.sd-bar i{display:block;height:100%;background:var(--acc);transition:width .3s}
 .sd-note{background:color-mix(in srgb,#c9a227 18%,var(--card))!important}
 .sd-goal{display:flex;align-items:center}.sd-goal+.sd-goal{border-top:1px solid var(--line)}.sd-goal .grow{flex:1;min-width:0}
 .sd-goal.done .gt{color:var(--mute);text-decoration:line-through}
@@ -1400,6 +1401,13 @@ $('#sheet').addEventListener('change',async e=>{const t=e.target;
    Members join with an invite code. Records live in studio_items, photos in the private
    "studio-photos" bucket under the studio's folder, so everyone in the studio sees them. */
 Object.assign(HU,{
+'Import from Notion':'Importálás Notionből','Choose .zip file':'.zip fájl kiválasztása','Import':'Importálás','Reading the export…':'Az export beolvasása…','Photos that couldn’t be read':'Nem olvasható fotók','Not saved':'Nem mentve','Already there':'Már megvolt','Added':'Hozzáadva','Import finished.':'Az importálás kész.','Keep this screen open until it finishes.':'Hagyd nyitva ezt a képernyőt, amíg befejeződik.','House rules…':'Házirend…','Yes':'Igen',
+'In Notion, open the studio’s top page, then ••• → Export → “Markdown & CSV”, with “Include subpages” turned on. Choose the .zip file here.':'A Notionben nyisd meg a műhely legfelső oldalát, majd ••• → Export → „Markdown & CSV”, bekapcsolt „Include subpages” opcióval. Itt válaszd ki a .zip fájlt.',
+'Anything imported before is skipped. Glaze cover pictures aren’t part of Notion exports, so glazes show the photo of one of their combinations until you add their own.':'A korábban importált elemeket kihagyja. A mázak borítóképei nincsenek benne a Notion exportban, ezért a máz egyik kombinációjának fotója látszik, amíg nem adsz hozzá sajátot.',
+'No glazes or combinations were found in this file. Make sure “Include subpages” was on when exporting.':'Ebben a fájlban nincs máz vagy kombináció. Exportáláskor kapcsold be az „Include subpages” opciót.',
+'That file could not be read as a Notion export.':'Ez a fájl nem olvasható Notion exportként.','The zip reader could not load. Check your connection and try again.':'A zip-olvasó nem töltődött be. Ellenőrizd a kapcsolatot és próbáld újra.',
+'Some photos are in a format this browser can’t open (often iPhone HEIC photos outside Safari). Running the import again in Safari on an iPhone or Mac picks them up.':'Néhány fotó formátumát ez a böngésző nem tudja megnyitni (gyakran iPhone HEIC fotók Safarin kívül). Ha Safariban iPhone-on vagy Macen újra futtatod az importálást, ezeket is hozzáadja.',
+'Some items weren’t saved, usually because the connection dropped. Run the import again with the same file to add the rest.':'Néhány elem nem mentődött, általában mert megszakadt a kapcsolat. Futtasd újra az importálást ugyanazzal a fájllal a többihez.',
 'Glazes':'Mázak','Underglazes':'Engóbok','House rules':'Házirend','Glaze':'Máz','Underglaze':'Engób','New glaze':'Új máz','New underglaze':'Új engób','Edit glaze':'Máz szerkesztése','Edit underglaze':'Engób szerkesztése',
 'Search glazes':'Mázak keresése','Search underglazes':'Engóbok keresése','Description':'Leírás','Colour':'Szín','No combinations yet':'Még nincs kombináció','Nothing matches.':'Nincs találat.',
 'No glazes yet. Tap New to add the studio’s first glaze.':'Még nincs máz. Koppints az Új gombra az első hozzáadásához.','No underglazes yet. Tap New to add one.':'Még nincs engób. Koppints az Új gombra.',
@@ -1428,7 +1436,7 @@ Object.assign(HU,{
 'Combination saved':'Kombináció mentve','Goal saved':'Cél mentve','Deleted':'Törölve','Joined':'Csatlakoztál','Studio created':'Műhely létrehozva','You left the studio':'Kiléptél a műhelyből',
 'Everyone in the studio can see and edit these.':'A műhely minden tagja látja és szerkesztheti ezeket.','Loading…':'Betöltés…','e.g. Celadon over Tenmoku':'pl. Celadon Tenmokun',
 'e.g. Glaze test tiles for the spring firing':'pl. Próbalapok a tavaszi égetéshez','e.g. 6':'pl. 6','Invite copied':'Meghívó másolva'});
-HU_RX.push([/^(\d+) glazes? · (\d+) combinations?$/,(m,a,b)=>a+' máz · '+b+' kombináció'],[/^(\d+) underglazes?$/,(m,a)=>a+' engób'],[/^(\d+) combinations?$/,(m,a)=>a+' kombináció'],[/^(\d+) combinations? · (\d+) members?$/,(m,a,b)=>a+' kombináció · '+b+' tag'],[/^(\d+) open · (\d+) done$/,(m,a,b)=>a+' nyitott · '+b+' kész'],[/^(\d+) coats?$/,(m,a)=>a+' réteg'],[/^Due (.+)$/,(m,d)=>'Határidő: '+d]);
+HU_RX.push([/^Glazes (\d+) of (\d+)…$/,(m,a,b)=>`Mázak ${a} / ${b}…`],[/^Combinations (\d+) of (\d+)…$/,(m,a,b)=>`Kombinációk ${a} / ${b}…`],[/^(\d+) glazes? · (\d+) combinations?$/,(m,a,b)=>a+' máz · '+b+' kombináció'],[/^(\d+) underglazes?$/,(m,a)=>a+' engób'],[/^(\d+) combinations?$/,(m,a)=>a+' kombináció'],[/^(\d+) combinations? · (\d+) members?$/,(m,a,b)=>a+' kombináció · '+b+' tag'],[/^(\d+) open · (\d+) done$/,(m,a,b)=>a+' nyitott · '+b+' kész'],[/^(\d+) coats?$/,(m,a)=>a+' réteg'],[/^Due (.+)$/,(m,d)=>'Határidő: '+d]);
 
 const SD_TABS=[['glaze','Glazes'],['underglaze','Underglazes'],['combo','Combinations'],['goal','Goals'],['policy','House rules']];
 let SD={loaded:false,err:'',list:[],cur:lsGet('studio',null),members:[],items:[],tab:SD_TABS.some(t=>t[0]===lsGet('studioTab',''))?lsGet('studioTab',''):'glaze',q:''};
@@ -1496,16 +1504,17 @@ function sdTile(d,hero){const ph=d.photos.find(p=>safeSrc(p.src)),L=d.layers;
 function sdMatch(it){if(!SD.q)return true;const d=it.data;
   return [d.name,d.clay,d.cone&&'cone '+d.cone,d.atmo,d.notes,sdName(it.by),...(d.layers||[]).map(l=>l.name)].join(' ').toLowerCase().includes(SD.q)}
 const snip=t=>{t=String(t||'').replace(/\s+/g,' ').trim();return t.length>70?t.slice(0,68)+'…':t};
-function libTile(d){const ph=d.photos.find(p=>safeSrc(p.src));return `<div class="gz-tile">${ph?`<img src="${esc(safeSrc(ph.src))}" alt="${esc(d.name)}" loading="lazy">`:`<i style="background:${d.color}"></i>`}</div>`}
+function libTile(it,hero){const d=it.data;let ph=d.photos.find(p=>safeSrc(p.src));if(!ph)for(const c of sdCombosFor(it)){ph=c.data.photos.find(p=>safeSrc(p.src));if(ph)break}
+  return `<div class="gz-tile${hero?' gz-hero':''}">${ph?`<img src="${esc(safeSrc(ph.src))}" alt="${esc(d.name)}" loading="lazy">`:`<i style="background:${d.color}"></i>`}</div>`}
 function comboCard(it){const d=it.data;return `<button class="gz-card" data-act="sdopen" data-id="${esc(it.id)}">${sdTile(d)}<b data-noi18n>${esc(comboTitle(d))}</b>${strip(d.layers)}<small>${d.notes?`<span data-noi18n>${esc(snip(d.notes))}</span>`:esc([d.clay,d.cone?'Cone '+d.cone:'',d.atmo].filter(Boolean).join(' · ')||sdName(it.by))}</small></button>`}
 function sdCombos(){const list=SD.items.filter(x=>x.kind==='combo').sort((a,b)=>(b.data.created||0)-(a.data.created||0));const shown=list.filter(sdMatch);
   if(!list.length)return '<div class="empty"><p>No combinations yet. Tap New to add the first one.</p></div>';
   if(!shown.length)return '<div class="empty"><p>No combinations match.</p></div>';
   return `<div class="gz-grid">${shown.map(comboCard).join('')}</div>`}
 function sdLibList(kind){const list=sdLib(kind),shown=list.filter(sdMatch);
-  if(!list.length)return `<div class="empty"><p>${kind==='glaze'?'No glazes yet. Tap New to add the studio’s first glaze.':'No underglazes yet. Tap New to add one.'}</p></div>`;
+  if(!list.length)return `<div class="empty"><p>${kind==='glaze'?'No glazes yet. Tap New to add the studio’s first glaze.':'No underglazes yet. Tap New to add one.'}</p>${sdOwner()?'<button class="btn" data-act="sdimport">Import from Notion</button>':''}</div>`;
   if(!shown.length)return '<div class="empty"><p>Nothing matches.</p></div>';
-  return `<div class="gz-grid">${shown.map(it=>{const n=sdCombosFor(it).length;return `<button class="gz-card" data-act="sdlib" data-id="${esc(it.id)}">${libTile(it.data)}<b data-noi18n>${esc(it.data.name)}</b><small>${n?`${n} combination${n===1?'':'s'}`:'No combinations yet'}</small></button>`}).join('')}</div>`}
+  return `<div class="gz-grid">${shown.map(it=>{const n=sdCombosFor(it).length;return `<button class="gz-card" data-act="sdlib" data-id="${esc(it.id)}">${libTile(it)}<b data-noi18n>${esc(it.data.name)}</b><small>${n?`${n} combination${n===1?'':'s'}`:'No combinations yet'}</small></button>`}).join('')}</div>`}
 const sdRes=()=>SD.tab==='combo'?sdCombos():sdLibList(SD.tab);
 function sdRules(){const it=SD.items.find(x=>x.kind==='policy'),t=it&&it.data.text.trim();
   return `<div style="padding:12px 16px 0;display:grid;gap:12px">${t?`<div class="panel"><div style="white-space:pre-wrap" data-noi18n>${esc(t)}</div></div>`:`<div class="empty" style="padding-top:20px"><p>No house rules yet.</p></div>`}
@@ -1531,7 +1540,7 @@ function vStudio(){
    (ph?`<div style="padding:12px 16px 0"><input type="search" id="sdq" placeholder="${ph}" value="${esc(SD.q)}" aria-label="${ph}" autocomplete="off"></div><div id="sdRes">${sdRes()}</div>`:SD.tab==='goal'?sdGoals():sdRules())}
 function vLibPage(){const it=SD.items.find(x=>x.id===page.id);if(!it)return nav('Studio')+'<div class="empty"><p>Deleted</p></div>';const d=it.data,ph=d.photos.filter(p=>safeSrc(p.src)),combos=sdCombosFor(it);
   return nav('Studio','<button class="navb r" data-act="sdedit" data-id="'+esc(it.id)+'">Edit</button>')+
-   (ph.length?`<div class="sd-ph">${ph.map((p,i)=>`<button data-act="sdview" data-id="${i}"><img src="${esc(safeSrc(p.src))}" alt="Photo ${i+1}"></button>`).join('')}</div>`:`<div class="gz-tile gz-hero"><i style="background:${d.color}"></i></div>`)+
+   (ph.length?`<div class="sd-ph">${ph.map((p,i)=>`<button data-act="sdview" data-id="${i}"><img src="${esc(safeSrc(p.src))}" alt="Photo ${i+1}"></button>`).join('')}</div>`:libTile(it,true))+
    `<div class="lt" style="padding-top:16px"><div class="hint" style="margin:0 0 2px">${it.kind==='glaze'?'Glaze':'Underglaze'}</div><h1 style="font-size:30px" data-noi18n>${esc(d.name)}</h1></div>
    ${d.notes?`<div class="panel sd-note" style="margin:0 16px"><div style="white-space:pre-wrap" data-noi18n>${esc(d.notes)}</div></div>`:''}
    <div class="ltbar" style="padding:22px 16px 0"><h2 class="gh" style="margin:0;padding:0">Combinations</h2><button class="pill pri" data-act="sdnewwith" data-id="${esc(it.id)}">New <span class="plus">+</span></button></div>
@@ -1549,7 +1558,7 @@ function vMembersPage(){const s=sdNow();if(!s)return nav('Members');const own=sd
     <div class="addrow"><button class="btn pri" data-act="sdinvite">Copy invite</button>${own?'<button class="btn" data-act="sdrecode">Make a new code</button>':''}</div></div></div>
    <h2 class="gh">Members</h2><div class="group">${SD.members.map(m=>{const row=`<span class="gt">${m.name?`<span data-noi18n>${esc(m.name)}</span>`:m.user_id===me.id?'You':'A member'}<small>${(m.role==='owner'?'Owner':'Member')+(m.user_id===me.id&&m.name?' · You':'')}</small></span>`;
      return own&&m.user_id!==me.id?`<button class="grow" data-act="sdmember" data-id="${esc(m.user_id)}">${row}${CHEV}</button>`:`<div class="grow">${row}</div>`}).join('')}</div>
-   <h2 class="gh">Studio</h2><div class="group">${grow('sdmyname','','Change my name',`<span class="val">${esc(mine.name||'')}</span>`)}${own?grow('sdrename','','Rename studio'):''}${grow('sdmore','','Create or join another studio')}${grow('sdleave','','<span style="color:var(--danger)">Leave studio</span>')}</div>`}
+   <h2 class="gh">Studio</h2><div class="group">${grow('sdmyname','','Change my name',`<span class="val">${esc(mine.name||'')}</span>`)}${own?grow('sdrename','','Rename studio')+grow('sdimport','','Import from Notion'):''}${grow('sdmore','','Create or join another studio')}${grow('sdleave','','<span style="color:var(--danger)">Leave studio</span>')}</div>`}
 
 /* --- create / join --- */
 const defName=()=>String(userEmail||'').split('@')[0].slice(0,60);
@@ -1664,6 +1673,134 @@ Object.assign(A,{
     const {error}=await sb.from('studio_members').delete().eq('studio_id',SD.cur).eq('user_id',me.id);if(error)return sdErr(error);
     SD.cur=null;page=null;toast('You left the studio');SD.loaded=false;render();await sdLoad()}
 });
+/* --- Import a Notion export (.zip) into the studio ---
+   Reads the zip in the browser: glaze pages (a page with a "Combinations" database, or a page inside
+   the Glazes folder), the combinations under each glaze, underglaze gallery items and the house rules.
+   Photos go into the studio folder like any other upload. Items keep their Notion id, so running the
+   import again skips what is already there. */
+const ZIPJS='https://cdn.jsdelivr.net/npm/@zip.js/zip.js@2.24.0/dist/zip.min.js';
+function loadZip(){return window.zip?Promise.resolve(window.zip):new Promise((res,rej)=>{const s=document.createElement('script');s.src=ZIPJS;
+  s.onload=()=>{try{window.zip.configure({useWebWorkers:false})}catch(e){}res(window.zip)};s.onerror=()=>rej(new Error('zipjs'));document.head.appendChild(s)})}
+const nxNFC=s=>String(s).normalize('NFC');
+const nxDec=s=>{try{return decodeURIComponent(s)}catch(e){return s}};
+const nxDir=p=>p.includes('/')?p.slice(0,p.lastIndexOf('/')+1):'';
+const nxFile=p=>p.slice(p.lastIndexOf('/')+1);
+const nxNoId=s=>s.replace(/ [0-9a-f]{32}$/,'');
+const nxIdOf=p=>(nxFile(p).match(/ ([0-9a-f]{32})\.\w+$/)||[])[1]||'';
+const nxJoin=(dir,rel)=>{const o=[];for(const x of (dir+rel).split('/')){if(x==='..')o.pop();else if(x&&x!=='.')o.push(x)}return o.join('/')};
+const IMG_RX=/\.(jpe?g|png|webp|gif|heic|heif)$/i;
+const nxMime=p=>{const e=(p.match(/\.(\w+)$/)||[])[1].toLowerCase();return {jpg:'image/jpeg',jpeg:'image/jpeg',png:'image/png',webp:'image/webp',gif:'image/gif',heic:'image/heic',heif:'image/heif'}[e]||''};
+async function nxOpen(file){const Z=await loadZip();const map=new Map();
+  async function walk(blob,depth){const es=await new Z.ZipReader(new Z.BlobReader(blob)).getEntries();
+    for(const e of es){if(e.directory)continue;const n=nxNFC(e.filename).replace(/^\/+/,'');
+      if(/\.zip$/i.test(n)&&depth<2)await walk(await e.getData(new Z.BlobWriter()),depth+1); // big exports come as Part-1.zip, Part-2.zip…
+      else map.set(n,e)}}
+  await walk(file,0);
+  return{has:p=>map.has(p),paths:()=>[...map.keys()],
+    text:async p=>{const e=map.get(p);return e?(await e.getData(new Z.TextWriter())).replace(/^﻿/,''):null},
+    blob:async p=>{const e=map.get(p);return e?e.getData(new Z.BlobWriter(nxMime(p))):null}}}
+function nxCsv(t){const rows=[];let row=[],f='',q=false;
+  for(let i=0;i<t.length;i++){const c=t[i];
+    if(q){if(c==='"'){if(t[i+1]==='"'){f+='"';i++}else q=false}else f+=c}
+    else if(c==='"')q=true;else if(c===','){row.push(f);f=''}else if(c==='\n'||c==='\r'){if(c==='\r'&&t[i+1]==='\n')i++;row.push(f);f='';if(row.some(x=>x))rows.push(row);row=[]}else f+=c}
+  row.push(f);if(row.some(x=>x))rows.push(row);return rows}
+const MONTHS='january february march april may june july august september october november december'.split(' ');
+const HU_MONTHS='január február március április május június július augusztus szeptember október november december'.split(' ');
+function nxDate(v){v=String(v||'').toLowerCase();let m=v.match(/(\d{4})[-/.]\s?(\d{1,2})[-/.]\s?(\d{1,2})/);if(m)return `${m[1]}-${m[2].padStart(2,'0')}-${m[3].padStart(2,'0')}`;
+  m=v.match(/([a-záéíóöőúüű]+)\.? (\d{1,2}),? (\d{4})/);if(m){let i=MONTHS.indexOf(m[1]);if(i<0)i=HU_MONTHS.indexOf(m[1]);if(i<0)i=MONTHS.findIndex(x=>x.startsWith(m[1].slice(0,3)));if(i>=0)return `${m[3]}-${String(i+1).padStart(2,'0')}-${m[2].padStart(2,'0')}`}
+  m=v.match(/(\d{4})\.? ([a-záéíóöőúüű]+)\.? (\d{1,2})/);if(m){let i=HU_MONTHS.indexOf(m[2]);if(i<0)i=MONTHS.indexOf(m[2]);if(i>=0)return `${m[1]}-${String(i+1).padStart(2,'0')}-${m[3].padStart(2,'0')}`}
+  return ''}
+function nxMd(t){const L=String(t||'').replace(/\r/g,'').split('\n');let i=0,title='';const props={};
+  while(i<L.length&&!L[i].trim())i++;if(L[i]&&/^# /.test(L[i])){title=L[i].slice(2).trim();i++}
+  while(i<L.length&&!L[i].trim())i++;
+  while(i<L.length&&/^[^\s:#!\[<>*-][^:]{0,40}: \S/.test(L[i])){const k=L[i].indexOf(':');props[L[i].slice(0,k).trim()]=L[i].slice(k+1).trim();i++}
+  const body=L.slice(i).join('\n');
+  const imgs=[...body.matchAll(/!\[[^\]]*\]\(([^)]+)\)/g)].map(m=>nxNFC(nxDec(m[1].replace(/\s+"[^"]*"$/,'')))).filter(p=>!/^https?:/i.test(p));
+  const csvs=[...body.matchAll(/\[[^\]]*\]\(([^)]+\.csv)\)/g)].map(m=>nxNFC(nxDec(m[1])));
+  const text=body.replace(/!\[[^\]]*\]\([^)]+\)/g,'').replace(/\[([^\]]*)\]\(([^)]+)\)/g,(m,a,h)=>/\.(csv|md)$/i.test(nxDec(h))?'':a)
+    .replace(/<\/?aside>/g,'').replace(/^\s*[\p{Extended_Pictographic}️‍]+\s*$/gmu,'').replace(/\*\*|__/g,'').replace(/^#{1,6} /gm,'').replace(/^---+$/gm,'')
+    .replace(/\n{3,}/g,'\n\n').trim();
+  return{title,props,imgs,csvs,text}}
+const nxLev=(a,b)=>{if(Math.abs(a.length-b.length)>2)return 9;const d=[...Array(b.length+1).keys()];
+  for(let i=1;i<=a.length;i++){let p=d[0];d[0]=i;for(let j=1;j<=b.length;j++){const t=d[j];d[j]=Math.min(d[j]+1,d[j-1]+1,p+(a[i-1]===b[j-1]?0:1));p=t}}return d[b.length]};
+const nxNear=(a,b)=>{a=sdKey(a);b=sdKey(b);return !!a&&!!b&&(a===b||nxLev(a,b)<=(Math.min(a.length,b.length)>6?2:1))};
+
+async function nxScan(z){
+  const pages=new Map();
+  for(const p of z.paths().filter(p=>/\.md$/i.test(p)))pages.set(p,{path:p,id:nxIdOf(p),...nxMd(await z.text(p))});
+  const under=(pg,rx)=>nxDir(pg.path).split('/').some(seg=>rx.test(nxNoId(seg)));
+  const UG=/eng[oó]b|underglaze/i,POL=/h[aá]zirend|policy|rules/i,GL=/^m[aá]zak\b|^glazes\b|\bglazes$/i,CMB=/kombin[aá]ci|combination/i;
+  async function rows(csv){const all=csv.replace(/\.csv$/i,'_all.csv');const t=await z.text(z.has(all)?all:csv);if(t==null)return{names:new Set(),pages:[]};
+    const r=nxCsv(t).slice(1),names=new Set(r.map(x=>x[0].trim()).filter(Boolean)),base=csv.replace(/\.csv$/i,''),dirs=new Set([base+'/',nxNoId(base)+'/',nxDir(csv)]);
+    return{names,pages:[...pages.values()].filter(pg=>dirs.has(nxDir(pg.path))&&names.has(pg.title))}}
+  const role=new Map(),parent=new Map();
+  for(const pg of pages.values())for(const rel of pg.csvs){const csv=nxJoin(nxDir(pg.path),rel);if(!CMB.test(nxFile(csv)))continue;
+    for(const c of (await rows(csv)).pages){if(c===pg)continue;role.set(c.path,'combo');parent.set(c.path,pg.path)}
+    if(!role.has(pg.path))role.set(pg.path,under(pg,UG)?'underglaze':'glaze')}
+  for(const pg of pages.values()){if(role.has(pg.path))continue;const seg=nxNoId(nxDir(pg.path).split('/').filter(Boolean).pop()||'');
+    if(under(pg,POL))role.set(pg.path,'policy');
+    else if(under(pg,UG)&&!pg.csvs.length)role.set(pg.path,'underglaze');
+    else if(GL.test(seg)&&!pg.csvs.length)role.set(pg.path,'glaze')}
+  const pick=r=>[...pages.values()].filter(pg=>role.get(pg.path)===r&&pg.title);
+  const photosOf=pg=>{let list=pg.imgs.map(r=>nxJoin(nxDir(pg.path),r)).filter(p=>z.has(p));
+    if(!list.length){const v=Object.entries(pg.props).find(([k])=>/photo|fot[oó]|k[eé]p|image|files/i.test(k));
+      if(v)list=v[1].split(/,\s*/).map(f=>[nxDir(pg.path)+f,nxDir(pg.path)+nxNoId(nxFile(pg.path).replace(/\.md$/i,''))+'/'+f,nxDir(pg.path)+nxFile(pg.path).replace(/\.md$/i,'')+'/'+f].find(p=>z.has(p))).filter(Boolean)}
+    return [...new Set(list)].filter(p=>IMG_RX.test(p))};
+  const dateOf=pg=>{for(const [k,v] of Object.entries(pg.props))if(/creat|l[eé]trehoz|date|d[aá]tum/i.test(k)){const d=nxDate(v);if(d)return d}return ''};
+  const lib=[...pick('glaze').map(pg=>({kind:'glaze',pg})),...pick('underglaze').map(pg=>({kind:'underglaze',pg}))];
+  const combos=pick('combo').map(pg=>({pg,parent:pages.get(parent.get(pg.path))}));
+  const pol=pick('policy');
+  return{lib,combos,pol,photosOf,dateOf,photoCount:[...lib.map(x=>x.pg),...combos.map(x=>x.pg)].reduce((n,pg)=>n+photosOf(pg).length,0)}}
+
+let nx=null;
+function openImport(){nx={busy:false};
+  modal(`<h3>Import from Notion</h3><p class="hint">In Notion, open the studio’s top page, then ••• → Export → “Markdown &amp; CSV”, with “Include subpages” turned on. Choose the .zip file here.</p>
+   <div id="nxBody"><label class="btn pri" style="display:inline-flex;align-items:center;cursor:pointer">Choose .zip file<input type="file" id="nxFile" accept=".zip,application/zip" style="position:absolute;width:1px;height:1px;opacity:0"></label></div>
+   <div class="mact"><button class="btn" data-act="closemodal" id="nxClose">Cancel</button></div>`)}
+const nxSay=h=>{const b=$('#nxBody');if(b)b.innerHTML=h};
+async function nxRead(file){const run=nx;if(!run)return;nxSay('<p>Reading the export…</p>');
+  try{run.z=await nxOpen(file);run.scan=await nxScan(run.z)}
+  catch(e){nxSay(`<p>${e.message==='zipjs'?'The zip reader could not load. Check your connection and try again.':'That file could not be read as a Notion export.'}</p>`);return}
+  const s=run.scan,ng=s.lib.filter(x=>x.kind==='glaze').length,nu=s.lib.length-ng,nc=s.combos.length;
+  if(!s.lib.length&&!nc&&!s.pol.length)return nxSay('<p>No glazes or combinations were found in this file. Make sure “Include subpages” was on when exporting.</p>');
+  nxSay(`<dl class="facts" style="margin:4px 0 8px">${[['Glazes',ng],['Underglazes',nu],['Combinations',nc],['Photos',s.photoCount],['House rules',s.pol.length?'Yes':'']].filter(x=>x[1]).map(([k,v])=>`<div><dt>${k}</dt><dd>${v}</dd></div>`).join('')}</dl>
+    <p class="hint">Anything imported before is skipped. Glaze cover pictures aren’t part of Notion exports, so glazes show the photo of one of their combinations until you add their own.</p>
+    <button class="btn pri" data-act="nxgo">Import</button>`)}
+async function nxRun(){const run=nx;if(!run||run.busy||!run.scan)return;run.busy=true;const s=run.scan,z=run.z;
+  const stat={items:0,skipped:0,photos:0,bad:0,failed:0};let done=0;const total=s.lib.length+s.combos.length+(s.pol.length?1:0);
+  const prog=t=>nxSay(`<p>${t}</p><div class="sd-bar"><i style="width:${Math.round(done/Math.max(1,total)*100)}%"></i></div><p class="hint">Keep this screen open until it finishes.</p>`);
+  const up=async pg=>{const out=[];for(const p of s.photosOf(pg)){try{const b=await z.blob(p);out.push(await sdUpload(await shrinkImg(b,1600)));stat.photos++}catch(e){stat.bad++}}return out};
+  const nid=pg=>'nx-'+(pg.id||sdKey(pg.path).slice(-40));
+  const libMap=new Map();
+  for(const {kind,pg} of s.lib){prog(`Glazes ${done+1} of ${total}…`);
+    const same=SD.items.find(x=>x.id===nid(pg))||SD.items.find(x=>x.kind===kind&&sdKey(x.data.name)===sdKey(pg.title));
+    if(same){libMap.set(pg.path,same);stat.skipped++;done++;continue}
+    try{const d=sdNormGlaze({name:pg.title,notes:pg.text,created:Date.now()},kind);d.photos=await up(pg);await sdPut(kind,nid(pg),d);libMap.set(pg.path,SD.items.find(x=>x.id===nid(pg)));stat.items++}catch(e){stat.failed++}
+    done++}
+  const libs=()=>SD.items.filter(x=>isLib(x.kind));
+  let order=0;
+  for(const {pg,parent} of s.combos){prog(`Combinations ${done+1} of ${total}…`);order++;
+    if(SD.items.some(x=>x.id===nid(pg))){stat.skipped++;done++;continue}
+    try{const par=parent&&libMap.get(parent.path);
+      const parts=pg.title.split(/\s*\+\s*/).map(t=>t.trim()).filter(Boolean);
+      const layers=parts.map(t=>{const g=(par&&nxNear(t,par.data.name)?par:null)||sdFind(t)||libs().find(x=>nxNear(t,x.data.name));
+        return g?{kind:g.kind,name:g.data.name,coats:g.kind==='glaze'?2:1,color:g.data.color,method:'',ref:g.id}:{kind:'glaze',name:t,coats:2,color:KC.glaze[2],method:'',ref:''}});
+      if(par&&!layers.some(l=>l.ref===par.id))layers.unshift({kind:par.kind,name:par.data.name,coats:par.kind==='glaze'?2:1,color:par.data.color,method:'',ref:par.id});
+      const date=s.dateOf(pg);
+      const d=sdNormCombo({name:pg.title,notes:pg.text,date,created:date?Date.parse(date+'T12:00:00')||0:Date.now()-order*1000,layers});
+      d.photos=await up(pg);await sdPut('combo',nid(pg),d);stat.items++}catch(e){stat.failed++}
+    done++}
+  if(s.pol.length){prog('House rules…');
+    if(SD.items.some(x=>x.kind==='policy'&&x.data.text.trim()))stat.skipped++;
+    else try{const text=s.pol.map(pg=>[pg.title,pg.text].filter(Boolean).join('\n')).join('\n\n');await sdPut('policy','policy-'+SD.cur,{text});stat.items++}catch(e){stat.failed++}
+    done++}
+  run.busy=false;
+  nxSay(`<p><b>Import finished.</b></p><dl class="facts" style="margin:4px 0 8px">${[['Added',stat.items],['Already there',stat.skipped],['Photos',stat.photos],['Photos that couldn’t be read',stat.bad],['Not saved',stat.failed]].filter(x=>x[1]).map(([k,v])=>`<div><dt>${k}</dt><dd>${v}</dd></div>`).join('')}</dl>
+    ${stat.bad?'<p class="hint">Some photos are in a format this browser can’t open (often iPhone HEIC photos outside Safari). Running the import again in Safari on an iPhone or Mac picks them up.</p>':''}
+    ${stat.failed?'<p class="hint">Some items weren’t saved, usually because the connection dropped. Run the import again with the same file to add the rest.</p>':''}`);
+  const c=$('#nxClose');if(c)c.textContent='Done';render()}
+$('#modal').addEventListener('change',e=>{if(e.target.id==='nxFile'&&e.target.files[0])nxRead(e.target.files[0])});
+Object.assign(A,{sdimport:()=>openImport(),nxgo:()=>nxRun()});
 function sdInit(){refreshers.push(sdLoad);sdLoad();
   const code=new URLSearchParams(location.search).get('join');
   if(code){try{history.replaceState(null,'',location.pathname+location.hash)}catch(e){}view='studio';page=null;render();sdForm('join',code)}}
