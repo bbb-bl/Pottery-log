@@ -62,19 +62,27 @@ Deno.serve(async (req) => {
   const { data: u, error: authErr } = await sb.auth.getUser(token);
   if (authErr || !u?.user) return json({ error: "not_signed_in" }, 401);
 
+  let body: { facts?: string; images?: string[]; lang?: string; task?: string; targetH?: number };
+  try { body = await req.json(); } catch { return json({ error: "bad_request" }, 400); }
+  const admin = createClient(Deno.env.get("SUPABASE_URL")!, adminKey(), { auth: { persistSession: false } });
+
+  // How many AI uses are left today (doesn't use one up)
+  if (body.task === "usage") {
+    const today = new Intl.DateTimeFormat("en-CA", { timeZone: "Europe/Budapest" }).format(new Date());
+    const { data: row } = await admin.from("ai_usage").select("count").eq("user_id", u.user.id).eq("day", today).maybeSingle();
+    return json({ left: Math.max(0, DAILY_LIMIT - ((row?.count as number) || 0)), limit: DAILY_LIMIT });
+  }
+
   const key = Deno.env.get("GEMINI_API_KEY");
   if (!key) return json({ error: "no_key" }, 500);
 
   // 1b. Daily limit per user (counted in the ai_usage table, which only this server can touch)
-  const admin = createClient(Deno.env.get("SUPABASE_URL")!, adminKey(), { auth: { persistSession: false } });
   const { data: used, error: limErr } = await admin.rpc("ai_take", { p_user: u.user.id });
   if (limErr) return json({ error: "limit_check" }, 500);
   if ((used as number) > DAILY_LIMIT) return json({ error: "daily_limit", left: 0 }, 429);
   const left = DAILY_LIMIT - (used as number);
 
   // 2. Read the piece details and up to 2 small photos
-  let body: { facts?: string; images?: string[]; lang?: string; task?: string; targetH?: number };
-  try { body = await req.json(); } catch { return json({ error: "bad_request" }, 400); }
   const facts = String(body.facts || "").slice(0, 2000);
   const en = body.lang === "en"; // the site's language; Hungarian unless the site is in English
   const images = (Array.isArray(body.images) ? body.images : [])

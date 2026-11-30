@@ -173,17 +173,20 @@ dialog.ai h3{margin:0 0 8px;font:700 19px var(--f-display)}dialog.ai p{margin:0 
 .wwarn{margin:0 0 8px;font-size:13.5px;color:var(--warn);font-weight:600}
 .svgbox .widest{stroke:var(--warn);stroke-width:1.4;vector-effect:non-scaling-stroke}
 .svgbox text.wid{fill:var(--warn);font-weight:600}
+.topbar{flex-wrap:wrap}.aileft{display:inline-flex;align-items:center;gap:4px;min-height:34px;padding:0 12px;border-radius:17px;font-size:14px;font-weight:700;color:var(--accent);background:var(--surface);border:1px solid var(--glb);margin-left:auto;margin-right:8px;font-variant-numeric:tabular-nums}
+.fromnote{margin:0 0 14px;padding:10px 14px;border-radius:16px;background:var(--accent-soft);font-size:14px}
 .mkpiece{margin-top:12px;padding-top:12px;border-top:1px solid var(--line);display:grid;gap:6px}
 </style>
 
 <div class="wrap">
-  <div class="topbar"><a class="back" href="./">‹ Pottery Log</a><span id="who" style="font-size:13px;color:var(--muted);overflow:hidden;text-overflow:ellipsis;white-space:nowrap"></span></div>
+  <div class="topbar"><a class="back" href="./">‹ Pottery Log</a><span class="aileft" id="aiLeft" hidden></span><span id="who" style="font-size:13px;color:var(--muted);overflow:hidden;text-overflow:ellipsis;white-space:nowrap"></span></div>
   <header>
     <div class="eyebrow">Plan a coil-built form</div>
     <h1>Vase Designer</h1>
     <p class="lede">Set the form in fired millimetres. You see it in 3D and as a true-scale section, then get the wet sizes to build to, a ring-by-ring coil sheet and a 1:1 profile template. Turn a design into a piece in your log when you start building it.</p>
   </header>
 
+  <p class="fromnote" id="fromNote" hidden></p>
   <div class="app">
     <aside class="rail" aria-label="Form controls">
       <section class="panel">
@@ -227,7 +230,7 @@ dialog.ai h3{margin:0 0 8px;font:700 19px var(--f-display)}dialog.ai p{margin:0 
             <button type="button" class="btn" id="saveNewBtn">Save as new</button>
           </div>
           <p class="status" id="status" role="status" aria-live="polite"></p>
-          <div class="mkpiece"><button type="button" class="btn" id="pieceBtn">Start a piece from this design</button><p class="empty" style="margin:0">Adds it to My Pieces as an Idea, with a 3D picture and the build sizes in its notes.</p></div>
+          <div class="mkpiece"><button type="button" class="btn btn--primary" id="updPieceBtn" hidden>Save changes to this piece</button><button type="button" class="btn" id="pieceBtn">Start a piece from this design</button><p class="empty" style="margin:0">Adds it to My Pieces as an Idea, with a 3D picture and the build sizes in its notes.</p></div>
           <ul class="saved" id="savedList"></ul>
           <p class="empty" id="savedEmpty">Saved designs appear here. Name a form and press Save to keep it.</p>
         </div>
@@ -1015,7 +1018,7 @@ dialog.ai h3{margin:0 0 8px;font:700 19px var(--f-display)}dialog.ai p{margin:0 
       .sort(function (a, b) { return String(b.updatedAt || '').localeCompare(String(a.updatedAt || '')); });
     renderSaved();
   }
-  boot();
+  boot().then(function () { refreshAiLeft(); openFromPiece(); });
 
   /* ---------- recreate from a sketch ---------- */
   var skB64 = null, skURL = null;
@@ -1102,7 +1105,7 @@ dialog.ai h3{margin:0 0 8px;font:700 19px var(--f-display)}dialog.ai p{margin:0 
       P = next; currentId = null; if (!$('#name').value.trim()) $('#name').value = lang === 'hu' ? 'Vázlatból' : 'From sketch';
       syncAll(); changed(); renderSaved();
       V.sketch = true; $('#skOver').checked = true; renderSection();
-      skNote((r.data.note ? r.data.note + ' ' : '') + (typeof r.data.left === 'number' ? '(' + r.data.left + ' AI uses left today)' : ''));
+      skNote((r.data.note ? r.data.note + ' ' : '') + (typeof r.data.left === 'number' ? '(' + r.data.left + ' AI uses left today)' : '')); if (typeof r.data.left === 'number') showAiLeft(r.data.left);
     } catch (e) {
       var m = e && e.message;
       skNote(m === 'timeout' ? 'Reading the sketch took too long. Try again in a moment.' : m === 'daily_limit' ? 'You’ve used today’s 20 AI uses. Try again tomorrow.' : m === 'rate_limited' ? 'Too many requests right now. Try again in a little while.' : m === 'no_form' ? 'No vase shape could be read from that image. Try a clearer side view.' : m === 'not_signed_in' ? 'Log in to Pottery Log again to use AI.' : 'The sketch could not be read. Try again.');
@@ -1121,22 +1124,72 @@ dialog.ai h3{margin:0 0 8px;font:700 19px var(--f-display)}dialog.ai p{margin:0 
       out.toBlob(function (b) { res(b); }, 'image/jpeg', 0.88);
     });
   }
+  function sectionBlob() {
+    return new Promise(function (res) {
+      var wasU = V.unit, wasS = V.sketch; V.unit = 'fired'; V.sketch = false; renderSection();
+      var src = $('#svgbox svg'); if (!src) { V.unit = wasU; V.sketch = wasS; renderSection(); return res(null); }
+      var svg = src.cloneNode(true), vb = svg.getAttribute('viewBox').split(' ').map(Number), W = 1000, Hh = Math.round(W * vb[3] / vb[2]);
+      svg.setAttribute('xmlns', 'http://www.w3.org/2000/svg'); svg.setAttribute('width', W); svg.setAttribute('height', Hh);
+      var st = document.createElementNS('http://www.w3.org/2000/svg', 'style');
+      st.textContent = '*{vector-effect:non-scaling-stroke}.bg{fill:#fbf7f2}.g-minor{stroke:#efe7de;stroke-width:1}.g-major{stroke:#ddcfc1;stroke-width:1}.outer{fill:#e6d6c5;stroke:#2a1d16;stroke-width:2.4;stroke-linejoin:round}.inner{fill:#fbf7f2;stroke:#76655a;stroke-width:1.4;stroke-linejoin:round}.axis{stroke:#76655a;stroke-width:1.2;stroke-dasharray:6 4;fill:none}.edge{stroke:#8a4b2f;stroke-width:2;stroke-dasharray:6 4}.dim{stroke:#76655a;stroke-width:1.4}.widest{stroke:#b5651d;stroke-width:2}text{fill:#2a1d16;font-family:Menlo,Consolas,monospace}text.acc{fill:#8a4b2f}text.wid{fill:#b5651d;font-weight:700}';
+      svg.insertBefore(st, svg.firstChild);
+      V.unit = wasU; V.sketch = wasS; renderSection();
+      var url = URL.createObjectURL(new Blob([new XMLSerializer().serializeToString(svg)], { type: 'image/svg+xml' })), img = new Image();
+      img.onload = function () { var c = document.createElement('canvas'); c.width = W; c.height = Hh; var x = c.getContext('2d'); x.fillStyle = '#fbf7f2'; x.fillRect(0, 0, W, Hh); x.drawImage(img, 0, 0, W, Hh); URL.revokeObjectURL(url); c.toBlob(function (b) { res(b); }, 'image/jpeg', 0.9); };
+      img.onerror = function () { URL.revokeObjectURL(url); res(null); };
+      img.src = url;
+    });
+  }
+  function designData() { var params = {}; for (var key in DEFAULTS) params[key] = P[key]; return { name: $('#name').value.trim() || T('Untitled form', 'Névtelen forma'), params: params, savedAt: new Date().toISOString() }; }
+  function buildNotes(name) {
+    var k = kWet(), m = model, mw = makeModel(scaled(P, k));
+    return [T('From the Vase Designer: “', 'A Vázatervezőből: „') + name + '”.',
+      T('Fired: H ', 'Égetett: H ') + f0(m.H) + T(' mm · foot Ø ', ' mm · talp Ø ') + f0(P.footD) + T(' · edge Ø ', ' · él Ø ') + f0(P.edgeD) + T(' at ', ', ') + f0(m.zEdge(0)) + T(' mm · mouth Ø ', ' mm magasan · száj Ø ') + f0(P.mouthD) + ' mm',
+      T('Wet build (', 'Nedves építés (') + P.shrink + T('% shrinkage): H ', '% zsugorodás): H ') + f0(mw.H) + T(' mm · foot Ø ', ' mm · talp Ø ') + f0(P.footD * k) + T(' · edge Ø ', ' · él Ø ') + f0(P.edgeD * k) + T(' · mouth Ø ', ' · száj Ø ') + f0(P.mouthD * k) + ' mm',
+      T('Wall ', 'Fal ') + P.wall + T(' mm wet · clay ≈ ', ' mm nedvesen · agyag ≈ ') + clayMass(mw, P.wall).toFixed(1) + ' kg'].join('\n');
+  }
+  async function designPhotos() {
+    var out = [];
+    try { var b1 = await snapshot(), p1 = me.id + '/' + newId() + '.jpg'; var u1 = await SB.storage.from('photos').upload(p1, b1, { contentType: 'image/jpeg' }); if (!u1.error) out.push({ aid: p1, src: '', stage: 'Idea', dz: '3d' }); } catch (e) {}
+    try { var b2 = await sectionBlob(); if (b2) { var p2 = me.id + '/' + newId() + '.jpg'; var u2 = await SB.storage.from('photos').upload(p2, b2, { contentType: 'image/jpeg' }); if (!u2.error) out.push({ aid: p2, src: '', stage: 'Idea', dz: 'section' }); } } catch (e) {}
+    return out;
+  }
+  var fromPiece = null;
+  $('#updPieceBtn').addEventListener('click', async function () {
+    var btn = this; if (!me || !fromPiece || btn.disabled) return; btn.disabled = true; setNote(T('Saving to the piece…', 'Mentés a darabba…'));
+    try {
+      var r0 = await SB.from('pieces').select('data').eq('id', fromPiece).maybeSingle(); if (r0.error || !r0.data) throw r0.error || new Error('gone');
+      var piece = r0.data.data, old = (piece.photos || []).filter(function (x) { return x && x.dz; }), keep = (piece.photos || []).filter(function (x) { return x && !x.dz; });
+      piece.design = designData(); piece.photos = (await designPhotos()).concat(keep); piece.updated = Date.now();
+      var r = await SB.from('pieces').upsert({ id: fromPiece, data: piece, updated_at: new Date().toISOString() }); if (r.error) throw r.error;
+      var gone = old.map(function (x) { return x.aid; }).filter(function (a) { return a && a.indexOf(me.id + '/') === 0; }); if (gone.length) SB.storage.from('photos').remove(gone);
+      setNote(T('Saved to “', 'Mentve ide: „') + (piece.title || '') + '”.');
+    } catch (e) { setNote(T('Could not save to the piece. Try again.', 'Nem sikerült a darabba menteni. Próbáld újra.')); }
+    btn.disabled = false;
+  });
+  async function openFromPiece() {
+    var q = new URLSearchParams(location.search), id = q.get('from'); if (!id || !me) return;
+    var r = await SB.from('pieces').select('data').eq('id', id).maybeSingle();
+    if (r.error || !r.data || !r.data.data.design) { setNote(T('That piece has no saved design.', 'Ehhez a darabhoz nincs mentett terv.')); return; }
+    var piece = r.data.data, d = piece.design; fromPiece = id;
+    P = withD(d.params || {}); currentId = null; $('#name').value = d.name || piece.title || ''; syncAll(); changed(); renderSaved();
+    var fn = $('#fromNote'); fn.hidden = false; fn.textContent = T('Design of your piece “', 'A „') + (piece.title || '') + T('”. Change it here, then tap Save changes to this piece.', '” darab terve. Itt módosíthatod, aztán koppints a Módosítások mentése a darabba gombra.');
+    $('#updPieceBtn').hidden = false;
+    if (q.get('print') === '1') setTimeout(function () { $('#printTplBtn').scrollIntoView({ block: 'center' }); try { printTemplates(); } catch (e) {} }, 700);
+  }
+  async function refreshAiLeft() {
+    if (!me) return; try { var r = await SB.functions.invoke('name-piece', { body: { task: 'usage' } }); if (!r.error && r.data && typeof r.data.left === 'number') showAiLeft(r.data.left); } catch (e) {}
+  }
+  function showAiLeft(n) { var el = $('#aiLeft'); el.hidden = false; el.textContent = '✦ ' + n + T(' AI left today', ' AI ma'); el.title = T('AI uses left today (naming and sketches)', 'Mai hátralévő AI-használat (elnevezés és vázlatok)'); }
+
   $('#pieceBtn').addEventListener('click', async function () {
     var btn = this; if (!me || btn.disabled) return; btn.disabled = true; setNote('Creating the piece…');
     try {
       var k = kWet(), m = model, mw = makeModel(scaled(P, k)), name = $('#name').value.trim() || 'Untitled form';
-      var lines = ['From the Vase Designer: “' + name + '”.',
-        'Fired: H ' + f0(m.H) + ' mm · foot Ø ' + f0(P.footD) + ' · edge Ø ' + f0(P.edgeD) + ' at ' + f0(m.zEdge(0)) + ' mm · mouth Ø ' + f0(P.mouthD) + ' mm',
-        'Wet build (' + P.shrink + '% shrinkage): H ' + f0(mw.H) + ' mm · foot Ø ' + f0(P.footD * k) + ' · edge Ø ' + f0(P.edgeD * k) + ' · mouth Ø ' + f0(P.mouthD * k) + ' mm',
-        'Wall ' + P.wall + ' mm wet · clay ≈ ' + clayMass(mw, P.wall).toFixed(1) + ' kg' + ((P.facL >= 3 || P.facU >= 3) ? ' · facets ' + (P.facL >= 3 ? P.facL : 'round') + ' / ' + (P.facU >= 3 ? P.facU : 'round') : '')];
-      var id = newId(), now = Date.now(), today = new Date().toISOString().slice(0, 10), photos = [];
-      try {
-        var blob = await snapshot(), path = me.id + '/' + newId() + '.jpg';
-        var up = await SB.storage.from('photos').upload(path, blob, { contentType: 'image/jpeg' });
-        if (!up.error) photos.push({ aid: path, src: '', stage: 'Idea' });
-      } catch (e) {}
+      var lines = [buildNotes(name)];
+      var id = newId(), now = Date.now(), today = new Date().toISOString().slice(0, 10), photos = await designPhotos();
       var piece = { id: id, title: name, stage: 'Idea', status: 'Not for sale', form: 'Vase', forming: 'Coiled', clay: '', location: '', price: '', notes: lines.join('\n'),
-        layers: [], photos: photos, log: { Idea: { date: today, location: '' } }, created: now, updated: now };
+        layers: [], photos: photos, log: { Idea: { date: today, location: '' } }, created: now, updated: now, design: designData() };
       var r = await SB.from('pieces').upsert({ id: id, data: piece, updated_at: new Date().toISOString() }); if (r.error) throw r.error;
       setNote('Added “' + name + '” to My Pieces.');
     } catch (e) { setNote('Could not create the piece. Try again.'); }
@@ -1266,7 +1319,7 @@ const HU={
 'You’ve used today’s 20 name suggestions. Try again tomorrow.':'Mára elhasználtad a 20 névjavaslatot. Próbáld újra holnap.',
 'You’re offline. This change was not saved.':'Nincs internetkapcsolat. Ez a módosítás nem mentődött el.',
 'Offline: showing your log from the last time you were online. Changes can’t be saved until you’re back online.':'Offline: a naplódat a legutóbbi online állapot szerint látod. Módosítani csak újra online lehet.',
-'Pieces':'Darabok','Naming took too long. Try again in a moment.':'Az elnevezés túl sokáig tartott. Próbáld újra egy kicsit később.','Designer':'Tervező','Vase Designer':'Vázatervező','Plan a form in 3D, get wet sizes and a coil sheet':'Tervezz formát 3D-ben, kapd meg a nedves méreteket és a hurkalapot','Stats':'Statisztika','Statistics':'Statisztika','Replace photo':'Fotó cseréje','Add test tile photo':'Próbalap fotó hozzáadása','Kind':'Típus','Used on':'Használva','Brand or recipe':'Márka vagy recept','Average coats':'Átlagos rétegszám',
+'Pieces':'Darabok','AI uses left today (naming and sketches)':'Mai hátralévő AI-használat (elnevezés és vázlatok)','Vase design':'Vázaterv','Widest edge':'Legszélesebb él','Foot':'Talp','Mouth':'Száj','Build height (wet)':'Építési magasság (nedves)','Open in designer':'Megnyitás a tervezőben','Print templates':'Sablonok nyomtatása','Naming took too long. Try again in a moment.':'Az elnevezés túl sokáig tartott. Próbáld újra egy kicsit később.','Designer':'Tervező','Vase Designer':'Vázatervező','Plan a form in 3D, get wet sizes and a coil sheet':'Tervezz formát 3D-ben, kapd meg a nedves méreteket és a hurkalapot','Stats':'Statisztika','Statistics':'Statisztika','Replace photo':'Fotó cseréje','Add test tile photo':'Próbalap fotó hozzáadása','Kind':'Típus','Used on':'Használva','Brand or recipe':'Márka vagy recept','Average coats':'Átlagos rétegszám',
 'Where your pieces are':'Hol tartanak a darabjaid','New pieces per month':'Új darabok havonta','Most used glazes':'Leggyakoribb mázak','Clay bodies':'Agyagok','Shrinkage per clay':'Zsugorodás agyagonként',
 'From pieces measured at two or more stages':'Legalább két szakaszban mért darabok alapján','Glazes used':'Használt máz','Not set':'Nincs megadva','Not used on any piece yet.':'Még egy darabon sincs használva.',
 'Saving photo…':'Fotó mentése…','Photo saved':'Fotó mentve','No pieces yet':'Még nincs darab','Add glaze layers to your pieces to see them here.':'Adj mázrétegeket a darabjaidhoz, és itt megjelennek.',
@@ -1302,6 +1355,7 @@ const HU_RX=[
  [/^Pieces with (.+)$/,(m,s)=>'Darabok ezzel: '+s],
  [/^Since (.+)$/,(m,s)=>s+' óta'],
  [/^No (glaze|underglaze|slip|oxide|stain)s yet\. Tap$/,(m,k)=>({glaze:'Még nincs máz',underglaze:'Még nincs alámáz',slip:'Még nincs engób',oxide:'Még nincs oxid',stain:'Még nincs pigment'})[k]+'. Koppints az'],
+ [/^(\d+) AI uses left today$/,(m,n)=>'Ma még '+n+' AI-használat'],
  [/^(\d+) left today$/,(m,n)=>'Ma még '+n],
  [/^(\d+) selected$/,(m,n)=>n+' kijelölve'],
  [/^(\d+) waiting$/,(m,n)=>n+' vár'],
@@ -1361,6 +1415,7 @@ if(LANG==='hu'){
 }
 
 Object.assign(HU,{
+'Save changes to this piece':'Módosítások mentése a darabba',
 'Reading the sketch took too long. Try again in a moment.':'A vázlat beolvasása túl sokáig tartott. Próbáld újra egy kicsit később.',
 'My width limit':'Szélességi korlátom','Widest I can build':'Legszélesebb, amit építeni tudok','mm, wet':'mm, nedves','none':'nincs','Fit to my limit':'Igazítás a korláthoz',
 'For example your bat, how far you can reach round the pot, or your kiln shelf. Leave it empty for no limit.':'Például a korongfejed, hogy meddig éred körbe a darabot, vagy a kemencepolcod. Ha üresen hagyod, nincs korlát.',
@@ -1396,6 +1451,7 @@ Object.assign(HU,{
 'Could not save. Try again.':'Nem sikerült menteni. Próbáld újra.','Saving designs isn’t set up yet on the server.':'A tervek mentése még nincs beállítva a szerveren.','Saved designs could not load right now.':'A mentett terveket most nem sikerült betölteni.'
 });
 HU_RX.unshift(
+ [/^✦ (\d+) AI left today$/,(m,n)=>'✦ '+n+' AI ma'],
  [/^(.*)\((\d+) AI uses left today\)$/,(m,a,n)=>a+'(ma még '+n+' AI-használat)'],
  [/^Convex (\d+)$/,(m,n)=>'Domború '+n],[/^Concave (\d+)$/,(m,n)=>'Homorú '+n],[/^(\d+) sides$/,(m,n)=>n+' oldal'],
  [/^build (\d+) mm wet$/,(m,n)=>'építés: '+n+' mm nedvesen'],[/^(\d+) mm up$/,(m,n)=>n+' mm magasan'],
