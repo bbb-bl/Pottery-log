@@ -167,7 +167,7 @@ dialog.ai h3{margin:0 0 8px;font:700 19px var(--f-display)}dialog.ai p{margin:0 
 @media print{@page{size:A4 portrait;margin:10mm}html,body{background:#fff!important;color:#000}body::before{display:none!important}body>*:not(#printArea){display:none!important}
 #printArea{display:block}.pp{width:190mm;height:277mm;overflow:hidden;break-after:page;page-break-after:always}.pp:last-child{break-after:auto;page-break-after:auto}
 .pph{height:8mm;font:8.5pt -apple-system,BlinkMacSystemFont,"Segoe UI",sans-serif;color:#000;display:flex;justify-content:space-between;align-items:center}.pph span{display:flex;align-items:center;white-space:nowrap}.pph span svg{display:inline-block}.pp>svg{display:block}}
-.wbadge{position:absolute;left:10px;top:10px;padding:8px 12px;border-radius:16px;background:var(--surface);border:1px solid var(--glb);-webkit-backdrop-filter:blur(18px);backdrop-filter:blur(18px);box-shadow:0 6px 18px var(--gsh);pointer-events:none;line-height:1.25}
+.wbadge{cursor:help;position:absolute;left:10px;top:10px;padding:8px 12px;border-radius:16px;background:var(--surface);border:1px solid var(--glb);-webkit-backdrop-filter:blur(18px);backdrop-filter:blur(18px);box-shadow:0 6px 18px var(--gsh);pointer-events:auto;line-height:1.25}
 .wbadge b{display:block;font:700 22px var(--f-display);letter-spacing:-.01em;font-variant-numeric:tabular-nums}.wbadge span{font-size:12.5px;color:var(--muted)}
 .wbadge.over{border-color:var(--warn);background:var(--warn-bg)}.wbadge.over b{color:var(--warn)}
 .wwarn{margin:0 0 8px;font-size:13.5px;color:var(--warn);font-weight:600}
@@ -175,11 +175,12 @@ dialog.ai h3{margin:0 0 8px;font:700 19px var(--f-display)}dialog.ai p{margin:0 
 .svgbox text.wid{fill:var(--warn);font-weight:600}
 .topbar{flex-wrap:wrap}.aileft{display:inline-flex;align-items:center;gap:4px;min-height:34px;padding:0 12px;border-radius:17px;font-size:14px;font-weight:700;color:var(--accent);background:var(--surface);border:1px solid var(--glb);margin-left:auto;margin-right:8px;font-variant-numeric:tabular-nums}
 .fromnote{margin:0 0 14px;padding:10px 14px;border-radius:16px;background:var(--accent-soft);font-size:14px}
+.aileft{cursor:help;font-family:inherit}
 .mkpiece{margin-top:12px;padding-top:12px;border-top:1px solid var(--line);display:grid;gap:6px}
 </style>
 
 <div class="wrap">
-  <div class="topbar"><a class="back" href="./">‹ Pottery Log</a><span class="aileft" id="aiLeft" hidden></span><span id="who" style="font-size:13px;color:var(--muted);overflow:hidden;text-overflow:ellipsis;white-space:nowrap"></span></div>
+  <div class="topbar"><a class="back" href="./">‹ Pottery Log</a><button type="button" class="aileft" id="aiLeft" hidden data-tip-tap></button><span id="who" style="font-size:13px;color:var(--muted);overflow:hidden;text-overflow:ellipsis;white-space:nowrap"></span></div>
   <header>
     <div class="eyebrow">Plan a coil-built form</div>
     <h1>Vase Designer</h1>
@@ -203,9 +204,9 @@ dialog.ai h3{margin:0 0 8px;font:700 19px var(--f-display)}dialog.ai p{margin:0 
           <img id="skImg" alt="Your sketch" hidden>
         </div>
         <div class="row" style="margin-top:10px">
-          <button type="button" class="btn btn--primary" id="skBtn" disabled>Recreate from sketch</button>
+          <button type="button" class="btn btn--primary" id="skBtn" disabled data-tip="AI reads your sketch and sets the sliders. Uses 1 of your 20 AI uses for today.">Recreate from sketch</button>
         </div>
-        <label class="skover"><input type="checkbox" id="skOver" disabled> Show sketch behind the section</label>
+        <label class="skover" data-tip="Lays your sketch faintly behind the section, scaled to the form’s height, so you can compare and fix the sliders by eye."><input type="checkbox" id="skOver" disabled> Show sketch behind the section</label>
         <p class="status" id="skStatus" role="status" aria-live="polite"></p>
       </section>
 
@@ -227,10 +228,10 @@ dialog.ai h3{margin:0 0 8px;font:700 19px var(--f-display)}dialog.ai p{margin:0 
           </div>
           <div class="row">
             <button type="button" class="btn btn--primary" id="saveBtn">Save</button>
-            <button type="button" class="btn" id="saveNewBtn">Save as new</button>
+            <button type="button" class="btn" id="saveNewBtn" data-tip="Keeps the old design and saves this one as a separate design.">Save as new</button>
           </div>
           <p class="status" id="status" role="status" aria-live="polite"></p>
-          <div class="mkpiece"><button type="button" class="btn btn--primary" id="updPieceBtn" hidden>Save changes to this piece</button><button type="button" class="btn" id="pieceBtn">Start a piece from this design</button><p class="empty" style="margin:0">Adds it to My Pieces as an Idea, with a 3D picture and the build sizes in its notes.</p></div>
+          <div class="mkpiece"><button type="button" class="btn btn--primary" id="updPieceBtn" hidden data-tip="Saves this form back to the piece you opened it from and updates its pictures.">Save changes to this piece</button><button type="button" class="btn" id="pieceBtn" data-tip="Adds this design to My Pieces as an Idea, with a 3D picture, the section and the sizes.">Start a piece from this design</button><p class="empty" style="margin:0">Adds it to My Pieces as an Idea, with a 3D picture and the build sizes in its notes.</p></div>
           <ul class="saved" id="savedList"></ul>
           <p class="empty" id="savedEmpty">Saved designs appear here. Name a form and press Save to keep it.</p>
         </div>
@@ -245,13 +246,13 @@ dialog.ai h3{margin:0 0 8px;font:700 19px var(--f-display)}dialog.ai p{margin:0 
             <h3 id="v3dH">Form</h3>
             <div class="row">
               <div class="seg" role="group" aria-label="Surface">
-                <button type="button" data-surface="raw" aria-pressed="true">Raw clay</button>
-                <button type="button" data-surface="top" aria-pressed="false">Glaze above edge</button>
-                <button type="button" data-surface="all" aria-pressed="false">Glaze, bare foot</button>
+                <button type="button" data-surface="raw" aria-pressed="true" data-tip="Show the form in bare clay.">Raw clay</button>
+                <button type="button" data-surface="top" aria-pressed="false" data-tip="Glaze only above the edge line, bare clay below.">Glaze above edge</button>
+                <button type="button" data-surface="all" aria-pressed="false" data-tip="Glazed all over, with a bare band at the foot.">Glaze, bare foot</button>
               </div>
             </div>
           </div>
-          <div class="canvasbox"><canvas id="cv" aria-label="3D view of the vase. Drag to turn it."></canvas><div class="wbadge" id="wBadge" aria-live="polite"></div></div>
+          <div class="canvasbox"><canvas id="cv" aria-label="3D view of the vase. Drag to turn it."></canvas><div class="wbadge" id="wBadge" aria-live="polite" tabindex="0" data-tip-tap data-tip="The widest point of the whole piece, measured like with a calliper. Big number: fired size. Below: the wet size you build to, and how high up it is."></div></div>
           <div class="row" style="justify-content: space-between; margin-top: 6px;">
             <p class="hint">Drag to turn and tilt. Glaze colours are rough stand-ins, not previews.</p>
             <div class="row">
@@ -269,14 +270,14 @@ dialog.ai h3{margin:0 0 8px;font:700 19px var(--f-display)}dialog.ai p{margin:0 
           <div class="viewhead">
             <h3 id="secH">Section</h3>
             <div class="seg" role="group" aria-label="Sizes shown">
-              <button type="button" data-unit="fired" aria-pressed="true">Fired</button>
-              <button type="button" data-unit="wet" aria-pressed="false">Wet build</button>
+              <button type="button" data-unit="fired" aria-pressed="true" data-tip="Final sizes after drying and firing.">Fired</button>
+              <button type="button" data-unit="wet" aria-pressed="false" data-tip="The bigger sizes you build to, so it shrinks to the fired size.">Wet build</button>
             </div>
           </div>
           <div class="svgbox" id="svgbox"></div>
           <p class="hint" id="secNote">10 mm grid. Shaded band is the wall and base at your wall thickness.</p>
           <div class="row" style="margin-top:10px;justify-content:space-between">
-            <button type="button" class="btn btn--primary" id="printTplBtn">Print cardboard templates</button>
+            <button type="button" class="btn btn--primary" id="printTplBtn" data-tip="Prints true-size ribs and outlines on A4 to cut from cardboard. Print at 100% / Actual size.">Print cardboard templates</button>
             <span class="hint" id="tplInfo" style="margin:0"></span>
           </div>
         </section>
@@ -354,6 +355,23 @@ dialog.ai h3{margin:0 0 8px;font:700 19px var(--f-display)}dialog.ai p{margin:0 
     ] }
   ];
 
+  var TIPS = {
+    H: 'Total fired height, from the foot to the rim.',
+    edgeAt: 'Where the widest edge (the shoulder line) sits, as a % of the total height.',
+    footD: 'Diameter of the foot, where the pot stands.',
+    edgeD: 'Diameter at the edge: the shoulder line where the lower and upper walls meet.',
+    mouthD: 'Diameter of the opening at the top.',
+    neckH: 'Height of a straight collar on top. 0 means no collar.',
+    curveL: 'Shape of the wall from the foot up to the edge: straight, bulging out (convex) or curving in (concave).',
+    curveU: 'Shape of the wall from the edge up to the collar: straight, convex or concave.',
+    soft: 'Rounds off the edge. 0 is a crisp angle; higher values give a soft, rounded belly.',
+    facL: 'Number of flat sides below the edge. “Round” means no facets.',
+    facU: 'Number of flat sides above the edge.',
+    twist: 'Turns the facets around the pot from bottom to top, so they spiral.',
+    tilt: 'Tilts the edge line so it runs higher on one side than the other.',
+    shrink: 'How much your clay shrinks in total from wet to fired. Check your clay’s data sheet; 10–14% is common.',
+    wall: 'Wall thickness while you build (wet). Used for the section drawing and the clay weight.'
+  };
   var P = withD({});
   var V = { unit: 'fired', surface: 'raw', glaze: 'beige', yaw: 0.5, pitch: 0.32, spin: !reduceMotion };
   var currentId = null;
@@ -432,6 +450,7 @@ dialog.ai h3{margin:0 0 8px;font:700 19px var(--f-display)}dialog.ai p{margin:0 
         var id = 'c-' + it.k;
         var lab = document.createElement('label'); lab.htmlFor = id; lab.textContent = it.label;
         if (it.unit) { var u = document.createElement('span'); u.className = 'unit'; u.textContent = it.unit; lab.appendChild(u); }
+        if (TIPS[it.k]) { var ib = document.createElement('button'); ib.type = 'button'; ib.className = 'info'; ib.textContent = 'i'; ib.setAttribute('data-tip', TIPS[it.k]); ib.setAttribute('data-tip-tap', ''); ib.setAttribute('aria-label', 'About ' + it.label); lab.appendChild(ib); }
         var rng = document.createElement('input'); rng.type = 'range'; rng.id = id; rng.min = it.min; rng.max = it.max; rng.step = it.step;
         var out;
         if (it.fmt) { out = document.createElement('output'); out.className = 'readout'; out.htmlFor = id; }
@@ -1180,7 +1199,7 @@ dialog.ai h3{margin:0 0 8px;font:700 19px var(--f-display)}dialog.ai p{margin:0 
   async function refreshAiLeft() {
     if (!me) return; try { var r = await SB.functions.invoke('name-piece', { body: { task: 'usage' } }); if (!r.error && r.data && typeof r.data.left === 'number') showAiLeft(r.data.left); } catch (e) {}
   }
-  function showAiLeft(n) { var el = $('#aiLeft'); el.hidden = false; el.textContent = '✦ ' + n + T(' AI left today', ' AI ma'); el.title = T('AI uses left today (naming and sketches)', 'Mai hátralévő AI-használat (elnevezés és vázlatok)'); }
+  function showAiLeft(n) { var el = $('#aiLeft'); el.hidden = false; el.textContent = '✦ ' + n + T(' AI left today', ' AI ma'); el.setAttribute('data-tip', 'AI uses left today: ' + n + ' of 20. “Name it for me” and “Recreate from sketch” each use one. It starts again at midnight.'); }
 
   $('#pieceBtn').addEventListener('click', async function () {
     var btn = this; if (!me || btn.disabled) return; btn.disabled = true; setNote('Creating the piece…');
@@ -1200,6 +1219,43 @@ dialog.ai h3{margin:0 0 8px;font:700 19px var(--f-display)}dialog.ai p{margin:0 
 
 <dialog class="ai" id="aiDlg"><h3>Before using AI</h3><p>To read your sketch, Pottery Log sends a smaller copy of the image to Google’s Gemini service.</p><p>Pottery Log uses Gemini’s free version, so Google may keep what is sent, have people review it, and use it to improve its products. What has been sent cannot be called back.</p><p><a href="privacy.html" target="_blank" rel="noopener">Privacy policy</a></p><div class="row" style="justify-content:flex-end"><button type="button" class="btn" id="aiNo">Cancel</button><button type="button" class="btn btn--primary" id="aiYes">Agree and continue</button></div></dialog>
 <div id="printArea" aria-hidden="true"></div>
+<script>
+/* ---------- tooltips: hover (mouse), long-press (touch), tap for info-only items, keyboard focus ---------- */
+(function(){
+  var tip=null,cur=null,timer=null,hideT=null,lp=null;
+  function box(){if(!tip){tip=document.createElement('div');tip.className='tipbox';tip.id='tipbox';tip.setAttribute('role','tooltip');document.body.appendChild(tip)}return tip}
+  function txt(t){var s=t.getAttribute('data-tip')||'';return typeof trText==='function'?trText(s):s}
+  function place(t){var r=t.getBoundingClientRect(),b=tip;b.style.left='0px';b.style.top='0px';var w=b.offsetWidth,h=b.offsetHeight,x=r.left+r.width/2-w/2,y=r.top-h-10,below=false;
+    if(y<8){y=r.bottom+10;below=true}x=Math.max(8,Math.min(innerWidth-w-8,x));b.style.left=x+'px';b.style.top=y+'px';b.classList.toggle('below',below);b.style.setProperty('--ax',Math.max(12,Math.min(w-12,r.left+r.width/2-x))+'px')}
+  function show(t){clearTimeout(hideT);var b=box();b.textContent=txt(t);if(!b.textContent)return;b.classList.add('on');cur=t;t.setAttribute('aria-describedby','tipbox');place(t)}
+  function hide(){clearTimeout(timer);clearTimeout(hideT);if(tip)tip.classList.remove('on');if(cur)cur.removeAttribute('aria-describedby');cur=null}
+  function find(e){return e.target&&e.target.closest?e.target.closest('[data-tip]'):null}
+  document.addEventListener('pointerover',function(e){if(e.pointerType!=='mouse')return;var t=find(e);if(!t||t===cur)return;clearTimeout(timer);timer=setTimeout(function(){show(t)},280)});
+  document.addEventListener('pointerout',function(e){if(e.pointerType!=='mouse')return;var t=find(e);if(!t)return;if(e.relatedTarget&&t.contains(e.relatedTarget))return;clearTimeout(timer);if(cur===t)hide()});
+  document.addEventListener('pointerdown',function(e){if(e.pointerType==='mouse')return;var t=find(e);if(cur&&t!==cur)hide();if(!t||t.hasAttribute('data-tip-tap'))return;
+    clearTimeout(lp);lp=setTimeout(function(){t.__lp=true;show(t);hideT=setTimeout(hide,4000)},550)},true);
+  ['pointerup','pointercancel','pointermove'].forEach(function(ev){document.addEventListener(ev,function(e){if(ev==='pointermove'&&e.pointerType==='mouse')return;if(ev!=='pointermove'||Math.abs(e.movementX)+Math.abs(e.movementY)>6)clearTimeout(lp)},true)});
+  document.addEventListener('click',function(e){var t=find(e);if(t&&t.__lp){t.__lp=false;e.preventDefault();e.stopImmediatePropagation();return}
+    if(t&&t.hasAttribute('data-tip-tap')){e.preventDefault();e.stopImmediatePropagation();if(cur===t)hide();else{show(t);hideT=setTimeout(hide,6000)}}},true);
+  document.addEventListener('contextmenu',function(e){if(find(e))e.preventDefault()});
+  document.addEventListener('focusin',function(e){var t=find(e);if(t&&t.matches(':focus-visible'))show(t)});
+  document.addEventListener('focusout',function(){hide()});
+  addEventListener('scroll',function(){if(cur)hide()},true);addEventListener('resize',hide);addEventListener('keydown',function(e){if(e.key==='Escape')hide()});
+})();
+
+</script>
+<style>
+.tipbox{position:fixed;z-index:9999;max-width:260px;padding:9px 12px;border-radius:14px;font:500 13px/1.4 -apple-system,BlinkMacSystemFont,"SF Pro Text",Inter,system-ui,sans-serif;color:light-dark(#fff,#2a1d16);background:light-dark(rgba(42,29,22,.92),rgba(245,239,233,.95));-webkit-backdrop-filter:blur(12px);backdrop-filter:blur(12px);box-shadow:0 10px 28px rgba(0,0,0,.25);pointer-events:none;opacity:0;transform:translateY(4px);transition:opacity .15s,transform .15s;left:0;top:0}
+.tipbox.on{opacity:1;transform:none}.tipbox.below{transform:translateY(-4px)}.tipbox.below.on{transform:none}
+.tipbox::after{content:"";position:absolute;left:var(--ax,50%);bottom:-5px;width:10px;height:10px;margin-left:-5px;background:inherit;transform:rotate(45deg);border-radius:2px}
+.tipbox.below::after{bottom:auto;top:-5px}
+[data-tip]{-webkit-touch-callout:none}
+.info{display:inline-flex;align-items:center;justify-content:center;width:18px;height:18px;min-height:0;margin-left:6px;padding:0;border-radius:50%;border:1px solid currentColor;background:transparent;color:inherit;opacity:.55;font:italic 700 11px/1 Georgia,serif;cursor:help;vertical-align:middle;position:relative}
+.info::before{content:"";position:absolute;inset:-12px}
+.info:hover,.info:focus-visible{opacity:1}
+@media (prefers-reduced-motion:reduce){.tipbox{transition:none}}
+
+</style>
 <script>
 /* ---------- language: English / Magyar ----------
    The app is written in English. In Hungarian mode every text the page shows is swapped
@@ -1324,6 +1380,14 @@ const HU={
 'From pieces measured at two or more stages':'Legalább két szakaszban mért darabok alapján','Glazes used':'Használt máz','Not set':'Nincs megadva','Not used on any piece yet.':'Még egy darabon sincs használva.',
 'Saving photo…':'Fotó mentése…','Photo saved':'Fotó mentve','No pieces yet':'Még nincs darab','Add glaze layers to your pieces to see them here.':'Adj mázrétegeket a darabjaidhoz, és itt megjelennek.',
 'to add one, or add a layer to a piece and it appears here.':'gombra egy új hozzáadásához, vagy adj réteget egy darabhoz, és itt megjelenik.',
+'Plan a vase in 3D: wet sizes, coil sheet and cardboard templates to print.':'Tervezz vázát 3D-ben: nedves méretek, hurkalap és nyomtatható kartonsablonok.',
+'Select several pieces to move, archive or delete them together.':'Jelölj ki több darabot, hogy egyszerre helyezd át, archiváld vagy töröld őket.',
+'Suggests 5 names from the photo and details. Uses 1 of your 20 AI uses for today.':'5 nevet javasol a fotó és az adatok alapján. A mai 20 AI-használatodból 1-et használ.',
+'Which stage this photo shows. Photos are sorted by stage on the piece.':'Melyik szakaszt mutatja ez a fotó. A darabnál a fotók szakasz szerint rendeződnek.',
+'Crop this photo.':'Fotó vágása.',
+'Pieces saved while Google was not connected. Tap Back up now to send them to Drive.':'Olyan darabok, amelyeket akkor mentettél, amikor a Google nem volt csatlakoztatva. Koppints a Mentés most gombra, hogy felkerüljenek a Drive-ra.',
+'Opens this exact form in the Vase Designer. Change it there and save it back to this piece.':'Pontosan ezt a formát nyitja meg a Vázatervezőben. Ott módosíthatod, és visszamentheted ebbe a darabba.',
+"Prints this form's cardboard templates on A4, at real wet size.":'Kinyomtatja ennek a formának a kartonsablonjait A4-re, valódi nedves méretben.',
 /* stages, statuses (saved data stays English) */
 'Idea':'Ötlet','Formed':'Formázva','Trimmed':'Esztergálva','Bisqued':'Zsengélve','Glazed':'Mázazva','Finished':'Kész','Wet':'Nedves','Leather hard':'Bőrkemény','Bone dry':'Csontszáraz','Bisque fired':'Zsengélve','Glaze fired':'Mázégetve',
 'Not for sale':'Nem eladó','Available':'Eladó','Sold':'Eladva','Gifted':'Elajándékozva','Traded':'Elcserélve',
@@ -1355,6 +1419,7 @@ const HU_RX=[
  [/^Pieces with (.+)$/,(m,s)=>'Darabok ezzel: '+s],
  [/^Since (.+)$/,(m,s)=>s+' óta'],
  [/^No (glaze|underglaze|slip|oxide|stain)s yet\. Tap$/,(m,k)=>({glaze:'Még nincs máz',underglaze:'Még nincs alámáz',slip:'Még nincs engób',oxide:'Még nincs oxid',stain:'Még nincs pigment'})[k]+'. Koppints az'],
+ [/^AI uses left today: (\d+) of 20\. “Name it for me” and “Recreate from sketch” each use one\. It starts again at midnight\.$/,(m,n)=>'Mai hátralévő AI-használat: '+n+' / 20. A „Nevezd el helyettem” és az „Újraalkotás vázlatból” egyet-egyet használ. Éjfélkor újraindul.'],
  [/^(\d+) AI uses left today$/,(m,n)=>'Ma még '+n+' AI-használat'],
  [/^(\d+) left today$/,(m,n)=>'Ma még '+n],
  [/^(\d+) selected$/,(m,n)=>n+' kijelölve'],
@@ -1415,6 +1480,30 @@ if(LANG==='hu'){
 }
 
 Object.assign(HU,{
+'Total fired height, from the foot to the rim.':'Teljes égetett magasság a talptól a peremig.',
+'Where the widest edge (the shoulder line) sits, as a % of the total height.':'Hol van a legszélesebb él (a vállvonal), a teljes magasság %-ában.',
+'Diameter of the foot, where the pot stands.':'A talp átmérője, ahol a darab áll.',
+'Diameter at the edge: the shoulder line where the lower and upper walls meet.':'Átmérő az élnél: a vállvonal, ahol az alsó és felső fal találkozik.',
+'Diameter of the opening at the top.':'A felső nyílás átmérője.',
+'Height of a straight collar on top. 0 means no collar.':'A felső egyenes gallér magassága. 0 = nincs gallér.',
+'Shape of the wall from the foot up to the edge: straight, bulging out (convex) or curving in (concave).':'A fal formája a talptól az élig: egyenes, kifelé ívelő (domború) vagy befelé ívelő (homorú).',
+'Shape of the wall from the edge up to the collar: straight, convex or concave.':'A fal formája az éltől a gallérig: egyenes, domború vagy homorú.',
+'Rounds off the edge. 0 is a crisp angle; higher values give a soft, rounded belly.':'Lekerekíti az élt. 0 = éles szög; nagyobb érték lágy, gömbölyű hasat ad.',
+'Number of flat sides below the edge. “Round” means no facets.':'Lapos oldalak száma az él alatt. „Kerek” = nincs fazetta.',
+'Number of flat sides above the edge.':'Lapos oldalak száma az él felett.',
+'Turns the facets around the pot from bottom to top, so they spiral.':'Alulról felfelé elfordítja a fazettákat, így spirálban futnak.',
+'Tilts the edge line so it runs higher on one side than the other.':'Megdönti az élvonalat, így az egyik oldalon magasabban fut.',
+'How much your clay shrinks in total from wet to fired. Check your clay’s data sheet; 10–14% is common.':'Mennyit zsugorodik összesen az agyagod nedvestől égetettig. Nézd meg az agyag adatlapját; 10–14% gyakori.',
+'Wall thickness while you build (wet). Used for the section drawing and the clay weight.':'Falvastagság építés közben (nedvesen). A metszethez és az agyag tömegéhez használja.',
+'Show the form in bare clay.':'A forma nyers agyagként.','Glaze only above the edge line, bare clay below.':'Máz csak az élvonal felett, alatta nyers agyag.','Glazed all over, with a bare band at the foot.':'Végig mázas, a talpnál csupasz sávval.',
+'Final sizes after drying and firing.':'Végső méretek száradás és égetés után.','The bigger sizes you build to, so it shrinks to the fired size.':'A nagyobb méretek, amikre építesz, hogy az égetett méretre zsugorodjon.',
+'Prints true-size ribs and outlines on A4 to cut from cardboard. Print at 100% / Actual size.':'Valódi méretű profilsablonokat és körvonalakat nyomtat A4-re, kartonból kivágáshoz. 100% / Tényleges méret beállítással nyomtass.',
+'Adds this design to My Pieces as an Idea, with a 3D picture, the section and the sizes.':'Ötletként hozzáadja a tervet a Darabjaidhoz, 3D képpel, metszettel és méretekkel.',
+'Saves this form back to the piece you opened it from and updates its pictures.':'Visszamenti a formát abba a darabba, ahonnan megnyitottad, és frissíti a képeit.',
+'Lays your sketch faintly behind the section, scaled to the form’s height, so you can compare and fix the sliders by eye.':'Halványan a metszet mögé teszi a vázlatot a forma magasságára méretezve, így összevetheted és szemre igazíthatod a csúszkákat.',
+'AI reads your sketch and sets the sliders. Uses 1 of your 20 AI uses for today.':'Az AI kiolvassa a vázlatot és beállítja a csúszkákat. A mai 20 AI-használatodból 1-et használ.',
+'Keeps the old design and saves this one as a separate design.':'Megtartja a régi tervet, és ezt külön tervként menti.',
+'The widest point of the whole piece, measured like with a calliper. Big number: fired size. Below: the wet size you build to, and how high up it is.':'A darab legszélesebb pontja, tolómérővel mérve. Nagy szám: égetett méret. Alatta: a nedves építési méret és hogy milyen magasan van.',
 'Save changes to this piece':'Módosítások mentése a darabba',
 'Reading the sketch took too long. Try again in a moment.':'A vázlat beolvasása túl sokáig tartott. Próbáld újra egy kicsit később.',
 'My width limit':'Szélességi korlátom','Widest I can build':'Legszélesebb, amit építeni tudok','mm, wet':'mm, nedves','none':'nincs','Fit to my limit':'Igazítás a korláthoz',
@@ -1451,6 +1540,7 @@ Object.assign(HU,{
 'Could not save. Try again.':'Nem sikerült menteni. Próbáld újra.','Saving designs isn’t set up yet on the server.':'A tervek mentése még nincs beállítva a szerveren.','Saved designs could not load right now.':'A mentett terveket most nem sikerült betölteni.'
 });
 HU_RX.unshift(
+ [/^About (.+)$/,(m,s)=>'Erről: '+(HU[s]||s)],
  [/^✦ (\d+) AI left today$/,(m,n)=>'✦ '+n+' AI ma'],
  [/^(.*)\((\d+) AI uses left today\)$/,(m,a,n)=>a+'(ma még '+n+' AI-használat)'],
  [/^Convex (\d+)$/,(m,n)=>'Domború '+n],[/^Concave (\d+)$/,(m,n)=>'Homorú '+n],[/^(\d+) sides$/,(m,n)=>n+' oldal'],

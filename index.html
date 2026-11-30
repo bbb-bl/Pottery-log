@@ -342,7 +342,22 @@ body::before{content:"";position:fixed;inset:0;z-index:-1;background:var(--groun
 .gz-up svg{width:20px;height:20px;flex:none}
 .prow .pinfo{background:light-dark(rgba(255,255,255,.64),rgba(36,30,26,.66))!important}
 .aileft{display:inline-flex;align-items:center;gap:4px;min-height:34px;padding:0 12px;border-radius:17px;font-size:14px;font-weight:700;color:var(--acc);background:var(--gl);border:1px solid var(--glb);-webkit-backdrop-filter:blur(18px);backdrop-filter:blur(18px);font-variant-numeric:tabular-nums}
+.aileft{cursor:help;font-family:inherit}
 .aileft.low{color:var(--danger)}
+
+a.pill{color:inherit}
+.aileft,.aileft svg,.pill svg,.pill .plus{flex:none}
+@media (max-width:430px){.pill{padding:0 14px}.aileft{padding:0 10px}}
+@media (max-width:400px){.plbl{display:none}a.pill[href="designer.html"]{padding:0 13px}}
+.tipbox{position:fixed;z-index:9999;max-width:260px;padding:9px 12px;border-radius:14px;font:500 13px/1.4 -apple-system,BlinkMacSystemFont,"SF Pro Text",Inter,system-ui,sans-serif;color:light-dark(#fff,#2a1d16);background:light-dark(rgba(42,29,22,.92),rgba(245,239,233,.95));-webkit-backdrop-filter:blur(12px);backdrop-filter:blur(12px);box-shadow:0 10px 28px rgba(0,0,0,.25);pointer-events:none;opacity:0;transform:translateY(4px);transition:opacity .15s,transform .15s;left:0;top:0}
+.tipbox.on{opacity:1;transform:none}.tipbox.below{transform:translateY(-4px)}.tipbox.below.on{transform:none}
+.tipbox::after{content:"";position:absolute;left:var(--ax,50%);bottom:-5px;width:10px;height:10px;margin-left:-5px;background:inherit;transform:rotate(45deg);border-radius:2px}
+.tipbox.below::after{bottom:auto;top:-5px}
+[data-tip]{-webkit-touch-callout:none}
+.info{display:inline-flex;align-items:center;justify-content:center;width:18px;height:18px;min-height:0;margin-left:6px;padding:0;border-radius:50%;border:1px solid currentColor;background:transparent;color:inherit;opacity:.55;font:italic 700 11px/1 Georgia,serif;cursor:help;vertical-align:middle;position:relative}
+.info::before{content:"";position:absolute;inset:-12px}
+.info:hover,.info:focus-visible{opacity:1}
+@media (prefers-reduced-motion:reduce){.tipbox{transition:none}}
 </style>
 </head>
 <body>
@@ -497,6 +512,14 @@ const HU={
 'From pieces measured at two or more stages':'Legalább két szakaszban mért darabok alapján','Glazes used':'Használt máz','Not set':'Nincs megadva','Not used on any piece yet.':'Még egy darabon sincs használva.',
 'Saving photo…':'Fotó mentése…','Photo saved':'Fotó mentve','No pieces yet':'Még nincs darab','Add glaze layers to your pieces to see them here.':'Adj mázrétegeket a darabjaidhoz, és itt megjelennek.',
 'to add one, or add a layer to a piece and it appears here.':'gombra egy új hozzáadásához, vagy adj réteget egy darabhoz, és itt megjelenik.',
+'Plan a vase in 3D: wet sizes, coil sheet and cardboard templates to print.':'Tervezz vázát 3D-ben: nedves méretek, hurkalap és nyomtatható kartonsablonok.',
+'Select several pieces to move, archive or delete them together.':'Jelölj ki több darabot, hogy egyszerre helyezd át, archiváld vagy töröld őket.',
+'Suggests 5 names from the photo and details. Uses 1 of your 20 AI uses for today.':'5 nevet javasol a fotó és az adatok alapján. A mai 20 AI-használatodból 1-et használ.',
+'Which stage this photo shows. Photos are sorted by stage on the piece.':'Melyik szakaszt mutatja ez a fotó. A darabnál a fotók szakasz szerint rendeződnek.',
+'Crop this photo.':'Fotó vágása.',
+'Pieces saved while Google was not connected. Tap Back up now to send them to Drive.':'Olyan darabok, amelyeket akkor mentettél, amikor a Google nem volt csatlakoztatva. Koppints a Mentés most gombra, hogy felkerüljenek a Drive-ra.',
+'Opens this exact form in the Vase Designer. Change it there and save it back to this piece.':'Pontosan ezt a formát nyitja meg a Vázatervezőben. Ott módosíthatod, és visszamentheted ebbe a darabba.',
+"Prints this form's cardboard templates on A4, at real wet size.":'Kinyomtatja ennek a formának a kartonsablonjait A4-re, valódi nedves méretben.',
 /* stages, statuses (saved data stays English) */
 'Idea':'Ötlet','Formed':'Formázva','Trimmed':'Esztergálva','Bisqued':'Zsengélve','Glazed':'Mázazva','Finished':'Kész','Wet':'Nedves','Leather hard':'Bőrkemény','Bone dry':'Csontszáraz','Bisque fired':'Zsengélve','Glaze fired':'Mázégetve',
 'Not for sale':'Nem eladó','Available':'Eladó','Sold':'Eladva','Gifted':'Elajándékozva','Traded':'Elcserélve',
@@ -528,6 +551,7 @@ const HU_RX=[
  [/^Pieces with (.+)$/,(m,s)=>'Darabok ezzel: '+s],
  [/^Since (.+)$/,(m,s)=>s+' óta'],
  [/^No (glaze|underglaze|slip|oxide|stain)s yet\. Tap$/,(m,k)=>({glaze:'Még nincs máz',underglaze:'Még nincs alámáz',slip:'Még nincs engób',oxide:'Még nincs oxid',stain:'Még nincs pigment'})[k]+'. Koppints az'],
+ [/^AI uses left today: (\d+) of 20\. “Name it for me” and “Recreate from sketch” each use one\. It starts again at midnight\.$/,(m,n)=>'Mai hátralévő AI-használat: '+n+' / 20. A „Nevezd el helyettem” és az „Újraalkotás vázlatból” egyet-egyet használ. Éjfélkor újraindul.'],
  [/^(\d+) AI uses left today$/,(m,n)=>'Ma még '+n+' AI-használat'],
  [/^(\d+) left today$/,(m,n)=>'Ma még '+n],
  [/^(\d+) selected$/,(m,n)=>n+' kijelölve'],
@@ -725,7 +749,7 @@ async function storePhoto(blob){if(cloud&&assets){const r=await assets.upload(bl
 function designCard(p){const d=p.design;if(!d||!d.params)return '';const q=d.params,k=1/(1-(+q.shrink||0)/100),r=v=>Math.round(v);
   const id=encodeURIComponent(p.id);
   return `<div class="card"><h3>Vase design</h3><dl class="facts">${[['Height',r(q.H)+' mm'],['Widest edge','Ø '+r(q.edgeD)+' mm'],['Foot','Ø '+r(q.footD)+' mm'],['Mouth','Ø '+r(q.mouthD)+' mm'],['Build height (wet)',r(q.H*k)+' mm'],['Shrinkage',(+q.shrink||0)+'%']].map(([a,b])=>`<div><dt>${a}</dt><dd>${esc(b)}</dd></div>`).join('')}</dl>
-    <div style="display:flex;gap:8px;flex-wrap:wrap;margin-top:12px"><a class="btn pri" href="designer.html?from=${id}" style="text-decoration:none">Open in designer</a><a class="btn" href="designer.html?from=${id}&amp;print=1" style="text-decoration:none">Print templates</a></div></div>`}
+    <div style="display:flex;gap:8px;flex-wrap:wrap;margin-top:12px"><a class="btn pri" href="designer.html?from=${id}" style="text-decoration:none" data-tip="Opens this exact form in the Vase Designer. Change it there and save it back to this piece.">Open in designer</a><a class="btn" href="designer.html?from=${id}&amp;print=1" style="text-decoration:none" data-tip="Prints this form's cardboard templates on A4, at real wet size.">Print templates</a></div></div>`}
 
 /* ---------- Glazes tab ---------- */
 let gzKind=lsGet('gzKind','glaze');if(!KC[gzKind])gzKind='glaze';
@@ -805,7 +829,7 @@ function vPieces(){
   const act=S.pieces.filter(p=>p.status!=='Archived'),arch=S.pieces.length-act.length,st=stages();
   const sec=(s,ps)=>{const c=collapsed.has(s);return `<button class="shead" data-act="toggle" data-id="${esc(s)}" aria-expanded="${!c}">${CHEVD}<span class="ft">${esc(s)}</span><span class="cnt">${ps.length}</span></button>${!c&&ps.length?`<div class="srows">${ps.sort(byNew).map(prow).join('')}</div>`:''}`};
   const other=act.filter(p=>!st.includes(p.stage));
-  return `<div class="lt"><div class="ltbar"><span style="display:flex;gap:8px"><button class="pill" data-act="selmode">${selectMode?'Done':'Edit'}</button><a class="pill" href="designer.html" style="text-decoration:none"><svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linejoin="round" aria-hidden="true"><path d="M9 3h6v2c0 1.5-1 2-1 3.5 0 2.5 5 4.5 5 10 0 1.7-1.3 2.5-3 2.5H8c-1.7 0-3-.8-3-2.5 0-5.5 5-7.5 5-10C10 7 9 6.5 9 5z"/></svg>Designer</a></span><span style="display:flex;gap:8px;align-items:center">${aiPill()}<button class="pill pri" data-act="newpiece">New <span class="plus">+</span></button></span></div><h1>My Pieces</h1></div>
+  return `<div class="lt"><div class="ltbar"><span style="display:flex;gap:8px"><button class="pill" data-act="selmode" data-tip="Select several pieces to move, archive or delete them together.">${selectMode?'Done':'Edit'}</button><a class="pill" href="designer.html" style="text-decoration:none" aria-label="Designer" data-tip="Plan a vase in 3D: wet sizes, coil sheet and cardboard templates to print."><svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linejoin="round" aria-hidden="true"><path d="M9 3h6v2c0 1.5-1 2-1 3.5 0 2.5 5 4.5 5 10 0 1.7-1.3 2.5-3 2.5H8c-1.7 0-3-.8-3-2.5 0-5.5 5-7.5 5-10C10 7 9 6.5 9 5z"/></svg><span class="plbl">Designer</span></a></span><span style="display:flex;gap:8px;align-items:center">${aiPill()}<button class="pill pri" data-act="newpiece">New <span class="plus">+</span></button></span></div><h1>My Pieces</h1></div>
    <div class="status"><span class="dot ${S.on?'on':''}" id="stDot"></span><span id="stTxt">${esc(statusTxt)}</span></div>${banner()}
    <div class="flist"><button class="frow2" data-act="page" data-id="archived">${ARCH}<span class="ft">Archived</span>${arch?`<span class="cnt">${arch}</span>`:''}${CHEV}</button>
    ${st.map(s=>sec(s,act.filter(p=>p.stage===s))).join('')}${other.length?sec('Other',other):''}</div>
@@ -947,7 +971,7 @@ function openEditor(p){
   $('#sheetBar').innerHTML=`<button class="navb" data-act="canceledit">Cancel</button><input id="sheetTitle" class="tinput" data-f="title" value="${esc(ed.title)}" placeholder="Untitled" aria-label="Piece name" autocomplete="off"><button class="savepill" data-act="savepiece">Save</button>`;
   $('#sheetBody').innerHTML=`<div class="ebody">
    <div class="phrow" id="photos"></div>
-   ${sampleFn?`<div class="namer"><button class="aibtn" data-act="ainame" id="aiBtn">${IC.spark}<span>Name it for me</span></button><div id="aiOut" class="aichips" aria-live="polite"></div></div>`:''}
+   ${sampleFn?`<div class="namer"><button class="aibtn" data-act="ainame" id="aiBtn" data-tip="Suggests 5 names from the photo and details. Uses 1 of your 20 AI uses for today.">${IC.spark}<span>Name it for me</span></button><div id="aiOut" class="aichips" aria-live="polite"></div></div>`:''}
    <div class="scard" id="stageCard"></div>
    <h2 class="eh">About</h2><div class="elist" id="aboutList"></div>
    <h2 class="eh">Decorations</h2><div class="dchips">${KINDS.map(k=>`<button class="dchip" data-act="addlayer" data-id="${k[0]}">+ ${k[1]}</button>`).join('')}</div>
@@ -990,7 +1014,7 @@ function renderLayers(){
   renderXs()}
 function renderPhotos(){
   $('#photos').innerHTML=`<label class="phtile add"><span class="camc">${IC.cam}</span><span>${busy?'Adding…':'Add photo'}</span><input type="file" accept="image/*" multiple id="phIn"></label>`+
-   ed.photos.map((p,i)=>`<div class="phcol"><figure class="phtile"><img src="${esc(safeSrc(p.src))}" alt="Photo ${i+1}" data-act="crop" data-id="${i}"><button data-act="rmph" data-id="${i}" aria-label="Remove photo ${i+1}">✕</button><button class="cropb" data-act="crop" data-id="${i}" aria-label="Crop photo ${i+1}">${IC.crop}<span>Crop</span></button></figure><select class="phst" data-phst="${i}" aria-label="Stage of photo ${i+1}">${opts(stages().concat(p.stage&&!stages().includes(p.stage)?[p.stage]:[]),p.stage||'','Stage…')}</select></div>`).join('')}
+   ed.photos.map((p,i)=>`<div class="phcol"><figure class="phtile"><img src="${esc(safeSrc(p.src))}" alt="Photo ${i+1}" data-act="crop" data-id="${i}"><button data-act="rmph" data-id="${i}" aria-label="Remove photo ${i+1}">✕</button><button class="cropb" data-act="crop" data-id="${i}" aria-label="Crop photo ${i+1}" data-tip="Crop this photo.">${IC.crop}<span>Crop</span></button></figure><select class="phst" data-phst="${i}" aria-label="Stage of photo ${i+1}" data-tip="Which stage this photo shows. Photos are sorted by stage on the piece.">${opts(stages().concat(p.stage&&!stages().includes(p.stage)?[p.stage]:[]),p.stage||'','Stage…')}</select></div>`).join('')}
 /* photo cropper */
 let crop=null,cropDragEnd=0;
 function openCrop(i){const ph=ed&&ed.photos[+i];if(!ph)return;const img=new Image();
@@ -1466,7 +1490,7 @@ Object.assign(A,{
 /* ---------- AI uses left today ---------- */
 async function refreshAiLeft(){try{const {data,error}=await sb.functions.invoke('name-piece',{body:{task:'usage'}});
   if(!error&&data&&typeof data.left==='number'){aiLeft=data.left;if(view==='pieces'&&!sheet)render()}}catch(e){}}
-function aiPill(){if(aiLeft==null)return '';return `<span class="aileft${aiLeft<=3?' low':''}" title="AI uses left today (naming and sketches)" aria-label="${aiLeft} AI uses left today"><svg width="14" height="14" viewBox="0 0 24 24" fill="currentColor" aria-hidden="true"><path d="M12 2l1.8 5.2L19 9l-5.2 1.8L12 16l-1.8-5.2L5 9l5.2-1.8zM19 14l.9 2.6 2.6.9-2.6.9L19 21l-.9-2.6-2.6-.9 2.6-.9z"/></svg>${aiLeft}</span>`}
+function aiPill(){if(aiLeft==null)return '';return `<button type="button" class="aileft${aiLeft<=3?' low':''}" data-tip-tap data-tip="AI uses left today: ${aiLeft} of 20. “Name it for me” and “Recreate from sketch” each use one. It starts again at midnight." aria-label="${aiLeft} AI uses left today"><svg width="14" height="14" viewBox="0 0 24 24" fill="currentColor" aria-hidden="true"><path d="M12 2l1.8 5.2L19 9l-5.2 1.8L12 16l-1.8-5.2L5 9l5.2-1.8zM19 14l.9 2.6 2.6.9-2.6.9L19 21l-.9-2.6-2.6-.9 2.6-.9z"/></svg>${aiLeft}</button>`}
 
 /* ---------- open the log ---------- */
 function startApp(user){
@@ -1582,7 +1606,7 @@ function driveGroup(){if(!me)return '';const s=dState(),n=s.pending.length;
     <li><b>Private.</b> Pottery Log can only see the files it made itself, never anything else in your Drive.</li></ul><p style="margin-top:8px"><a href="privacy.html">Privacy policy</a></p></div>`;
   const foot=(gErr?'<p class="gfoot"><span style="color:var(--danger)">'+esc(gErr)+'</span></p>':'')+info;
   if(!s.on)return `<h2 class="gh">Google Drive</h2><div class="group">${grow('driveon','','Connect Google Drive','',esc('Back up every piece to a Pottery Log folder in your Drive'))}</div>${foot}`;
-  const right=`<span class="val">${gBusy?'Working…':n?n+' waiting':'Up to date'}</span>`;
+  const right=`<span class="val"${n&&!gBusy?' data-tip="Pieces saved while Google was not connected. Tap Back up now to send them to Drive."':''}>${gBusy?'Working…':n?n+' waiting':'Up to date'}</span>`;
   return `<h2 class="gh">Google Drive</h2><div class="group">${grow('drivenow','',gBusy?'Backing up…':'Back up now',right,s.last?esc('Last backup '+new Date(s.last).toLocaleString()):'')}${s.root?grow('driveopen','','Open Pottery Log folder in Drive'):''}${grow('driveoff','','Disconnect Google Drive')}</div>${foot}`}
 const driveActs={
   driveon:async()=>{if(gBusy)return;try{await gConnect(true)}catch(e){gErr=gFailMsg(e);reSettings();return}
@@ -1591,6 +1615,29 @@ const driveActs={
   driveopen:()=>{const s=dState();if(s.root)window.open('https://drive.google.com/drive/folders/'+encodeURIComponent(s.root),'_blank','noopener')},
   driveoff:()=>{if(gTok){try{google.accounts.oauth2.revoke(gTok,()=>{})}catch(e){}}gTok=null;gRoot=null;const s=dState();s.on=false;s.pending=[];dSave(s);gErr='';reSettings();toast('Drive disconnected. Your Drive files stay where they are.')}};
 Object.assign(A,driveActs);
+
+/* ---------- tooltips: hover (mouse), long-press (touch), tap for info-only items, keyboard focus ---------- */
+(function(){
+  var tip=null,cur=null,timer=null,hideT=null,lp=null;
+  function box(){if(!tip){tip=document.createElement('div');tip.className='tipbox';tip.id='tipbox';tip.setAttribute('role','tooltip');document.body.appendChild(tip)}return tip}
+  function txt(t){var s=t.getAttribute('data-tip')||'';return typeof trText==='function'?trText(s):s}
+  function place(t){var r=t.getBoundingClientRect(),b=tip;b.style.left='0px';b.style.top='0px';var w=b.offsetWidth,h=b.offsetHeight,x=r.left+r.width/2-w/2,y=r.top-h-10,below=false;
+    if(y<8){y=r.bottom+10;below=true}x=Math.max(8,Math.min(innerWidth-w-8,x));b.style.left=x+'px';b.style.top=y+'px';b.classList.toggle('below',below);b.style.setProperty('--ax',Math.max(12,Math.min(w-12,r.left+r.width/2-x))+'px')}
+  function show(t){clearTimeout(hideT);var b=box();b.textContent=txt(t);if(!b.textContent)return;b.classList.add('on');cur=t;t.setAttribute('aria-describedby','tipbox');place(t)}
+  function hide(){clearTimeout(timer);clearTimeout(hideT);if(tip)tip.classList.remove('on');if(cur)cur.removeAttribute('aria-describedby');cur=null}
+  function find(e){return e.target&&e.target.closest?e.target.closest('[data-tip]'):null}
+  document.addEventListener('pointerover',function(e){if(e.pointerType!=='mouse')return;var t=find(e);if(!t||t===cur)return;clearTimeout(timer);timer=setTimeout(function(){show(t)},280)});
+  document.addEventListener('pointerout',function(e){if(e.pointerType!=='mouse')return;var t=find(e);if(!t)return;if(e.relatedTarget&&t.contains(e.relatedTarget))return;clearTimeout(timer);if(cur===t)hide()});
+  document.addEventListener('pointerdown',function(e){if(e.pointerType==='mouse')return;var t=find(e);if(cur&&t!==cur)hide();if(!t||t.hasAttribute('data-tip-tap'))return;
+    clearTimeout(lp);lp=setTimeout(function(){t.__lp=true;show(t);hideT=setTimeout(hide,4000)},550)},true);
+  ['pointerup','pointercancel','pointermove'].forEach(function(ev){document.addEventListener(ev,function(e){if(ev==='pointermove'&&e.pointerType==='mouse')return;if(ev!=='pointermove'||Math.abs(e.movementX)+Math.abs(e.movementY)>6)clearTimeout(lp)},true)});
+  document.addEventListener('click',function(e){var t=find(e);if(t&&t.__lp){t.__lp=false;e.preventDefault();e.stopImmediatePropagation();return}
+    if(t&&t.hasAttribute('data-tip-tap')){e.preventDefault();e.stopImmediatePropagation();if(cur===t)hide();else{show(t);hideT=setTimeout(hide,6000)}}},true);
+  document.addEventListener('contextmenu',function(e){if(find(e))e.preventDefault()});
+  document.addEventListener('focusin',function(e){var t=find(e);if(t&&t.matches(':focus-visible'))show(t)});
+  document.addEventListener('focusout',function(){hide()});
+  addEventListener('scroll',function(){if(cur)hide()},true);addEventListener('resize',hide);addEventListener('keydown',function(e){if(e.key==='Escape')hide()});
+})();
 }
 </script>
 </body>
