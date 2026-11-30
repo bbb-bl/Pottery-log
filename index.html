@@ -380,6 +380,10 @@ html.pvopen,html.pvopen body{overflow:hidden}
 
 /* studio */
 .sd-bar{height:6px;border-radius:3px;background:var(--fill);overflow:hidden;margin:6px 0}.sd-bar i{display:block;height:100%;background:var(--acc);transition:width .3s}
+.sd-badge{display:inline-flex;align-items:center;gap:4px;margin:4px 0 0;padding:3px 10px;border:0;border-radius:999px;background:color-mix(in srgb,var(--acc) 16%,transparent);color:var(--acc);font-size:12.5px;font-weight:600;width:max-content;min-height:28px}
+.sd-badge span{font-size:15px;line-height:1}.litem .sd-badge{margin-left:6px;vertical-align:middle}.sd-lk:empty{display:none}
+.sd-from{display:grid;grid-template-columns:auto minmax(0,1fr) auto;gap:12px;align-items:center;text-align:left;width:calc(100% - 32px);margin:0 16px;border:0;font:inherit;color:inherit}
+.sd-from img{width:56px;height:56px;border-radius:12px;object-fit:cover}.sd-from>span{display:grid;gap:2px}.sd-from small{color:var(--acc);font-weight:600}
 .sd-note{background:color-mix(in srgb,#c9a227 18%,var(--card))!important}
 .sd-goal{display:flex;align-items:center}.sd-goal+.sd-goal{border-top:1px solid var(--line)}.sd-goal .grow{flex:1;min-width:0}
 .sd-goal.done .gt{color:var(--mute);text-decoration:line-through}
@@ -800,7 +804,8 @@ let gzKind=lsGet('gzKind','glaze');if(!KC[gzKind])gzKind='glaze';
 function gzItems(k){const used=S.pieces.flatMap(p=>p.layers.filter(l=>l.kind===k&&l.name));
   const names=[...new Set([...libNames(k),...used.map(l=>l.name)])];
   return names.map(n=>{const it=lib(k).find(x=>x.name.toLowerCase()===n.toLowerCase());const ly=used.find(l=>l.name.toLowerCase()===n.toLowerCase()&&isHex(l.color));
-    const color=it&&isHex(it.color)?it.color:ly?ly.color:KC[k][2];return {name:it?it.name:n,it,color,photo:it&&it.photo,n:usage(k,n).length}}).sort((a,b)=>b.n-a.n||a.name.localeCompare(b.name))}
+    const color=it&&isHex(it.color)?it.color:ly?ly.color:KC[k][2];const sg=studioGlaze({kind:k,name:n});
+    return {name:it?it.name:n,it,color,photo:(it&&it.photo)||(sg&&sg.data.photos.find(x=>safeSrc(x.src)))||null,n:usage(k,n).length}}).sort((a,b)=>b.n-a.n||a.name.localeCompare(b.name))}
 function gzTile(g,hero){const src=g.photo&&safeSrc(g.photo.src);
   return `<div class="gz-tile${hero?' gz-hero':''}">${src?`<img src="${esc(src)}" alt="${esc(g.name)} test tile">`:`<i style="background:linear-gradient(180deg,${g.color} 0%,${g.color} 62%,color-mix(in srgb,${g.color} 70%,#fff) 78%,transparent 79%)"></i>`}${hero?`<label class="gz-up">${IC.cam}<span>${src?'Replace photo':'Add test tile photo'}</span><input type="file" id="gzPh" accept="image/*"></label>`:''}</div>`}
 function vGlazes(){
@@ -817,6 +822,8 @@ function vGlazePage(){
   return nav(KC[page.c][1],`<button class="navb r" data-act="gzedit">Edit</button>`)+gzTile(g,true)+
    `<div class="lt" style="padding-top:16px"><h1 style="font-size:30px">${esc(g.name)}</h1></div>
    <div class="panel"><dl class="facts">${[['Kind',KC[page.c][1]],['Brand or recipe',it.brand],['Used on',g.n+' piece'+(g.n===1?'':'s')],['Average coats',avg!=null?avg.toFixed(1):'']].filter(x=>x[1]).map(([k,v])=>`<div><dt>${k}</dt><dd>${esc(v)}</dd></div>`).join('')}</dl>${it.notes?`<div style="white-space:pre-wrap">${esc(it.notes)}</div>`:''}</div>
+   ${(()=>{const sg=studioGlaze({kind:page.c,name:g.name});if(!sg)return '';const ph=sg.data.photos.find(x=>safeSrc(x.src));
+     return `<button class="panel sd-from" data-act="sdgo" data-id="${esc(sg.id)}">${ph?`<img src="${esc(safeSrc(ph.src))}" alt="">`:''}<span><small><span>In your studio</span> · <span data-noi18n>${esc((sdNow()||{}).name||'')}</span></small><b data-noi18n>${esc(sg.data.name)}</b>${sg.data.notes?`<span class="hint" data-noi18n>${esc(snip(sg.data.notes))}</span>`:''}<span class="hint">${sdCombosFor(sg).length} studio combination${sdCombosFor(sg).length===1?'':'s'}</span></span>${CHEV}</button>`})()}
    <h2 class="gh">Pieces with ${esc(g.name)}</h2>${used.length?`<div class="rlist">${used.map(prow).join('')}</div>`:'<p class="intro hint">Not used on any piece yet.</p>'}`}
 async function gzPhoto(f){
   if(!f)return;const k=page.c,n=page.n;toast('Saving photo…');
@@ -856,7 +863,9 @@ function render(){
   if(sheet&&sheet.mode==='detail')renderDetail();
   if(aid&&$('#'+aid)&&$('#main').contains($('#'+aid))){const el=$('#'+aid);el.focus({preventScroll:true});try{if(pos!=null)el.setSelectionRange(pos,pos)}catch(e){}}
 }
-function fillDatalists(){$('#dls').innerHTML=['form','forming','clay','location',...KINDS.map(k=>k[0])].map(c=>`<datalist id="dl_${c}">${libNames(c).map(n=>`<option value="${esc(n)}">`).join('')}</datalist>`).join('')}
+function fillDatalists(){const sd=c=>{try{return isLib(c)?sdLib(c).map(x=>x.data.name):[]}catch(e){return []}};
+  $('#dls').innerHTML=['form','forming','clay','location',...KINDS.map(k=>k[0])].map(c=>{const own=libNames(c),low=own.map(n=>n.toLowerCase());
+    return `<datalist id="dl_${c}">${[...own,...sd(c).filter(n=>!low.includes(n.toLowerCase()))].map(n=>`<option value="${esc(n)}">`).join('')}</datalist>`}).join('')}
 function banner(){const lp=lsGet('pieces',[]),lf=lsGet('firings',[]);if(!cloud||!(lp.length||lf.length))return '';
   return `<div class="banner"><span>${lp.length} piece${lp.length===1?'':'s'} and ${lf.length} firing${lf.length===1?'':'s'} are saved only on this device.</span><button class="btn" data-act="migrate">Move to my account</button></div>`}
 function prow(p){
@@ -982,7 +991,7 @@ function renderDetail(){
    <div class="card"><div style="display:flex;justify-content:space-between;align-items:center;gap:10px;flex-wrap:wrap"><h3>${esc(p.stage)}</h3>${next?`<button class="btn pri" data-act="advance" data-id="${esc(p.id)}">Move to ${esc(next)}</button>`:''}${ci===st.length-1?`<button class="btn" data-act="showcase" data-id="${esc(p.id)}">Showcase</button>`:''}</div>
     <ol class="stepper">${st.map((s,i)=>`<li class="${ci>=0&&i<ci?'done':i===ci?'cur':''}"><span class="sd"></span><span>${esc(s)}</span><span>${esc(fmtDate(p.log[s]&&p.log[s].date))}</span></li>`).join('')}</ol></div>
    <div class="card"><dl class="facts">${[['Status',p.status],['Location',p.location],['Form',p.form],['Forming method',p.forming],['Clay body',p.clay],['Price',p.price?S.settings.cur+' '+p.price:''],['Added',new Date(p.created).toLocaleDateString()]].filter(x=>x[1]).map(([k,v])=>`<div><dt>${k}</dt><dd>${esc(v)}</dd></div>`).join('')}</dl></div>
-   <div class="card"><h3>Decoration layers</h3>${p.layers.length?`<div class="llist">${p.layers.map((l,i)=>`<div class="litem"><span class="sw" style="background:${isHex(l.color)?l.color:'#999'}"></span><div><b>${i+1}. ${esc(l.name||KC[l.kind][1])}</b> <span class="hint">${esc(KC[l.kind][1])}</span><small>${esc([l.coats+' coat'+(l.coats>1?'s':''),l.method,l.area,l.dip?l.dip+' s dip':''].filter(Boolean).join(' · '))}</small>${l.note?`<small>${esc(l.note)}</small>`:''}</div></div>`).join('')}</div>`:'<p class="hint">None logged yet.</p>'}</div>
+   <div class="card"><h3>Decoration layers</h3>${p.layers.length?`<div class="llist">${p.layers.map((l,i)=>`<div class="litem"><span class="sw" style="background:${isHex(l.color)?l.color:'#999'}"></span><div><b>${i+1}. ${esc(l.name||KC[l.kind][1])}</b> <span class="hint">${esc(KC[l.kind][1])}</span>${sdBadge(studioGlaze(l))}<small>${esc([l.coats+' coat'+(l.coats>1?'s':''),l.method,l.area,l.dip?l.dip+' s dip':''].filter(Boolean).join(' · '))}</small>${l.note?`<small>${esc(l.note)}</small>`:''}</div></div>`).join('')}</div>`:'<p class="hint">None logged yet.</p>'}</div>
    <div class="card"><h3>Measurements</h3>${o.length?`<table><thead><tr><th>Stage</th><th>Date</th><th class="n">Weight</th><th class="n">W × L × H</th></tr></thead><tbody>${o.map(s=>{const e=p.log[s]||{};const fz=firingTxt(e.firing);return `<tr><td>${esc(s)}${e.location?`<br><span class="hint">${esc(e.location)}</span>`:''}${fz?`<br><span class="hint">${esc(fz)}</span>`:''}</td><td>${esc(fmtDate(e.date))}</td><td class="n">${fw(num(e.weight))}</td><td class="n">${esc(dimTxt(e)||'—')}</td></tr>`}).join('')}</tbody></table>
      ${sh!=null||ls!=null?`<p class="hint">${sh!=null?'Shrinkage so far: <b>'+sh.toFixed(1)+'%</b>. ':''}${ls!=null?'Weight lost: <b>'+ls.toFixed(1)+'%</b>.':''}</p>`:''}`:'<p class="hint">No measurements yet.</p>'}</div>
    ${firings.length?`<div class="card"><h3>Firings</h3>${firings.map(f=>`<div>${esc(fmtDate(f.date))} · <b>${esc(f.type)}</b>${f.cone?' · Cone '+esc(f.cone):''}${f.temp?' · '+esc(f.temp):''}${f.kiln?' · '+esc(f.kiln):''}</div>`).join('')}</div>`:''}
@@ -1052,7 +1061,7 @@ function renderLayers(){
    <div class="lhead"><div class="lnum"><input type="color" data-k="color" value="${isHex(l.color)?l.color:'#999999'}" aria-label="Layer colour">Layer ${i+1}</div>
     <div class="lbtns"><button class="ib" data-act="lup" data-id="${i}" aria-label="Move up" ${i?'':'disabled'}>↑</button><button class="ib" data-act="ldown" data-id="${i}" aria-label="Move down" ${i<L.length-1?'':'disabled'}>↓</button><button class="ib" data-act="lrm" data-id="${i}" aria-label="Remove layer">✕</button></div></div>
    <div class="row"><label>Type<select data-k="kind">${opts(KINDS.map(k=>[k[0],k[1]]),l.kind)}</select></label>
-    <label>Name<input type="text" data-k="name" list="dl_${esc(l.kind)}" value="${esc(l.name||'')}" placeholder="e.g. Amaco Celadon"></label></div>
+    <label>Name<input type="text" data-k="name" list="dl_${esc(l.kind)}" value="${esc(l.name||'')}" placeholder="e.g. Amaco Celadon"><span class="sd-lk">${sdBadge(studioGlaze(l),true)}</span></label></div>
    <div class="row"><label>Coats<div class="coats"><button class="ib" data-act="lminus" data-id="${i}" aria-label="Fewer coats">−</button><output>${l.coats||1}</output><button class="ib" data-act="lplus" data-id="${i}" aria-label="More coats">+</button></div></label>
     <label>Application<select data-k="method">${opts(libNames('method').concat(l.method&&!libNames('method').includes(l.method)?[l.method]:[]),l.method||'','—')}</select></label>
     <label>Surface area<select data-k="area">${opts(libNames('area').concat(l.area&&!libNames('area').includes(l.area)?[l.area]:[]),l.area||'','—')}</select></label>
@@ -1384,7 +1393,7 @@ $('#sheet').addEventListener('input',e=>{const t=e.target;
       if(k==='kind'){l.kind=t.value;if(!l.colorSet)l.color=libColor(l.kind,l.name)||KC[l.kind][2];renderLayers();return}
       l[k]=t.value;
       if(k==='color')l.colorSet=true;
-      if(k==='name'){const c=libColor(l.kind,t.value);if(c){l.color=c;box.querySelector('[data-k=color]').value=c}}
+      if(k==='name'){const c=libColor(l.kind,t.value);if(c){l.color=c;box.querySelector('[data-k=color]').value=c}const lk=box.querySelector('.sd-lk');if(lk)lk.innerHTML=sdBadge(studioGlaze(l),true)}
       if(k==='color'||k==='name'||k==='area')renderXs()}}
   if(sheet&&sheet.mode==='firing'&&fe&&t.dataset.ff){fe[t.dataset.ff]=t.value;if(t.dataset.ff==='type'){const m=pickStage(t.value);if(m&&$('#fmoveTo'))$('#fmoveTo').value=m}}
 });
@@ -1401,7 +1410,7 @@ $('#sheet').addEventListener('change',async e=>{const t=e.target;
    Members join with an invite code. Records live in studio_items, photos in the private
    "studio-photos" bucket under the studio's folder, so everyone in the studio sees them. */
 Object.assign(HU,{
-'Import from Notion':'Importálás Notionből','Updated':'Frissítve','Left as edited in the app':'Az appban szerkesztett, nem módosítva',
+'Import from Notion':'Importálás Notionből','Studio glaze':'Műhely máz','Your pieces':'Saját darabjaid','Only you see this list.':'Ezt a listát csak te látod.','In your studio':'A műhelyedben','Updated':'Frissítve','Left as edited in the app':'Az appban szerkesztett, nem módosítva',
 'Running it again with a newer export adds what’s new and updates what was imported before, unless someone has edited it in the app since. Glaze cover pictures aren’t part of Notion exports, so glazes show the photo of one of their combinations until you add their own.':'Újabb exporttal újra futtatva hozzáadja az újakat és frissíti a korábban importáltakat, kivéve amit azóta valaki szerkesztett az appban. A mázak borítóképei nincsenek benne a Notion exportban, ezért a máz egyik kombinációjának fotója látszik, amíg nem adsz hozzá sajátot.','Choose .zip file':'.zip fájl kiválasztása','Import':'Importálás','Reading the export…':'Az export beolvasása…','Photos that couldn’t be read':'Nem olvasható fotók','Not saved':'Nem mentve','Already there':'Már megvolt','Added':'Hozzáadva','Import finished.':'Az importálás kész.','Keep this screen open until it finishes.':'Hagyd nyitva ezt a képernyőt, amíg befejeződik.','House rules…':'Házirend…','Yes':'Igen',
 'In Notion, open the studio’s top page, then ••• → Export → “Markdown & CSV”, with “Include subpages” turned on. Choose the .zip file here.':'A Notionben nyisd meg a műhely legfelső oldalát, majd ••• → Export → „Markdown & CSV”, bekapcsolt „Include subpages” opcióval. Itt válaszd ki a .zip fájlt.',
 'Anything imported before is skipped. Glaze cover pictures aren’t part of Notion exports, so glazes show the photo of one of their combinations until you add their own.':'A korábban importált elemeket kihagyja. A mázak borítóképei nincsenek benne a Notion exportban, ezért a máz egyik kombinációjának fotója látszik, amíg nem adsz hozzá sajátot.',
@@ -1437,7 +1446,7 @@ Object.assign(HU,{
 'Combination saved':'Kombináció mentve','Goal saved':'Cél mentve','Deleted':'Törölve','Joined':'Csatlakoztál','Studio created':'Műhely létrehozva','You left the studio':'Kiléptél a műhelyből',
 'Everyone in the studio can see and edit these.':'A műhely minden tagja látja és szerkesztheti ezeket.','Loading…':'Betöltés…','e.g. Celadon over Tenmoku':'pl. Celadon Tenmokun',
 'e.g. Glaze test tiles for the spring firing':'pl. Próbalapok a tavaszi égetéshez','e.g. 6':'pl. 6','Invite copied':'Meghívó másolva'});
-HU_RX.push([/^Glazes (\d+) of (\d+)…$/,(m,a,b)=>`Mázak ${a} / ${b}…`],[/^Combinations (\d+) of (\d+)…$/,(m,a,b)=>`Kombinációk ${a} / ${b}…`],[/^(\d+) glazes? · (\d+) combinations?$/,(m,a,b)=>a+' máz · '+b+' kombináció'],[/^(\d+) underglazes?$/,(m,a)=>a+' engób'],[/^(\d+) combinations?$/,(m,a)=>a+' kombináció'],[/^(\d+) combinations? · (\d+) members?$/,(m,a,b)=>a+' kombináció · '+b+' tag'],[/^(\d+) open · (\d+) done$/,(m,a,b)=>a+' nyitott · '+b+' kész'],[/^(\d+) coats?$/,(m,a)=>a+' réteg'],[/^Due (.+)$/,(m,d)=>'Határidő: '+d]);
+HU_RX.push([/^(\d+) studio combinations?$/,(m,a)=>a+' műhely kombináció'],[/^Glazes (\d+) of (\d+)…$/,(m,a,b)=>`Mázak ${a} / ${b}…`],[/^Combinations (\d+) of (\d+)…$/,(m,a,b)=>`Kombinációk ${a} / ${b}…`],[/^(\d+) glazes? · (\d+) combinations?$/,(m,a,b)=>a+' máz · '+b+' kombináció'],[/^(\d+) underglazes?$/,(m,a)=>a+' engób'],[/^(\d+) combinations?$/,(m,a)=>a+' kombináció'],[/^(\d+) combinations? · (\d+) members?$/,(m,a,b)=>a+' kombináció · '+b+' tag'],[/^(\d+) open · (\d+) done$/,(m,a,b)=>a+' nyitott · '+b+' kész'],[/^(\d+) coats?$/,(m,a)=>a+' réteg'],[/^Due (.+)$/,(m,d)=>'Határidő: '+d]);
 
 const SD_TABS=[['glaze','Glazes'],['underglaze','Underglazes'],['combo','Combinations'],['goal','Goals'],['policy','House rules']];
 let SD={loaded:false,err:'',list:[],cur:lsGet('studio',null),members:[],items:[],tab:SD_TABS.some(t=>t[0]===lsGet('studioTab',''))?lsGet('studioTab',''):'glaze',q:''};
@@ -1545,7 +1554,9 @@ function vLibPage(){const it=SD.items.find(x=>x.id===page.id);if(!it)return nav(
    `<div class="lt" style="padding-top:16px"><div class="hint" style="margin:0 0 2px">${it.kind==='glaze'?'Glaze':'Underglaze'}</div><h1 style="font-size:30px" data-noi18n>${esc(d.name)}</h1></div>
    ${d.notes?`<div class="panel sd-note" style="margin:0 16px"><div style="white-space:pre-wrap" data-noi18n>${esc(d.notes)}</div></div>`:''}
    <div class="ltbar" style="padding:22px 16px 0"><h2 class="gh" style="margin:0;padding:0">Combinations</h2><button class="pill pri" data-act="sdnewwith" data-id="${esc(it.id)}">New <span class="plus">+</span></button></div>
-   ${combos.length?`<div class="gz-grid">${combos.map(comboCard).join('')}</div>`:`<div class="empty" style="padding-top:12px"><p>No combinations with ${it.kind==='glaze'?'this glaze':'this underglaze'} yet.</p></div>`}`}
+   ${combos.length?`<div class="gz-grid">${combos.map(comboCard).join('')}</div>`:`<div class="empty" style="padding-top:12px"><p>No combinations with ${it.kind==='glaze'?'this glaze':'this underglaze'} yet.</p></div>`}
+   ${(()=>{const mine=S.pieces.filter(p=>p.layers.some(l=>{const g=studioGlaze(l);return g&&g.id===it.id})).sort(byNew);if(!mine.length)return '';
+     return `<h2 class="gh">Your pieces</h2><p class="intro hint" style="margin-top:-4px">Only you see this list.</p><div class="rlist">${mine.map(prow).join('')}</div>`})()}`}
 function vComboPage(){const it=SD.items.find(x=>x.id===page.id);if(!it)return nav('Studio')+'<div class="empty"><p>Deleted</p></div>';const d=it.data,ph=d.photos.filter(p=>safeSrc(p.src));
   return nav('Studio','<button class="navb r" data-act="sdedit" data-id="'+esc(it.id)+'">Edit</button>')+
    (ph.length?`<div class="sd-ph">${ph.map((p,i)=>`<button data-act="sdview" data-id="${i}"><img src="${esc(safeSrc(p.src))}" alt="Photo ${i+1}"></button>`).join('')}</div>`:sdTile(d,true))+
@@ -1642,6 +1653,7 @@ Object.assign(A,{
   sdtab:id=>{SD.tab=id;SD.q='';lsSet('studioTab',id);render()},
   sdnew:()=>SD.tab==='goal'?openGoal(null):isLib(SD.tab)?openLib(null,SD.tab):openCombo(null),
   sdnewwith:id=>{const g=SD.items.find(x=>x.id===id);if(g)openCombo(null,g)},
+  sdgo:id=>{if(!SD.items.some(x=>x.id===id))return;if(sheet)closeSheet();closeModal();view='studio';lsSet('view',view);page={k:'sdlib',id};render();window.scrollTo(0,0)},
   sdlib:id=>{page={k:'sdlib',id,from:page&&page.k==='sdcombo'?page:null};render();window.scrollTo(0,0)},
   sdrules:()=>openRules(),
   sdopen:id=>{page={k:'sdcombo',id,from:page&&page.k==='sdlib'?page:null};render();window.scrollTo(0,0)},
@@ -1845,6 +1857,12 @@ async function nxRun(){const run=nx;if(!run||run.busy||!run.scan)return;run.busy
   const c=$('#nxClose');if(c)c.textContent='Done';render()}
 $('#modal').addEventListener('change',e=>{if(e.target.id==='nxFile'&&e.target.files[0])nxRead(e.target.files[0])});
 Object.assign(A,{sdimport:()=>openImport(),nxgo:()=>nxRun()});
+/* --- the studio's glazes on your own pieces: a layer named like a studio glaze is that glaze
+   (case and accents ignored). Pieces stay private; only the link is shown, to you. --- */
+function studioGlaze(l){try{if(!SD.items.length)return null}catch(e){return null} // studio code not loaded yet
+  if(!l||!l.name||!isLib(l.kind))return null;const k=sdKey(l.name);if(!k)return null;
+  const hits=SD.items.filter(x=>isLib(x.kind)&&sdKeys(x.data.name).includes(k));return hits.find(x=>x.kind===l.kind)||hits[0]||null}
+const sdBadge=(g,still)=>!g?'':still?`<span class="sd-badge">Studio glaze</span>`:`<button type="button" class="sd-badge" data-act="sdgo" data-id="${esc(g.id)}">Studio glaze<span aria-hidden="true">›</span></button>`;
 function sdInit(){refreshers.push(sdLoad);sdLoad();
   const code=new URLSearchParams(location.search).get('join');
   if(code){try{history.replaceState(null,'',location.pathname+location.hash)}catch(e){}view='studio';page=null;render();sdForm('join',code)}}
