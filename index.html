@@ -348,7 +348,7 @@ body::before{content:"";position:fixed;inset:0;z-index:-1;background:var(--groun
 a.pill{color:inherit}
 .aileft,.aileft svg,.pill svg,.pill .plus{flex:none}
 @media (max-width:430px){.pill{padding:0 14px}.aileft{padding:0 10px}}
-@media (max-width:400px){.plbl{display:none}a.pill[href="designer.html"]{padding:0 13px}}
+@media (max-width:600px){.plbl{display:none}a.pill[href="designer.html"],.pill[data-act=shareapp]{padding:0 13px}}
 /* photo viewer */
 .phtile img[data-act="viewph"],#car img[data-act="viewcar"]{cursor:zoom-in}
 html.pvopen,html.pvopen body{overflow:hidden}
@@ -384,6 +384,8 @@ html.pvopen,html.pvopen body{overflow:hidden}
 .sd-badge span{font-size:15px;line-height:1}.litem .sd-badge{margin-left:6px;vertical-align:middle}.sd-lk:empty{display:none}
 .sd-from{display:grid;grid-template-columns:auto minmax(0,1fr) auto;gap:12px;align-items:center;text-align:left;width:calc(100% - 32px);margin:0 16px;border:0;font:inherit;color:inherit}
 .sd-from img{width:56px;height:56px;border-radius:12px;object-fit:cover}.sd-from>span{display:grid;gap:2px}.sd-from small{color:var(--acc);font-weight:600}
+.qr-img{display:block;width:min(240px,70vw);height:auto;margin:8px auto 4px;border-radius:12px;background:#fff;padding:8px}
+.qr-url{text-align:center;font-weight:600;font-size:17px;margin:0;user-select:all}
 .sd-note{background:color-mix(in srgb,#c9a227 18%,var(--card))!important}
 .sd-goal{display:flex;align-items:center}.sd-goal+.sd-goal{border-top:1px solid var(--line)}.sd-goal .grow{flex:1;min-width:0}
 .sd-goal.done .gt{color:var(--mute);text-decoration:line-through}
@@ -800,6 +802,7 @@ function designCard(p){const d=p.design;if(!d||!d.params)return '';const q=d.par
     <div style="display:flex;gap:8px;flex-wrap:wrap;margin-top:12px"><a class="btn pri" href="designer.html?from=${id}" style="text-decoration:none" data-tip="Opens this exact form in the Vase Designer. Change it there and save it back to this piece.">Open in designer</a><a class="btn" href="designer.html?from=${id}&amp;print=1" style="text-decoration:none" data-tip="Prints this form's cardboard templates on A4, at real wet size.">Print templates</a></div></div>`}
 
 /* ---------- Glazes tab ---------- */
+const APP_URL='https://tinyurl.com/Pottery-log';
 let gzKind=lsGet('gzKind','glaze');if(!KC[gzKind])gzKind='glaze';
 function gzItems(k){const used=S.pieces.flatMap(p=>p.layers.filter(l=>l.kind===k&&l.name));
   const names=[...new Set([...libNames(k),...used.map(l=>l.name)])];
@@ -882,7 +885,7 @@ function vPieces(){
   const act=S.pieces.filter(p=>p.status!=='Archived'),arch=S.pieces.length-act.length,st=stages();
   const sec=(s,ps)=>{const c=collapsed.has(s);return `<button class="shead" data-act="toggle" data-id="${esc(s)}" aria-expanded="${!c}">${CHEVD}<span class="ft">${esc(s)}</span><span class="cnt">${ps.length}</span></button>${!c&&ps.length?`<div class="srows">${ps.sort(byNew).map(prow).join('')}</div>`:''}`};
   const other=act.filter(p=>!st.includes(p.stage));
-  return `<div class="lt"><div class="ltbar"><span style="display:flex;gap:8px"><button class="pill" data-act="selmode" data-tip="Select several pieces to move, archive or delete them together.">${selectMode?'Done':'Edit'}</button><a class="pill" href="designer.html" style="text-decoration:none" aria-label="Designer" data-tip="Plan a vase in 3D: wet sizes, coil sheet and cardboard templates to print."><svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linejoin="round" aria-hidden="true"><path d="M9 3h6v2c0 1.5-1 2-1 3.5 0 2.5 5 4.5 5 10 0 1.7-1.3 2.5-3 2.5H8c-1.7 0-3-.8-3-2.5 0-5.5 5-7.5 5-10C10 7 9 6.5 9 5z"/></svg><span class="plbl">Designer</span></a></span><span style="display:flex;gap:8px;align-items:center">${aiPill()}<button class="pill pri" data-act="newpiece">New <span class="plus">+</span></button></span></div><h1>My Pieces</h1></div>
+  return `<div class="lt"><div class="ltbar"><span style="display:flex;gap:8px"><button class="pill" data-act="selmode" data-tip="Select several pieces to move, archive or delete them together.">${selectMode?'Done':'Edit'}</button><a class="pill" href="designer.html" style="text-decoration:none" aria-label="Designer" data-tip="Plan a vase in 3D: wet sizes, coil sheet and cardboard templates to print."><svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linejoin="round" aria-hidden="true"><path d="M9 3h6v2c0 1.5-1 2-1 3.5 0 2.5 5 4.5 5 10 0 1.7-1.3 2.5-3 2.5H8c-1.7 0-3-.8-3-2.5 0-5.5 5-7.5 5-10C10 7 9 6.5 9 5z"/></svg><span class="plbl">Designer</span></a><button class="pill" data-act="shareapp" aria-label="Share app" data-tip="Show the QR code and link to Pottery Log, so others can open it."><svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M12 3v12M7.5 7.5 12 3l4.5 4.5"/><path d="M5 12v6.5A2.5 2.5 0 0 0 7.5 21h9a2.5 2.5 0 0 0 2.5-2.5V12"/></svg><span class="plbl">Share</span></button></span><span style="display:flex;gap:8px;align-items:center">${aiPill()}<button class="pill pri" data-act="newpiece">New <span class="plus">+</span></button></span></div><h1>My Pieces</h1></div>
    <div class="status"><span class="dot ${S.on?'on':''}" id="stDot"></span><span id="stTxt">${esc(statusTxt)}</span></div>${banner()}
    <div class="flist">${st.map(s=>sec(s,act.filter(p=>p.stage===s))).join('')}${other.length?sec('Other',other):''}</div>
    <div class="flist flarch"><button class="frow2" data-act="page" data-id="archived">${ARCH}<span class="ft">Archived</span>${arch?`<span class="cnt">${arch}</span>`:''}${CHEV}</button></div>
@@ -1213,6 +1216,12 @@ const A={
   cat:id=>{page={k:'cat',c:id};render();window.scrollTo(0,0)},
   back:()=>{page=page&&page.from||null;stEdit=false;render();window.scrollTo(0,0)},
   newpiece:()=>openEditor(null),
+  shareapp:()=>modal(`<h3>Share Pottery Log</h3><p class="hint">Scan the code with a phone camera, or send the link.</p>
+    <img src="share-qr.svg" alt="QR code for tinyurl.com/Pottery-log" class="qr-img" width="240" height="240">
+    <p class="qr-url" data-noi18n>${esc(APP_URL.replace(/^https:\/\//,''))}</p>
+    <div class="mact"><button class="btn" data-act="closemodal">Close</button><button class="btn" data-act="copyapp">Copy link</button>${navigator.share?'<button class="btn pri" data-act="sendapp">Share…</button>':''}</div>`),
+  copyapp:async()=>{try{await navigator.clipboard.writeText(APP_URL);toast('Link copied')}catch(e){toast(APP_URL)}},
+  sendapp:async()=>{try{await navigator.share({title:'Pottery Log',url:APP_URL})}catch(e){}},
   open:id=>{closeModal();if(selectMode&&!sheet){sel.has(id)?sel.delete(id):sel.add(id);render();return}openSheet('detail',id);renderDetail()},
   quick:id=>quick(id),
   closesheet:()=>closeSheet(),
@@ -1410,7 +1419,7 @@ $('#sheet').addEventListener('change',async e=>{const t=e.target;
    Members join with an invite code. Records live in studio_items, photos in the private
    "studio-photos" bucket under the studio's folder, so everyone in the studio sees them. */
 Object.assign(HU,{
-'Import from Notion':'Importálás Notionből','Studio glaze':'Műhely máz','Your pieces':'Saját darabjaid','Only you see this list.':'Ezt a listát csak te látod.','In your studio':'A műhelyedben','Updated':'Frissítve','Left as edited in the app':'Az appban szerkesztett, nem módosítva',
+'Import from Notion':'Importálás Notionből','Share':'Megosztás','Share app':'App megosztása','Share Pottery Log':'Pottery Log megosztása','Scan the code with a phone camera, or send the link.':'Olvasd be a kódot a telefon kamerájával, vagy küldd el a linket.','Copy link':'Link másolása','Share…':'Megosztás…','Link copied':'Link másolva','Show the QR code and link to Pottery Log, so others can open it.':'A Pottery Log QR-kódja és linkje, hogy mások is megnyithassák.','Studio glaze':'Műhely máz','Your pieces':'Saját darabjaid','Only you see this list.':'Ezt a listát csak te látod.','In your studio':'A műhelyedben','Updated':'Frissítve','Left as edited in the app':'Az appban szerkesztett, nem módosítva',
 'Running it again with a newer export adds what’s new and updates what was imported before, unless someone has edited it in the app since. Glaze cover pictures aren’t part of Notion exports, so glazes show the photo of one of their combinations until you add their own.':'Újabb exporttal újra futtatva hozzáadja az újakat és frissíti a korábban importáltakat, kivéve amit azóta valaki szerkesztett az appban. A mázak borítóképei nincsenek benne a Notion exportban, ezért a máz egyik kombinációjának fotója látszik, amíg nem adsz hozzá sajátot.','Choose .zip file':'.zip fájl kiválasztása','Import':'Importálás','Reading the export…':'Az export beolvasása…','Photos that couldn’t be read':'Nem olvasható fotók','Not saved':'Nem mentve','Already there':'Már megvolt','Added':'Hozzáadva','Import finished.':'Az importálás kész.','Keep this screen open until it finishes.':'Hagyd nyitva ezt a képernyőt, amíg befejeződik.','House rules…':'Házirend…','Yes':'Igen',
 'In Notion, open the studio’s top page, then ••• → Export → “Markdown & CSV”, with “Include subpages” turned on. Choose the .zip file here.':'A Notionben nyisd meg a műhely legfelső oldalát, majd ••• → Export → „Markdown & CSV”, bekapcsolt „Include subpages” opcióval. Itt válaszd ki a .zip fájlt.',
 'Anything imported before is skipped. Glaze cover pictures aren’t part of Notion exports, so glazes show the photo of one of their combinations until you add their own.':'A korábban importált elemeket kihagyja. A mázak borítóképei nincsenek benne a Notion exportban, ezért a máz egyik kombinációjának fotója látszik, amíg nem adsz hozzá sajátot.',
