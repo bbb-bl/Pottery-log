@@ -107,7 +107,7 @@ td.n,th.n{text-align:right;white-space:nowrap;font-variant-numeric:tabular-nums}
 .frow+.frow::before{content:"";position:absolute;top:0;left:16px;right:0;border-top:1px solid var(--line)}
 .frow b{font-size:17px}
 /* tab bar */
-.tabbar{position:fixed;left:0;right:0;bottom:0;z-index:6;background:color-mix(in srgb,var(--card) 92%,transparent);backdrop-filter:blur(16px);-webkit-backdrop-filter:blur(16px);border-top:1px solid var(--line);display:grid;grid-template-columns:repeat(3,1fr);padding-bottom:env(safe-area-inset-bottom)}
+.tabbar{position:fixed;left:0;right:0;bottom:0;z-index:6;background:color-mix(in srgb,var(--card) 92%,transparent);backdrop-filter:blur(16px);-webkit-backdrop-filter:blur(16px);border-top:1px solid var(--line);display:grid;grid-template-columns:repeat(6,1fr);padding-bottom:env(safe-area-inset-bottom)}
 .tab{min-height:60px;border:0;background:none;display:grid;justify-items:center;align-content:center;gap:3px;font-size:12px;font-weight:500;color:var(--mute)}
 .tab svg{width:28px;height:28px}
 .tab[aria-current=page]{color:var(--acc)}
@@ -285,7 +285,7 @@ body::before{content:"";position:fixed;inset:0;z-index:-1;background:var(--groun
 /* bars */
 .sbar,.subnav,.sheetbar{background:var(--gl);-webkit-backdrop-filter:blur(24px) saturate(180%);backdrop-filter:blur(24px) saturate(180%);border-bottom:1px solid var(--glb);box-shadow:0 6px 20px var(--gsh)}
 .sheet{background:var(--ground);background-color:var(--bg)}
-.tabbar{left:12px;right:12px;bottom:calc(12px + env(safe-area-inset-bottom));padding:0 4px;border-radius:28px;grid-template-columns:repeat(5,1fr);background:var(--gl);-webkit-backdrop-filter:blur(26px) saturate(190%);backdrop-filter:blur(26px) saturate(190%);border:1px solid var(--glb);box-shadow:inset 0 1px 0 var(--glh),0 12px 34px var(--gsh);max-width:560px;margin:0 auto}
+.tabbar{left:12px;right:12px;bottom:calc(12px + env(safe-area-inset-bottom));padding:0 4px;border-radius:28px;grid-template-columns:repeat(6,1fr);background:var(--gl);-webkit-backdrop-filter:blur(26px) saturate(190%);backdrop-filter:blur(26px) saturate(190%);border:1px solid var(--glb);box-shadow:inset 0 1px 0 var(--glh),0 12px 34px var(--gsh);max-width:560px;margin:0 auto}
 .tab{min-height:54px;font-size:10.5px;font-weight:600;gap:2px;border-radius:22px;margin:3px 0}
 .tab svg{width:24px;height:24px}
 .tab[aria-current=page]{background:light-dark(rgba(255,255,255,.6),rgba(255,255,255,.1))}
@@ -377,6 +377,27 @@ html.pvopen,html.pvopen body{overflow:hidden}
 .info::before{content:"";position:absolute;inset:-12px}
 .info:hover,.info:focus-visible{opacity:1}
 @media (prefers-reduced-motion:reduce){.tipbox{transition:none}}
+
+/* studio */
+.sd-goal{display:flex;align-items:center}.sd-goal+.sd-goal{border-top:1px solid var(--line)}.sd-goal .grow{flex:1;min-width:0}
+.sd-goal.done .gt{color:var(--mute);text-decoration:line-through}
+.sd-chk{flex:none;width:28px;height:28px;margin-left:14px;border-radius:50%;border:2px solid var(--mute);background:none;display:grid;place-items:center;font-weight:700;color:#fff;padding:0}
+.sd-goal.done .sd-chk{background:var(--acc);border-color:var(--acc)}
+.sd-ph{display:flex;gap:10px;overflow-x:auto;padding:4px 16px;scroll-snap-type:x mandatory;scrollbar-width:none}
+.sd-ph button{flex:none;border:0;padding:0;background:none;scroll-snap-align:start;border-radius:20px;overflow:hidden;width:min(78vw,340px);aspect-ratio:4/5}
+.sd-ph img{width:100%;height:100%;object-fit:cover;display:block}
+.sd-code{font:700 30px/1.2 ui-monospace,SFMono-Regular,Menlo,monospace;letter-spacing:.14em;user-select:all}
+.sd-lp{margin:0;padding:12px;background:var(--fill)!important;box-shadow:none!important}
+.sd-l{display:grid;grid-template-columns:34px minmax(0,1fr) auto;grid-template-areas:"c k b" "n n q";gap:6px;align-items:center;padding-bottom:10px;margin-bottom:10px;border-bottom:1px solid var(--line)}
+.sd-l input[type=color]{grid-area:c;width:34px;height:34px;padding:0;border:0;border-radius:8px;background:none}
+.sd-l select{grid-area:k;background:var(--card)}.sd-l input[type=text]{grid-area:n;min-width:0;background:var(--card)}
+.sd-c{grid-area:q;display:flex;align-items:center;gap:6px;font-size:13px}.sd-c input{width:58px!important;background:var(--card)!important}
+.sd-lb{grid-area:b;display:flex;gap:4px}.sd-lb .ib{background:var(--card)}
+.sd-thumbs{display:flex;flex-wrap:wrap;gap:8px}.sd-thumbs span{position:relative;width:76px;height:76px;border-radius:12px;overflow:hidden;background:var(--card)}
+.sd-thumbs img{width:100%;height:100%;object-fit:cover}.sd-thumbs button{position:absolute;top:3px;right:3px;width:26px;height:26px;border-radius:50%;border:0;background:rgba(0,0,0,.6);color:#fff;font-size:16px;line-height:1;padding:0}
+.sd-up{display:grid!important;place-items:center;font-size:12px;color:var(--mute);text-align:center}
+.sd-done{display:flex;align-items:center;gap:8px;align-self:end;min-height:44px;color:var(--ink);font-size:16px}.sd-done input{width:22px;height:22px}
+input[type=search]{min-height:44px;border:0;border-radius:10px;background:var(--fill);padding:8px 12px;font-size:16px;width:100%;color:var(--ink)}
 </style>
 </head>
 <body>
@@ -394,6 +415,7 @@ html.pvopen,html.pvopen body{overflow:hidden}
 <nav class="tabbar" aria-label="Sections">
   <button class="tab" data-act="tab" data-id="pieces"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linejoin="round" aria-hidden="true"><rect x="4" y="4" width="7" height="7" rx="2"/><rect x="13" y="4" width="7" height="7" rx="2"/><rect x="4" y="13" width="7" height="7" rx="2"/><rect x="13" y="13" width="7" height="7" rx="2"/></svg>Pieces</button>
   <button class="tab" data-act="tab" data-id="glazes"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linejoin="round" aria-hidden="true"><path d="M12 3c3.2 4.2 6 7.2 6 11a6 6 0 0 1-12 0c0-3.8 2.8-6.8 6-11z"/></svg>Glazes</button>
+  <button class="tab" data-act="tab" data-id="studio"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="8" cy="8" r="3"/><circle cx="16.5" cy="9" r="2.5"/><path d="M2.5 19c.6-3.3 2.8-5 5.5-5s4.9 1.7 5.5 5M14 14.3c.8-.5 1.6-.8 2.5-.8 2.3 0 4.1 1.5 4.6 4.5"/></svg>Studio</button>
   <button class="tab" data-act="tab" data-id="stats"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" aria-hidden="true"><path d="M5 20v-8M12 20V5M19 20v-5"/></svg>Stats</button>
   <button class="tab" data-act="tab" data-id="search"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" aria-hidden="true"><circle cx="11" cy="11" r="6.5"/><path d="M16 16l4.5 4.5"/></svg>Search</button>
   <button class="tab" data-act="tab" data-id="settings"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="12" cy="12" r="3"/><path d="M19.4 15a1.7 1.7 0 0 0 .3 1.8l.1.1a2 2 0 1 1-2.8 2.8l-.1-.1a1.7 1.7 0 0 0-1.8-.3 1.7 1.7 0 0 0-1 1.5V21a2 2 0 1 1-4 0v-.1a1.7 1.7 0 0 0-1.1-1.5 1.7 1.7 0 0 0-1.8.3l-.1.1a2 2 0 1 1-2.8-2.8l.1-.1a1.7 1.7 0 0 0 .3-1.8 1.7 1.7 0 0 0-1.5-1H3a2 2 0 1 1 0-4h.1a1.7 1.7 0 0 0 1.5-1.1 1.7 1.7 0 0 0-.3-1.8l-.1-.1a2 2 0 1 1 2.8-2.8l.1.1a1.7 1.7 0 0 0 1.8.3H9a1.7 1.7 0 0 0 1-1.5V3a2 2 0 1 1 4 0v.1a1.7 1.7 0 0 0 1 1.5 1.7 1.7 0 0 0 1.8-.3l.1-.1a2 2 0 1 1 2.8 2.8l-.1.1a1.7 1.7 0 0 0-.3 1.8V9a1.7 1.7 0 0 0 1.5 1H21a2 2 0 1 1 0 4h-.1a1.7 1.7 0 0 0-1.5 1z"/></svg>Settings</button>
@@ -696,7 +718,7 @@ const lsDel=k=>{try{localStorage.removeItem(LS+k)}catch(e){}};
 
 let S={pieces:[],firings:[],settings:fixSettings(null)};
 let db=null,assets=null,cloud=false,statusTxt='Connecting…',userEmail='';
-let view=lsGet('view','pieces');if(!['pieces','glazes','stats','search','settings'].includes(view))view='pieces';
+let view=lsGet('view','pieces');if(!['pieces','glazes','studio','stats','search','settings'].includes(view))view='pieces';
 let page=null,stEdit=false,pickKey=null;
 let q='',sortBy='new';
 const FKEYS=['arch','stage','status','glaze','underglaze','slip','oxide','stain','location','clay','form','forming'];
@@ -826,7 +848,7 @@ function vStats(){
 function render(){
   const ae=document.activeElement,aid=ae&&ae.id,pos=ae&&ae.selectionStart;
   $$('.tab').forEach(b=>b.setAttribute('aria-current',b.dataset.id===view?'page':'false'));
-  $('#main').innerHTML=page?vPage():view==='pieces'?vPieces():view==='search'?vSearch():view==='glazes'?vGlazes():view==='stats'?vStats():vSettings();
+  $('#main').innerHTML=page?vPage():view==='pieces'?vPieces():view==='search'?vSearch():view==='glazes'?vGlazes():view==='studio'?vStudio():view==='stats'?vStats():vSettings();
   $('#bulkbar').hidden=!(view==='pieces'&&!page&&selectMode);$('#bulkCount').textContent=sel.size+' selected';
   fillDatalists();if(page&&page.k==='shrink')calc();
   if(sheet&&sheet.mode==='detail')renderDetail();
@@ -904,6 +926,8 @@ function nav(title,right=''){return `<div class="subnav"><button class="navb" da
 function vPage(){
   const k=page.k;
   if(k==='glaze')return vGlazePage();
+  if(k==='sdcombo')return vComboPage();
+  if(k==='sdmembers')return vMembersPage();
   if(k==='archived'){const ps=S.pieces.filter(p=>p.status==='Archived').sort(byNew);return nav('Archived')+(ps.length?`<p class="intro hint">Pieces that didn't work out, or that you want out of the way. Open one and use ⋯ to unarchive.</p><div class="rlist" style="margin-top:12px">${ps.map(prow).join('')}</div>`:'<div class="empty"><p>No archived pieces. Long-press a piece and choose Archive to move it here.</p></div>')}
   if(k==='cat'){matCat=page.c;const items=[...lib(matCat)].sort((a,b)=>a.name.localeCompare(b.name));
     const used=usedNotInLib(matCat);const vis=items.filter(x=>!x.hidden),hid=items.filter(x=>x.hidden);
@@ -1144,7 +1168,7 @@ async function saveFiring(){
 
 /* ---------- modals ---------- */
 function modal(h){$('#modalBody').innerHTML=h;$('#modal').classList.add('open');const f=$('#modalBody').querySelector('input:not([type=hidden]),select,button');if(f)try{f.focus({preventScroll:true})}catch(e){}}
-function closeModal(){crop=null;cd=null;$('#modal').classList.remove('open');$('#modalBody').innerHTML='';armed=null}
+function closeModal(){if(ce)ceAbandon();crop=null;cd=null;$('#modal').classList.remove('open');$('#modalBody').innerHTML='';armed=null}
 function quick(id){
   const p=S.pieces.find(x=>x.id===id);if(!p)return;const st=stages(),ci=st.indexOf(p.stage),next=ci>=0&&ci<st.length-1?st[ci+1]:null;
   modal(`<h3>${esc(p.title)}</h3><div class="qa">
@@ -1370,6 +1394,221 @@ $('#sheet').addEventListener('change',async e=>{const t=e.target;
     for(const f of files){try{const b=await shrinkImg(f,cloud&&assets?1600:1000);if(ed){const np=await storePhoto(b);np.stage=ed.stage;ed.photos.push(np)}}catch(err){toast(err.message==='read'?'That image format could not be read':'A photo could not be saved')}}
     busy=false;if(ed){renderPhotos();if(files.length===1&&ed.photos.length)openCrop(ed.photos.length-1)}}});
 
+/* ---------- Studio: glaze combinations and goals shared with everyone in a studio ----------
+   Members join with an invite code. Records live in studio_items, photos in the private
+   "studio-photos" bucket under the studio's folder, so everyone in the studio sees them. */
+Object.assign(HU,{
+'Studio':'Műhely','Combinations':'Kombinációk','Goals':'Célok','Members':'Tagok','Combination':'Kombináció',
+'Join with a code':'Csatlakozás kóddal','Create a studio':'Műhely létrehozása','Work together with your studio':'Dolgozz együtt a műhelyeddel',
+'Share glaze combinations, test tiles and goals with everyone in your studio. Photos go into the studio’s shared folder, so everyone sees them.':'Oszd meg a mázkombinációkat, próbalapokat és célokat a műhely minden tagjával. A fotók a műhely közös mappájába kerülnek, így mindenki látja őket.',
+'Studio name':'Műhely neve','Your name in this studio':'A neved ebben a műhelyben','Invite code':'Meghívókód','Join':'Csatlakozás','Create':'Létrehozás',
+'Shown to other members next to what you add.':'A többi tag ezt látja a hozzáadott dolgaid mellett.',
+'Ask the studio owner for the 8-letter code.':'Kérd el a műhely tulajdonosától a 8 betűs kódot.',
+'That code didn’t match a studio. Check it and try again.':'Ez a kód egyik műhelyhez sem tartozik. Ellenőrizd és próbáld újra.',
+'Could not load your studio. Check your connection and reload.':'Nem sikerült betölteni a műhelyt. Ellenőrizd a kapcsolatot és töltsd újra.',
+'New combination':'Új kombináció','Edit combination':'Kombináció szerkesztése','New goal':'Új cél','Edit goal':'Cél szerkesztése',
+'Layers, in the order they go on':'Rétegek, felvitel sorrendjében','No layers yet.':'Még nincs réteg.','Atmosphere':'Atmoszféra','Oxidation':'Oxidáló','Reduction':'Redukáló',
+'Test date':'Teszt dátuma','Result and notes':'Eredmény és jegyzetek','Add photos':'Fotók hozzáadása','Photos':'Fotók','Search combinations':'Kombinációk keresése',
+'No combinations yet. Tap New to add the first one.':'Még nincs kombináció. Koppints az Új gombra az elsőhöz.','No combinations match.':'Nincs találat.',
+'No goals yet. Tap New to add one.':'Még nincs cél. Koppints az Új gombra.','Done':'Kész','Open':'Nyitott','Due':'Határidő','Details':'Részletek','Title':'Cím',
+'Added by':'Hozzáadta','Last edited by':'Utoljára szerkesztette','You':'Te','Owner':'Tulajdonos','Member':'Tag','A former member':'Egykori tag','A member':'Egy tag',
+'Copy invite':'Meghívó másolása','Make a new code':'Új kód készítése','The old code stops working.':'A régi kód nem működik tovább.','Rename studio':'Műhely átnevezése',
+'Change my name':'Nevem módosítása','Create or join another studio':'Másik műhely létrehozása vagy csatlakozás','Leave studio':'Kilépés a műhelyből','Tap again to leave':'Koppints újra a kilépéshez',
+'Make owner':'Tulajdonossá tétel','Remove from studio':'Eltávolítás a műhelyből','Tap again to remove':'Koppints újra az eltávolításhoz',
+'Give it a name or add a layer':'Adj nevet vagy adj hozzá réteget','Give the goal a title':'Adj címet a célnak','Uploading…':'Feltöltés…',
+'Anyone with this code can join the studio and see everything in it.':'Aki ismeri ezt a kódot, csatlakozhat a műhelyhez és mindent láthat benne.',
+'Combination saved':'Kombináció mentve','Goal saved':'Cél mentve','Deleted':'Törölve','Joined':'Csatlakoztál','Studio created':'Műhely létrehozva','You left the studio':'Kiléptél a műhelyből',
+'Everyone in the studio can see and edit these.':'A műhely minden tagja látja és szerkesztheti ezeket.','Loading…':'Betöltés…','e.g. Celadon over Tenmoku':'pl. Celadon Tenmokun',
+'e.g. Glaze test tiles for the spring firing':'pl. Próbalapok a tavaszi égetéshez','e.g. 6':'pl. 6','Invite copied':'Meghívó másolva'});
+HU_RX.push([/^(\d+) combinations? · (\d+) members?$/,(m,a,b)=>a+' kombináció · '+b+' tag'],[/^(\d+) open · (\d+) done$/,(m,a,b)=>a+' nyitott · '+b+' kész'],[/^(\d+) coats?$/,(m,a)=>a+' réteg'],[/^Due (.+)$/,(m,d)=>'Határidő: '+d]);
+
+let SD={loaded:false,err:'',list:[],cur:lsGet('studio',null),members:[],items:[],tab:lsGet('studioTab','combo')==='goal'?'goal':'combo',q:''};
+let ce=null;
+const sdNow=()=>SD.list.find(s=>s.id===SD.cur)||null;
+const sdOwner=()=>{const s=sdNow();return !!s&&s.role==='owner'};
+const sdName=id=>id===me.id?'You':(SD.members.find(x=>x.user_id===id)||{}).name||(SD.members.some(x=>x.user_id===id)?'A member':'A former member');
+const sdMine=it=>it.by===me.id||sdOwner();
+const ATMO=['Oxidation','Reduction'];
+function sdNormCombo(d){d=d&&typeof d==='object'?d:{};
+  return{name:String(d.name||''),clay:String(d.clay||''),cone:String(d.cone||''),atmo:ATMO.includes(d.atmo)?d.atmo:'',date:String(d.date||''),notes:String(d.notes||''),created:+d.created||0,
+    layers:(Array.isArray(d.layers)?d.layers:[]).filter(l=>l&&typeof l==='object').map(l=>({kind:KC[l.kind]?l.kind:'glaze',name:String(l.name||''),coats:Math.max(1,Math.min(9,+l.coats||1)),color:isHex(l.color)?l.color:KC[KC[l.kind]?l.kind:'glaze'][2],method:String(l.method||'')})),
+    photos:(Array.isArray(d.photos)?d.photos:[]).filter(p=>p&&typeof p.aid==='string').map(p=>({aid:p.aid,src:p.src||''}))}}
+function sdNormGoal(d){d=d&&typeof d==='object'?d:{};return{title:String(d.title||''),notes:String(d.notes||''),due:String(d.due||''),done:!!d.done,created:+d.created||0}}
+const sdRow=r=>({id:r.id,kind:r.kind,by:r.created_by,upBy:r.updated_by,at:r.updated_at,data:r.kind==='combo'?sdNormCombo(r.data):sdNormGoal(r.data)});
+async function sdSign(list){const paths=[...new Set(list.map(p=>p.aid).filter(Boolean))],map={};
+  for(let i=0;i<paths.length;i+=100){const {data,error}=await sb.storage.from('studio-photos').createSignedUrls(paths.slice(i,i+100),URL_TTL);
+    if(!error&&data)data.forEach(d=>{if(d&&d.signedUrl&&d.path)map[d.path]=d.signedUrl})}
+  list.forEach(p=>{if(map[p.aid])p.src=map[p.aid]})}
+async function sdLoad(){
+  try{const r=await sb.from('studio_members').select('role,studios(id,name,invite_code)').eq('user_id',me.id);if(r.error)throw r.error;
+    SD.list=(r.data||[]).filter(x=>x.studios).map(x=>({...x.studios,role:x.role})).sort((a,b)=>a.name.localeCompare(b.name));
+    if(!SD.list.some(s=>s.id===SD.cur))SD.cur=SD.list.length?SD.list[0].id:null;lsSet('studio',SD.cur);
+    if(SD.cur){const [m,it]=await Promise.all([sb.from('studio_members').select('user_id,role,name,joined_at').eq('studio_id',SD.cur).order('joined_at'),
+        sb.from('studio_items').select('id,kind,data,created_by,updated_by,updated_at').eq('studio_id',SD.cur)]);
+      if(m.error)throw m.error;if(it.error)throw it.error;
+      SD.members=m.data||[];SD.items=(it.data||[]).map(sdRow);await sdSign(SD.items.flatMap(x=>x.data.photos||[]))}
+    else{SD.members=[];SD.items=[]}
+    SD.err=''}
+  catch(e){SD.err='Could not load your studio. Check your connection and reload.'}
+  SD.loaded=true;if(view==='studio'&&!(sheet&&sheet.mode!=='detail'))render()}
+async function sdUpload(blob){const path=SD.cur+'/'+uid()+'.jpg';
+  const {error}=await sb.storage.from('studio-photos').upload(path,blob,{contentType:'image/jpeg',upsert:false});if(error)throw sbErr(error);
+  const {data}=await sb.storage.from('studio-photos').createSignedUrl(path,URL_TTL);return{aid:path,src:data&&data.signedUrl||''}}
+async function sdRemove(paths){paths=paths.filter(Boolean);if(paths.length)try{await sb.storage.from('studio-photos').remove(paths)}catch(e){}}
+async function sdPut(kind,id,data){
+  if(!navigator.onLine){const x=new Error('offline');x.code='offline';throw x}
+  const store=kind==='combo'?{...data,photos:data.photos.map(p=>({aid:p.aid}))}:data;const ex=SD.items.find(x=>x.id===id);
+  const {error}=ex?await sb.from('studio_items').update({data:store}).eq('id',id):await sb.from('studio_items').insert({id,studio_id:SD.cur,kind,data:store});
+  if(error)throw sbErr(error);
+  const row={id,kind,by:ex?ex.by:me.id,upBy:me.id,at:nowIso(),data:clone(data)};SD.items=ex?SD.items.map(x=>x.id===id?row:x):[...SD.items,row]}
+async function sdDel(id){const it=SD.items.find(x=>x.id===id);if(!it)return;
+  const {error}=await sb.from('studio_items').delete().eq('id',id);if(error)throw sbErr(error);
+  SD.items=SD.items.filter(x=>x.id!==id);if(it.kind==='combo')await sdRemove(it.data.photos.map(p=>p.aid))}
+const sdErr=e=>{const m=e&&e.message||'';toast(/bad code/.test(m)?'That code didn’t match a studio. Check it and try again.':/too many/.test(m)?'You can make up to 5 studios.':e&&e.code==='offline'?'You’re offline. This change was not saved.':'Could not save. Try again.')};
+
+/* --- names and pictures for a combination --- */
+const overName=L=>[...L].reverse().map(l=>l.name).filter(Boolean).join(' over ');
+const comboTitle=d=>d.name||overName(d.layers)||'Untitled combination';
+function sdTile(d,hero){const ph=d.photos.find(p=>safeSrc(p.src)),L=d.layers;
+  const grad=L.length?'linear-gradient(180deg,'+[...L].reverse().map((l,i,a)=>`${l.color} ${(i/a.length*100).toFixed(1)}% ${((i+1)/a.length*100).toFixed(1)}%`).join(',')+')':'var(--fill)';
+  return `<div class="gz-tile${hero?' gz-hero':''}">${ph?`<img src="${esc(safeSrc(ph.src))}" alt="${esc(comboTitle(d))}" loading="lazy">`:`<i style="background:${grad}"></i>`}</div>`}
+function sdMatch(it){if(!SD.q)return true;const d=it.data;
+  return [d.name,d.clay,d.cone&&'cone '+d.cone,d.atmo,d.notes,sdName(it.by),...d.layers.map(l=>l.name)].join(' ').toLowerCase().includes(SD.q)}
+function sdCombos(){const list=SD.items.filter(x=>x.kind==='combo').sort((a,b)=>(b.data.created||0)-(a.data.created||0));const shown=list.filter(sdMatch);
+  if(!list.length)return '<div class="empty"><p>No combinations yet. Tap New to add the first one.</p></div>';
+  if(!shown.length)return '<div class="empty"><p>No combinations match.</p></div>';
+  return `<div class="gz-grid">${shown.map(it=>{const d=it.data;return `<button class="gz-card" data-act="sdopen" data-id="${esc(it.id)}">${sdTile(d)}<b data-noi18n>${esc(comboTitle(d))}</b>${strip(d.layers)}<small>${esc([d.clay,d.cone?'Cone '+d.cone:'',d.atmo].filter(Boolean).join(' · ')||sdName(it.by))}</small></button>`}).join('')}</div>`}
+function sdGoalRow(it){const g=it.data;return `<div class="sd-goal${g.done?' done':''}"><button class="sd-chk" data-act="sdtick" data-id="${esc(it.id)}" aria-pressed="${g.done}" aria-label="${g.done?'Mark as open':'Mark as done'}">${g.done?'✓':''}</button>
+  <button class="grow" data-act="sdgoal" data-id="${esc(it.id)}"><span class="gt"><span data-noi18n>${esc(g.title)}</span><small>${esc([g.due?'Due '+fmtDate(g.due):'',sdName(it.by)].filter(Boolean).join(' · '))}</small></span>${CHEV}</button></div>`}
+function sdGoals(){const list=SD.items.filter(x=>x.kind==='goal'),open=list.filter(x=>!x.data.done).sort((a,b)=>(a.data.due||'9999').localeCompare(b.data.due||'9999')||a.data.created-b.data.created),done=list.filter(x=>x.data.done).sort((a,b)=>String(b.at).localeCompare(String(a.at)));
+  if(!list.length)return '<div class="empty"><p>No goals yet. Tap New to add one.</p></div>';
+  return (open.length?`<div class="group" style="margin-top:8px">${open.map(sdGoalRow).join('')}</div>`:'')+(done.length?`<h2 class="gh" style="font-size:15px;color:var(--mute);font-weight:600">Done</h2><div class="group">${done.map(sdGoalRow).join('')}</div>`:'')}
+function vStudio(){
+  const top=(right,title)=>`<div class="lt"><div class="ltbar">${SD.list.length?'<button class="pill" data-act="page" data-id="sdmembers">Members</button>':'<span></span>'}${right||''}</div><h1${title?' data-noi18n':''}>${esc(title||'Studio')}</h1></div>`;
+  if(!SD.loaded)return top()+'<div class="status"><span>Loading…</span></div>';
+  if(SD.err)return top()+`<div class="empty"><p>${esc(SD.err)}</p></div>`;
+  const s=sdNow();
+  if(!s)return top()+`<div class="empty">${pot(56)}<h2>Work together with your studio</h2><p>Share glaze combinations, test tiles and goals with everyone in your studio. Photos go into the studio’s shared folder, so everyone sees them.</p><button class="bigbtn" data-act="sdjoin">Join with a code</button><button class="btn" data-act="sdcreate">Create a studio</button></div>`;
+  const nc=SD.items.filter(x=>x.kind==='combo').length,gl=SD.items.filter(x=>x.kind==='goal'),nd=gl.filter(x=>x.data.done).length;
+  return top(`<button class="pill pri" data-act="sdnew">New <span class="plus">+</span></button>`,s.name)+
+   (SD.list.length>1?`<div class="fchips" style="margin-top:0;padding-bottom:8px">${SD.list.map(x=>`<button class="fchip ${x.id===s.id?'on':''}" data-act="sdswitch" data-id="${esc(x.id)}" data-noi18n>${esc(x.name)}</button>`).join('')}</div>`:'')+
+   `<div class="status"><span>${SD.tab==='combo'?`${nc} combination${nc===1?'':'s'} · ${SD.members.length} member${SD.members.length===1?'':'s'}`:`${gl.length-nd} open · ${nd} done`}</span></div>
+   <div class="gz-kinds" role="toolbar" aria-label="Section"><button class="fchip ${SD.tab==='combo'?'on':''}" data-act="sdtab" data-id="combo">Combinations</button><button class="fchip ${SD.tab==='goal'?'on':''}" data-act="sdtab" data-id="goal">Goals</button></div>`+
+   (SD.tab==='combo'?`<div style="padding:12px 16px 0"><input type="search" id="sdq" placeholder="Search combinations" value="${esc(SD.q)}" aria-label="Search combinations" autocomplete="off"></div><div id="sdRes">${sdCombos()}</div>`:sdGoals())}
+function vComboPage(){const it=SD.items.find(x=>x.id===page.id);if(!it)return nav('Studio')+'<div class="empty"><p>Deleted</p></div>';const d=it.data,ph=d.photos.filter(p=>safeSrc(p.src));
+  return nav('Studio','<button class="navb r" data-act="sdedit" data-id="'+esc(it.id)+'">Edit</button>')+
+   (ph.length?`<div class="sd-ph">${ph.map((p,i)=>`<button data-act="sdview" data-id="${i}"><img src="${esc(safeSrc(p.src))}" alt="Photo ${i+1}"></button>`).join('')}</div>`:sdTile(d,true))+
+   `<div class="lt" style="padding-top:16px"><h1 style="font-size:30px" data-noi18n>${esc(comboTitle(d))}</h1></div>
+   <div style="display:grid;gap:16px"><div class="panel"><dl class="facts">${[['Clay body',d.clay],['Cone',d.cone],['Atmosphere',d.atmo],['Test date',d.date&&fmtDate(d.date)],['Added by',sdName(it.by)],['Last edited by',it.upBy&&it.upBy!==it.by?sdName(it.upBy):'']].filter(x=>x[1]).map(([k,v])=>`<div><dt>${k}</dt><dd>${esc(v)}</dd></div>`).join('')}</dl></div>
+   ${d.layers.length?`<div class="panel"><h3>Layers, in the order they go on</h3><div data-noi18n>${xsecSvg(d.layers,d.clay)}</div><div class="group" style="margin:0">${d.layers.map((l,i)=>`<div class="grow"><span class="num">${i+1}</span><span class="sw" style="background:${l.color}"></span><span class="gt">${l.name?`<span data-noi18n>${esc(l.name)}</span>`:KC[l.kind][1]}<small>${esc([KC[l.kind][1],l.coats+' coat'+(l.coats===1?'':'s'),l.method].filter(Boolean).join(' · '))}</small></span></div>`).join('')}</div></div>`:''}
+   ${d.notes?`<div class="panel"><h3>Result and notes</h3><div style="white-space:pre-wrap" data-noi18n>${esc(d.notes)}</div></div>`:''}</div>`}
+function vMembersPage(){const s=sdNow();if(!s)return nav('Members');const own=sdOwner(),mine=SD.members.find(m=>m.user_id===me.id)||{};
+  return nav('Members')+`<div style="display:grid;gap:16px;margin-top:20px">
+   <div class="panel"><h3>Invite code</h3><div class="sd-code" data-noi18n>${esc(s.invite_code)}</div><p class="hint">Anyone with this code can join the studio and see everything in it.</p>
+    <div class="addrow"><button class="btn pri" data-act="sdinvite">Copy invite</button>${own?'<button class="btn" data-act="sdrecode">Make a new code</button>':''}</div></div></div>
+   <h2 class="gh">Members</h2><div class="group">${SD.members.map(m=>{const row=`<span class="gt">${m.name?`<span data-noi18n>${esc(m.name)}</span>`:m.user_id===me.id?'You':'A member'}<small>${(m.role==='owner'?'Owner':'Member')+(m.user_id===me.id&&m.name?' · You':'')}</small></span>`;
+     return own&&m.user_id!==me.id?`<button class="grow" data-act="sdmember" data-id="${esc(m.user_id)}">${row}${CHEV}</button>`:`<div class="grow">${row}</div>`}).join('')}</div>
+   <h2 class="gh">Studio</h2><div class="group">${grow('sdmyname','','Change my name',`<span class="val">${esc(mine.name||'')}</span>`)}${own?grow('sdrename','','Rename studio'):''}${grow('sdmore','','Create or join another studio')}${grow('sdleave','','<span style="color:var(--danger)">Leave studio</span>')}</div>`}
+
+/* --- create / join --- */
+const defName=()=>String(userEmail||'').split('@')[0].slice(0,60);
+function sdForm(kind,code){modal(kind==='join'?`<h3>Join with a code</h3><label>Invite code<input type="text" id="sd_code" value="${esc(code||'')}" autocapitalize="characters" autocomplete="off" spellcheck="false" maxlength="12"></label><p class="hint">Ask the studio owner for the 8-letter code.</p>
+   <label>Your name in this studio<input type="text" id="sd_me" value="${esc(defName())}" maxlength="60"></label><p class="hint">Shown to other members next to what you add.</p><div class="mact"><button class="btn" data-act="closemodal">Cancel</button><button class="btn pri" data-act="sdjoingo">Join</button></div>`
+  :`<h3>Create a studio</h3><label>Studio name<input type="text" id="sd_name" maxlength="80"></label><label>Your name in this studio<input type="text" id="sd_me" value="${esc(defName())}" maxlength="60"></label><p class="hint">Shown to other members next to what you add.</p><div class="mact"><button class="btn" data-act="closemodal">Cancel</button><button class="btn pri" data-act="sdcreatego">Create</button></div>`)}
+async function sdEnter(sid,msg){SD.cur=sid;lsSet('studio',sid);SD.q='';closeModal();page=null;view='studio';lsSet('view',view);toast(msg);SD.loaded=false;render();await sdLoad()}
+
+/* --- combination editor --- */
+function sdNames(){const n=new Set([...SD.items.filter(x=>x.kind==='combo').flatMap(x=>x.data.layers.map(l=>l.name)),...KINDS.flatMap(k=>libNames(k[0]))].filter(Boolean));return [...n].sort((a,b)=>a.localeCompare(b))}
+function openCombo(it){ce={kind:'combo',id:it?it.id:uid(),isNew:!it,d:it?clone(it.data):sdNormCombo({created:Date.now(),date:today()}),added:[],removed:[],busy:0};
+  modal(`<h3>${ce.isNew?'New combination':'Edit combination'}</h3>
+   <label>Name<input type="text" data-ce="name" value="${esc(ce.d.name)}" placeholder="e.g. Celadon over Tenmoku" maxlength="120"></label>
+   <div class="panel sd-lp"><h3 style="font-size:16px">Layers, in the order they go on</h3><div id="ceLayers"></div><div class="addrow">${KINDS.map(k=>`<button class="btn" data-act="cel" data-id="${k[0]}">+ ${k[1]}</button>`).join('')}</div></div>
+   <div class="row"><label>Clay body<input type="text" data-ce="clay" value="${esc(ce.d.clay)}" list="dl_clay"></label><label>Cone<input type="text" data-ce="cone" value="${esc(ce.d.cone)}" placeholder="e.g. 6" maxlength="12"></label></div>
+   <div class="row"><label>Atmosphere<select data-ce="atmo">${opts(ATMO,ce.d.atmo,'')}</select></label><label>Test date<input type="date" data-ce="date" value="${esc(ce.d.date)}"></label></div>
+   <label>Result and notes<textarea data-ce="notes" rows="4">${esc(ce.d.notes)}</textarea></label>
+   <div class="panel sd-lp"><h3 style="font-size:16px">Photos</h3><div id="cePhotos"></div><label class="btn" style="display:inline-flex;align-items:center;justify-self:start;cursor:pointer;color:var(--ink)">Add photos<input type="file" id="cePh" accept="image/*" multiple style="position:absolute;width:1px;height:1px;opacity:0"></label></div>
+   <datalist id="dl_sdnames">${sdNames().map(n=>`<option value="${esc(n)}">`).join('')}</datalist>
+   <div class="mact">${!ce.isNew&&sdMine(it)?'<button class="btn" style="color:var(--danger);margin-right:auto" data-act="cedel">Delete</button>':''}<button class="btn" data-act="closemodal">Cancel</button><button class="btn pri" data-act="cesave">Save</button></div>`);
+  ceLayers();cePhotos()}
+function ceLayers(){const b=$('#ceLayers');if(!b||!ce)return;const L=ce.d.layers;
+  b.innerHTML=L.length?L.map((l,i)=>`<div class="sd-l"><input type="color" value="${l.color}" data-cl="color" data-i="${i}" aria-label="Layer colour"><select data-cl="kind" data-i="${i}" aria-label="Type">${opts(KINDS.map(k=>[k[0],k[1]]),l.kind)}</select>
+    <input type="text" data-cl="name" data-i="${i}" value="${esc(l.name)}" placeholder="Name" list="dl_sdnames" aria-label="Name"><label class="sd-c"><span>Coats</span><input type="number" min="1" max="9" inputmode="numeric" data-cl="coats" data-i="${i}" value="${l.coats}"></label>
+    <span class="sd-lb"><button class="ib" data-act="celup" data-id="${i}" aria-label="Move up" ${i?'':'disabled'}>↑</button><button class="ib" data-act="celrm" data-id="${i}" aria-label="Remove layer">×</button></span></div>`).join('')+strip(L):'<p class="hint">No layers yet.</p>'}
+function cePhotos(){const b=$('#cePhotos');if(!b||!ce)return;
+  b.innerHTML=`<div class="sd-thumbs">${ce.d.photos.map((p,i)=>`<span><img src="${esc(safeSrc(p.src))}" alt="Photo ${i+1}"><button data-act="cephrm" data-id="${i}" aria-label="Remove photo">×</button></span>`).join('')}${ce.busy?'<span class="sd-up">Uploading…</span>':''}</div>`}
+async function ceAddPhotos(files){if(!ce)return;const c=ce;
+  for(const f of files){c.busy++;cePhotos();
+    try{const blob=await shrinkImg(f,1600);const p=await sdUpload(blob);c.added.push(p.aid);c.d.photos.push(p)}
+    catch(e){toast(e.message==='read'?'That image format could not be read':'A photo could not be saved')}
+    c.busy--;if(ce===c)cePhotos()}
+  if(ce!==c)sdRemove(c.added)}
+function ceAbandon(){const c=ce;ce=null;if(c&&c.kind==='combo')sdRemove(c.added)}
+async function ceSave(){const c=ce;if(!c)return;if(c.busy)return toast('Uploading…');
+  if(c.kind==='combo'){c.d.name=c.d.name.trim();c.d.layers=c.d.layers.map(l=>({...l,name:l.name.trim()}));if(!c.d.name&&!c.d.layers.some(l=>l.name))return toast('Give it a name or add a layer')}
+  else{c.d.title=c.d.title.trim();if(!c.d.title)return toast('Give the goal a title')}
+  try{await sdPut(c.kind,c.id,c.d);ce=null;closeModal();if(c.kind==='combo')sdRemove(c.removed);toast(c.kind==='combo'?'Combination saved':'Goal saved');render()}catch(e){sdErr(e)}}
+function openGoal(it){ce={kind:'goal',id:it?it.id:uid(),isNew:!it,d:it?clone(it.data):sdNormGoal({created:Date.now()})};
+  modal(`<h3>${ce.isNew?'New goal':'Edit goal'}</h3><label>Title<input type="text" data-ce="title" value="${esc(ce.d.title)}" placeholder="e.g. Glaze test tiles for the spring firing" maxlength="160"></label>
+   <label>Details<textarea data-ce="notes" rows="4">${esc(ce.d.notes)}</textarea></label><div class="row"><label>Due<input type="date" data-ce="due" value="${esc(ce.d.due)}"></label><label class="sd-done"><input type="checkbox" data-ce="done" ${ce.d.done?'checked':''}> Done</label></div>
+   ${it?`<p class="hint">Added by ${esc(sdName(it.by))}</p>`:''}
+   <div class="mact">${!ce.isNew&&sdMine(it)?'<button class="btn" style="color:var(--danger);margin-right:auto" data-act="cedel">Delete</button>':''}<button class="btn" data-act="closemodal">Cancel</button><button class="btn pri" data-act="cesave">Save</button></div>`)}
+
+$('#modal').addEventListener('input',e=>{const t=e.target;if(!ce)return;
+  if(t.dataset.ce){ce.d[t.dataset.ce]=t.type==='checkbox'?t.checked:t.value;return}
+  if(t.dataset.cl){const l=ce.d.layers[+t.dataset.i];if(!l)return;const k=t.dataset.cl;
+    if(k==='coats')l.coats=Math.max(1,Math.min(9,Math.round(+t.value)||1));
+    else if(k==='kind'){if(l.color===KC[l.kind][2])l.color=KC[t.value][2];l.kind=t.value;ceLayers();return}
+    else l[k]=t.value;
+    if(k==='color'){const s=$('#ceLayers .strip');if(s)s.outerHTML=strip(ce.d.layers)}}});
+$('#modal').addEventListener('change',e=>{const t=e.target;if(t.id==='cePh'){const f=[...t.files];t.value='';ceAddPhotos(f)}else if(ce&&t.dataset.ce==='done')ce.d.done=t.checked});
+$('#main').addEventListener('input',e=>{if(e.target.id==='sdq'){SD.q=e.target.value.trim().toLowerCase();const r=$('#sdRes');if(r)r.innerHTML=sdCombos()}});
+
+Object.assign(A,{
+  sdcreate:()=>sdForm('create'),
+  sdjoin:()=>sdForm('join'),
+  sdmore:()=>modal(`<h3>Create or join another studio</h3><div class="qa"><button data-act="sdjoin">Join with a code</button><button data-act="sdcreate">Create a studio</button></div><div class="mact"><button class="btn" data-act="closemodal">Close</button></div>`),
+  sdcreatego:async(id,t)=>{const n=$('#sd_name').value.trim();if(!n)return $('#sd_name').focus();t.disabled=true;
+    const {data,error}=await sb.rpc('create_studio',{p_name:n,p_member_name:$('#sd_me').value.trim()});t.disabled=false;if(error)return sdErr(error);sdEnter(data,'Studio created')},
+  sdjoingo:async(id,t)=>{const c=$('#sd_code').value.trim();if(!c)return $('#sd_code').focus();t.disabled=true;
+    const {data,error}=await sb.rpc('join_studio',{p_code:c,p_member_name:$('#sd_me').value.trim()});t.disabled=false;if(error)return sdErr(error);sdEnter(data,'Joined')},
+  sdswitch:async id=>{SD.cur=id;lsSet('studio',id);SD.q='';SD.loaded=false;render();await sdLoad()},
+  sdtab:id=>{SD.tab=id;lsSet('studioTab',id);render()},
+  sdnew:()=>SD.tab==='goal'?openGoal(null):openCombo(null),
+  sdopen:id=>{page={k:'sdcombo',id};render();window.scrollTo(0,0)},
+  sdedit:id=>{const it=SD.items.find(x=>x.id===id);if(it)openCombo(it)},
+  sdview:i=>{const it=page&&SD.items.find(x=>x.id===page.id);if(it)openViewer(it.data.photos.filter(p=>safeSrc(p.src)),i,false)},
+  sdgoal:id=>{const it=SD.items.find(x=>x.id===id);if(it)openGoal(it)},
+  sdtick:async id=>{const it=SD.items.find(x=>x.id===id);if(!it)return;const d=clone(it.data);d.done=!d.done;try{await sdPut('goal',id,d);render()}catch(e){sdErr(e)}},
+  cel:kind=>{ce.d.layers.push({kind,name:'',coats:kind==='glaze'?2:1,color:KC[kind][2],method:''});ceLayers();const ins=$$('#ceLayers [data-cl=name]');if(ins.length)ins[ins.length-1].focus()},
+  celup:i=>{i=+i;const L=ce.d.layers;if(i>0){[L[i-1],L[i]]=[L[i],L[i-1]];ceLayers()}},
+  celrm:i=>{ce.d.layers.splice(+i,1);ceLayers()},
+  cephrm:i=>{const [p]=ce.d.photos.splice(+i,1);if(p){if(ce.added.includes(p.aid)){ce.added=ce.added.filter(a=>a!==p.aid);sdRemove([p.aid])}else ce.removed.push(p.aid)}cePhotos()},
+  cesave:()=>ceSave(),
+  cedel:async(id,t)=>{if(armed!==t){armed=t;t.textContent='Tap again to delete';return}const c=ce;
+    try{await sdDel(c.id);if(c.kind==='combo')sdRemove(c.added);ce=null;closeModal();if(page&&page.k==='sdcombo')page=null;toast('Deleted');render()}catch(e){sdErr(e)}},
+  sdinvite:async()=>{const s=sdNow();if(!s)return;const link=location.origin+location.pathname+'?join='+s.invite_code;
+    const txt=(LANG==='hu'?'Csatlakozz a(z) „'+s.name+'” műhelyhez a Pottery Logban: ':'Join "'+s.name+'" on Pottery Log: ')+link+(LANG==='hu'?' (kód: ':' (code: ')+s.invite_code+')';
+    try{if(navigator.share)await navigator.share({text:txt});else{await navigator.clipboard.writeText(txt);toast('Invite copied')}}catch(e){if(e&&e.name!=='AbortError')toast(s.invite_code)}},
+  sdrecode:async(id,t)=>{if(armed!==t){armed=t;t.textContent='The old code stops working.';return}armed=null;
+    const {data,error}=await sb.rpc('reset_invite_code',{p_studio:SD.cur});if(error)return sdErr(error);const s=sdNow();if(s)s.invite_code=data;render()},
+  sdmember:uid_=>{const m=SD.members.find(x=>x.user_id===uid_);if(!m)return;
+    modal(`<h3 data-noi18n>${esc(m.name||'A member')}</h3><div class="qa">${m.role!=='owner'?`<button data-act="sdmkowner" data-id="${esc(m.user_id)}">Make owner</button>`:''}<button class="del" data-act="sdkick" data-id="${esc(m.user_id)}">Remove from studio</button></div><div class="mact"><button class="btn" data-act="closemodal">Close</button></div>`)},
+  sdmkowner:async u=>{const {error}=await sb.rpc('make_studio_owner',{p_studio:SD.cur,p_user:u});if(error)return sdErr(error);closeModal();await sdLoad()},
+  sdkick:async(u,t)=>{if(armed!==t){armed=t;t.textContent='Tap again to remove';return}
+    const {error}=await sb.from('studio_members').delete().eq('studio_id',SD.cur).eq('user_id',u);if(error)return sdErr(error);closeModal();await sdLoad()},
+  sdmyname:()=>{const m=SD.members.find(x=>x.user_id===me.id)||{};modal(`<h3>Change my name</h3><label>Your name in this studio<input type="text" id="sd_me" value="${esc(m.name||'')}" maxlength="60"></label><div class="mact"><button class="btn" data-act="closemodal">Cancel</button><button class="btn pri" data-act="sdmynamego">Save</button></div>`)},
+  sdmynamego:async()=>{const {error}=await sb.from('studio_members').update({name:$('#sd_me').value.trim().slice(0,60)}).eq('studio_id',SD.cur).eq('user_id',me.id);if(error)return sdErr(error);closeModal();await sdLoad()},
+  sdrename:()=>{const s=sdNow();modal(`<h3>Rename studio</h3><label>Studio name<input type="text" id="sd_name" value="${esc(s.name)}" maxlength="80"></label><div class="mact"><button class="btn" data-act="closemodal">Cancel</button><button class="btn pri" data-act="sdrenamego">Save</button></div>`)},
+  sdrenamego:async()=>{const n=$('#sd_name').value.trim();if(!n)return;const {error}=await sb.from('studios').update({name:n}).eq('id',SD.cur);if(error)return sdErr(error);closeModal();await sdLoad()},
+  sdleave:async(id,t)=>{if(armed!==t){armed=t;const s=t.querySelector('span');(s||t).textContent='Tap again to leave';return}armed=null;
+    if(SD.members.length<=1){try{const {data}=await sb.storage.from('studio-photos').list(SD.cur,{limit:1000});if(data&&data.length)await sdRemove(data.map(f=>SD.cur+'/'+f.name))}catch(e){}}
+    const {error}=await sb.from('studio_members').delete().eq('studio_id',SD.cur).eq('user_id',me.id);if(error)return sdErr(error);
+    SD.cur=null;page=null;toast('You left the studio');SD.loaded=false;render();await sdLoad()}
+});
+function sdInit(){refreshers.push(sdLoad);sdLoad();
+  const code=new URLSearchParams(location.search).get('join');
+  if(code){try{history.replaceState(null,'',location.pathname+location.hash)}catch(e){}view='studio';page=null;render();sdForm('join',code)}}
+
 /* ---------- start ---------- */
 const SB_URL='https://bevwgmlsgbvgnptinisy.supabase.co',SB_KEY='sb_publishable_93xtMcG6Lea4Qz5rzJEJEg_CkAdXb5z';
 const sb=window.supabase&&window.supabase.createClient(SB_URL,SB_KEY,{auth:{persistSession:true,autoRefreshToken:true,detectSessionInUrl:true}});
@@ -1537,7 +1776,7 @@ function startApp(user){
     if(snap.metadata.fromCache)setStatus(false,'Offline: showing your log from the last time you were online. Changes can’t be saved until you’re back online.');
     else setStatus(true,'Synced to your account');if(!busyUI())render()},
     ()=>{clearTimeout(timer);setStatus(false,'Could not load your log. Check your connection and reload.')});
-  refreshAiLeft();
+  refreshAiLeft();sdInit();
   /* pick up changes made on another device when you come back to the app */
   let lastRefresh=Date.now();
   window.addEventListener('online',()=>{if(isOffline&&!busyUI()){lastRefresh=Date.now();refreshers.forEach(r=>r())}});

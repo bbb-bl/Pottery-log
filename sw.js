@@ -3,7 +3,7 @@
    - The login/database library: saved copy used, refreshed in the background.
    - Photos: saved after first view, so they show offline too.
    - Everything else (saving, logging in, Google) always goes to the network. */
-const SHELL_CACHE = 'pl-shell-v11';
+const SHELL_CACHE = 'pl-shell-v12';
 const PHOTO_CACHE = 'pl-photos-v1';
 const LIB = 'https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2/dist/umd/supabase.js';
 const SHELL = ['./', './index.html', './privacy.html', './terms.html', './designer.html', './manifest.webmanifest', './icon-180.png', './icon-512.png'];
@@ -65,5 +65,5 @@ self.addEventListener('fetch', (e) => {
   const url = new URL(req.url);
   if (url.origin === self.location.origin) return e.respondWith(networkFirst(req));
   if (req.url === LIB) return e.respondWith(staleWhileRevalidate(req));
-  if (url.hostname.endsWith('.supabase.co') && url.pathname.startsWith('/storage/v1/object/sign/photos/')) return e.respondWith(photo(req));
+  if (url.hostname.endsWith('.supabase.co') && (url.pathname.startsWith('/storage/v1/object/sign/photos/') || url.pathname.startsWith('/storage/v1/object/sign/studio-photos/'))) return e.respondWith(photo(req));
 });
