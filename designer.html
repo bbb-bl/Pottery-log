@@ -277,7 +277,7 @@ dialog.ai h3{margin:0 0 8px;font:700 19px var(--f-display)}dialog.ai p{margin:0 
           <div class="svgbox" id="svgbox"></div>
           <p class="hint" id="secNote">10 mm grid. Shaded band is the wall and base at your wall thickness.</p>
           <div class="row" style="margin-top:10px;justify-content:space-between">
-            <button type="button" class="btn btn--primary" id="printTplBtn" data-tip="Prints true-size ribs and outlines on A4 to cut from cardboard. Print at 100% / Actual size.">Print cardboard templates</button>
+            <button type="button" class="btn btn--primary" id="printTplBtn" data-tip="Prints a cardboard checking frame on A4: true-size ribs that slide into a top bridge. Print at 100% / Actual size.">Print cardboard templates</button>
             <span class="hint" id="tplInfo" style="margin:0"></span>
           </div>
         </section>
@@ -302,7 +302,7 @@ dialog.ai h3{margin:0 0 8px;font:700 19px var(--f-display)}dialog.ai p{margin:0 
           </div>
         </div>
         <div class="tablebox"><table id="sheet"></table></div>
-        <p class="note" id="dlNote">Templates are at wet (build) size, 1:1. Print at 100% / “Actual size” and check the 100 mm bar before you cut them from card. Big templates are split over several A4 pages: trim one page along the dashed glue line and lay it over the next.</p>
+        <p class="note" id="dlNote">The templates make a checking frame: ribs that slide in through slots in a top bridge. Put it over the pot, push every rib in to STOP, and you see at once where the wall is too wide, too narrow or too tall. Templates are at wet (build) size, 1:1. Print at 100% / “Actual size” and check the 100 mm bar before you cut them from card. Big templates are split over several A4 pages: trim one page along the dashed glue line and lay it over the next.</p>
       </section>
     </main>
   </div>
@@ -820,28 +820,109 @@ dialog.ai h3{margin:0 0 8px;font:700 19px var(--f-display)}dialog.ai p{margin:0 
     zs.forEach(function (z) { if (z - last > 1e-6) { out.push([m.r(z, th), z]); last = z; } });
     return out;
   }
+  var FR = { G: 10, TH: 14, TW: 30, SW: 4, AW: 24 };
   function templateSet() {
-    var k = kWet(), mw = makeModel(scaled(P, k)), tilted = Math.abs(P.tilt) >= 1, faceted = P.facL >= 3 || P.facU >= 3, list;
-    if (tilted) list = [{ kind: 'rib', th: 0, label: T('High side of the edge', 'Az él magas oldala') }, { kind: 'rib', th: Math.PI / 2, label: T('Side, halfway round', 'Oldalt, félúton') }, { kind: 'rib', th: Math.PI, label: T('Low side of the edge', 'Az él alacsony oldala') }];
-    else if (faceted) { var nf = P.facU >= 3 ? P.facU : P.facL;
-      list = [{ kind: 'rib', th: 0, label: T('Through a corner', 'Sarkon át') }, { kind: 'rib', th: Math.PI / nf, label: T('Through the middle of a face', 'Lap közepén át') }, { kind: 'sil', label: T('Full outline', 'Teljes körvonal') }]; }
-    else list = [{ kind: 'rib', th: 0, label: T('Outside rib', 'Külső profilsablon') }, { kind: 'sil', label: T('Full outline', 'Teljes körvonal') }];
+    var k = kWet(), mw = makeModel(scaled(P, k)), tilted = Math.abs(P.tilt) >= 1, nf = P.facU >= 3 ? P.facU : (P.facL >= 3 ? P.facL : 0), ths, why;
+    if (tilted) { ths = [0, Math.PI / 2, Math.PI, 3 * Math.PI / 2]; why = 'tilt'; }
+    else if (nf) { var seen = {}; ths = []; [0, 1, 2].forEach(function (j) { var c = Math.round(j * nf / 3) % nf; if (!seen[c]) { seen[c] = 1; ths.push(c * 2 * Math.PI / nf); } }); if (ths.length < 3) ths = [0, 2 * Math.PI / 3, 4 * Math.PI / 3]; why = 'facet'; }
+    else { ths = [0, 2 * Math.PI / 3, 4 * Math.PI / 3]; why = 'round'; }
+    var designs = [], arms = [];
+    ths.forEach(function (th, ai) {
+      var pts = profileAt(mw, th), rH = mw.r(mw.H, th), led = Math.max(0, Math.min(8, rH - 3)), xl = rH - led, run = 0, need = 0, maxR = 0;
+      pts.forEach(function (q) { run = Math.max(run, q[0]); maxR = Math.max(maxR, q[0]); need = Math.max(need, run - q[0]); });
+      need = Math.max(need, run - xl);
+      var d = Math.ceil(need + 6), xi = Math.max(xl + 4, rH), found = null;
+      designs.forEach(function (D) { if (!found && D.pts.length === pts.length && D.pts.every(function (q, i) { return Math.abs(q[0] - pts[i][0]) < 0.5 && Math.abs(q[1] - pts[i][1]) < 0.5; })) found = D; });
+      if (!found) { found = { kind: 'rib', th: th, pts: pts, xl: xl, xi: xi, maxR: maxR, arms: [] }; designs.push(found); }
+      found.arms.push(ai + 1);
+      arms.push({ a: th, n: ai + 1, xi: found.xi, d: d });
+    });
+    var dMax = 0; arms.forEach(function (A) { dMax = Math.max(dMax, A.d); }); arms.forEach(function (A) { A.d = dMax; });
+    designs.forEach(function (D) {
+      var nm = D.arms.join(D.arms.length > 2 ? ', ' : T(' & ', ' és ')), c = D.arms.length;
+      var what = why === 'tilt' ? (Math.abs(D.th) < 0.01 ? T('high side of the edge', 'az él magas oldala') : Math.abs(D.th - Math.PI) < 0.01 ? T('low side of the edge', 'az él alacsony oldala') : T('the two sides', 'a két oldal'))
+        : why === 'facet' ? T('through a corner', 'sarkon át') : T('all round', 'körben');
+      D.label = T('Rib ', 'Profil ') + nm + ' · ' + what + (c > 1 ? ' · ' + T('cut ', 'vágj ') + c + T('', ' darabot') : '');
+      D.cut = c;
+    });
+    var list = designs.slice();
+    list.push({ kind: 'bridge', arms: arms, why: why, label: T('Frame top: arms + hub', 'Keret teteje: karok + hub') });
     return { mw: mw, list: list };
   }
   function tplParts(t, idx, total, mw) {
-    var H = mw.H, top = 24, side = t.kind === 'rib' ? 8 : 12, foot = 34, parts = [], w, f2 = function (v) { return v.toFixed(2); };
+    var H = mw.H, top = 24, side = t.kind === 'sil' ? 12 : 8, foot = 34, parts = [], w, f2 = function (v) { return v.toFixed(2); };
     var name = ($('#name').value.trim() || T('Vase form', 'Vázaforma')).replace(/[<&>"]/g, '');
+    var ch = H, cs = null;
     if (t.kind === 'rib') {
-      var pts = profileAt(mw, t.th), maxR = 0; pts.forEach(function (p) { maxR = Math.max(maxR, p[0]); });
-      var back = maxR + 26, ox = side, poly = pts.map(function (p) { return f2(ox + p[0]) + ',' + f2(top + H - p[1]); });
-      poly.push(f2(ox + back) + ',' + top, f2(ox + back) + ',' + f2(top + H));
+      var G = FR.G, TH = FR.TH, TW = FR.TW, Z = H + G + TH, Y = function (z) { return f2(top + Z - z); };
+      var pts = t.pts, back = Math.max(t.maxR + 26, t.xi + TW + 16), ox = side;
+      var poly = pts.map(function (p) { return f2(ox + p[0]) + ',' + Y(p[1]); });
+      poly.push(f2(ox + t.xl) + ',' + Y(H), f2(ox + t.xl) + ',' + Y(H + G), f2(ox + t.xi) + ',' + Y(H + G), f2(ox + t.xi) + ',' + Y(Z), f2(ox + t.xi + TW) + ',' + Y(Z), f2(ox + t.xi + TW) + ',' + Y(H + G), f2(ox + back) + ',' + Y(H + G), f2(ox + back) + ',' + Y(0));
       parts.push('<polygon points="' + poly.join(' ') + '" fill="#f1ebe3" stroke="#000" stroke-width="0.5" stroke-linejoin="round"/>');
       var ze = mw.zEdge(t.th), re = mw.r(ze, t.th);
-      parts.push('<line x1="' + f2(ox + re + 2) + '" y1="' + f2(top + H - ze) + '" x2="' + f2(ox + back) + '" y2="' + f2(top + H - ze) + '" stroke="#000" stroke-width="0.25" stroke-dasharray="2 1.5"/>');
-      parts.push('<text x="' + f2(ox + back - 3) + '" y="' + f2(top + H - ze - 2) + '" font-size="3.5" text-anchor="end">' + T('edge ', 'él ') + Math.round(ze) + ' mm</text>');
-      parts.push('<text x="' + f2(ox + back - 3) + '" y="' + f2(top + H - 3) + '" font-size="3.5" text-anchor="end">' + T('BASE · stands on the bat', 'TALP · a korongfejen áll') + '</text>');
-      parts.push('<text x="' + f2(ox + back - 3) + '" y="' + f2(top + H / 2) + '" font-size="5" font-weight="bold" text-anchor="end">' + idx + '</text>');
-      w = ox + back + side;
+      parts.push('<line x1="' + f2(ox + re + 2) + '" y1="' + Y(ze) + '" x2="' + f2(ox + back) + '" y2="' + Y(ze) + '" stroke="#000" stroke-width="0.25" stroke-dasharray="2 1.5"/>');
+      parts.push('<text x="' + f2(ox + back - 3) + '" y="' + f2(+Y(ze) - 2) + '" font-size="3.5" text-anchor="end">' + T('edge ', 'él ') + Math.round(ze) + ' mm</text>');
+      parts.push('<text x="' + f2(ox + back - 3) + '" y="' + f2(+Y(0) - 3) + '" font-size="3.5" text-anchor="end">' + T('BASE · stands on the board', 'TALP · a deszkán áll') + '</text>');
+      parts.push('<text x="' + f2(ox + t.xi + TW / 2) + '" y="' + f2(+Y(Z) + 6) + '" font-size="3" text-anchor="middle">' + T('TAB', 'FÜL') + '</text>');
+      parts.push('<text x="' + f2(ox + t.xi + TW + 3) + '" y="' + f2(+Y(H + G) - 1.5) + '" font-size="2.8">' + T('↑ through slot ', '↑ a(z) ') + t.arms.join('/') + T('', '. résen át') + '</text>');
+      parts.push('<text x="' + f2(ox + t.xl + 2) + '" y="' + f2(+Y(H) + 4.5) + '" font-size="2.8">' + T('← rim height', '← perem magassága') + '</text>');
+      parts.push('<text x="' + f2(ox + back - 3) + '" y="' + f2(top + Z / 2) + '" font-size="7" font-weight="bold" text-anchor="end">' + t.arms.join('·') + '</text>');
+      if (t.cut > 1) parts.push('<text x="' + f2(ox + back - 3) + '" y="' + f2(top + Z / 2 + 6) + '" font-size="3.5" text-anchor="end">' + T('cut ', 'vágj ') + t.cut + '×</text>');
+      w = ox + back + side; ch = Z;
+    } else if (t.kind === 'bridge') {
+      var n = t.arms.length, AW = n >= 4 ? 20 : FR.AW, SW = FR.SW, TWb = FR.TW, minA = 2 * Math.PI, xiMin = 1e9, out = [], gap = 5;
+      t.arms.forEach(function (A, i) { var B = t.arms[(i + 1) % n], da = ((B.a - A.a) % (2 * Math.PI) + 2 * Math.PI) % (2 * Math.PI) || 2 * Math.PI; minA = Math.min(minA, da); xiMin = Math.min(xiMin, A.xi); });
+      var r0 = AW / 2 / Math.tan(minA / 2) + 1.5, RH = Math.max(r0 + 8, Math.min(r0 + (n >= 4 ? 22 : 30), xiMin - 4));
+      t.arms.forEach(function (A) { A.L = A.xi + TWb + A.d + 18; });
+      var Lmax = 0; t.arms.forEach(function (A) { Lmax = Math.max(Lmax, A.L - r0); });
+      var stripsW = n * (AW + gap) - gap, hubD = 2 * RH, hubRight = side + stripsW + 10 + hubD + side <= 190;
+      // arm strips: outer end at the top, inner end (glue end) at the bottom
+      t.arms.forEach(function (A, i) {
+        var x0 = side + i * (AW + gap), xm = x0 + AW / 2, yb = top + Lmax, Y = function (s) { return yb - (s - r0); };
+        out.push('<rect x="' + f2(x0) + '" y="' + f2(Y(A.L)) + '" width="' + AW + '" height="' + f2(A.L - r0) + '" fill="#f1ebe3" stroke="#000" stroke-width="0.5"/>');
+        out.push('<rect x="' + f2(x0 + 0.6) + '" y="' + f2(Y(RH)) + '" width="' + f2(AW - 1.2) + '" height="' + f2(RH - r0 - 0.6) + '" fill="none" stroke="#000" stroke-width="0.2" stroke-dasharray="1.2 1.2"/>');
+        out.push('<text x="' + f2(xm) + '" y="' + f2(Y((r0 + RH) / 2) + 1) + '" font-size="2.6" text-anchor="middle">' + T('GLUE', 'RAGASZD') + '</text><text x="' + f2(xm) + '" y="' + f2(Y((r0 + RH) / 2) + 4.2) + '" font-size="2.3" text-anchor="middle">' + T('on hub ', 'a hubra ') + A.n + '</text>');
+        var s0 = A.xi, s1 = A.xi + TWb + A.d;
+        out.push('<rect x="' + f2(xm - SW / 2) + '" y="' + f2(Y(s1)) + '" width="' + SW + '" height="' + f2(s1 - s0) + '" fill="#fff" stroke="#000" stroke-width="0.4"/>');
+        out.push('<line x1="' + f2(x0 + 2) + '" y1="' + f2(Y(s0)) + '" x2="' + f2(x0 + AW - 2) + '" y2="' + f2(Y(s0)) + '" stroke="#000" stroke-width="0.6"/><text x="' + f2(xm) + '" y="' + f2(Y(s0) + 4) + '" font-size="2.8" font-weight="bold" text-anchor="middle">STOP</text>');
+        out.push('<text transform="translate(' + f2(xm - SW / 2 - 2) + ' ' + f2(Y((s0 + s1) / 2)) + ') rotate(-90)" font-size="2.5" text-anchor="middle">' + T('slot for rib ', 'rés a(z) ') + A.n + T('', '. profilnak') + '</text>');
+        out.push('<text transform="translate(' + f2(xm + SW / 2 + 4) + ' ' + f2(Y((s0 + s1) / 2)) + ') rotate(-90)" font-size="2.5" text-anchor="middle">' + T('↑ out to lower · in to STOP', '↑ kihúzva leengedni · be a STOP-ig') + '</text>');
+        out.push('<text x="' + f2(xm) + '" y="' + f2(Y(A.L) + 9) + '" font-size="7" font-weight="bold" text-anchor="middle">' + A.n + '</text>');
+        if (t.why === 'tilt' && A.n === 1) out.push('<text x="' + f2(xm) + '" y="' + f2(Y(A.L) + 13.5) + '" font-size="2.5" text-anchor="middle">' + T('high side', 'magas old.') + '</text>');
+        if (t.why === 'facet') out.push('<text x="' + f2(xm) + '" y="' + f2(Y(A.L) + 13.5) + '" font-size="2.5" text-anchor="middle">' + T('on corner', 'sarokra') + '</text>');
+        out.push('<text x="' + f2(xm) + '" y="' + f2(yb - 1.5) + '" font-size="2.3" text-anchor="middle">' + T('centre end', 'belső vég') + '</text>');
+      });
+      // hub with the glue marks at the right angles
+      var hx = hubRight ? side + stripsW + 10 + RH : side + RH, hy = hubRight ? top + RH : top + Lmax + 14 + RH;
+      out.push('<circle cx="' + f2(hx) + '" cy="' + f2(hy) + '" r="' + f2(RH) + '" fill="#f1ebe3" stroke="#000" stroke-width="0.5"/>');
+      t.arms.forEach(function (A) {
+        var u = [Math.cos(A.a), -Math.sin(A.a)], v = [-u[1], u[0]], P2 = function (s, o) { return f2(hx + u[0] * s + v[0] * o) + ',' + f2(hy + u[1] * s + v[1] * o); };
+        out.push('<polygon points="' + [P2(r0, -AW / 2), P2(RH + 3, -AW / 2), P2(RH + 3, AW / 2), P2(r0, AW / 2)].join(' ') + '" fill="none" stroke="#000" stroke-width="0.25" stroke-dasharray="1.5 1"/>');
+        var c = P2((r0 + RH) / 2, 0).split(',');
+        out.push('<text x="' + c[0] + '" y="' + (+c[1] + 2.2) + '" font-size="6" font-weight="bold" text-anchor="middle">' + A.n + '</text>');
+      });
+      out.push('<line x1="' + f2(hx - 4) + '" y1="' + f2(hy) + '" x2="' + f2(hx + 4) + '" y2="' + f2(hy) + '" stroke="#000" stroke-width="0.25"/><line x1="' + f2(hx) + '" y1="' + f2(hy - 4) + '" x2="' + f2(hx) + '" y2="' + f2(hy + 4) + '" stroke="#000" stroke-width="0.25"/>');
+      out.push('<text x="' + f2(hx) + '" y="' + f2(hy + RH + 5) + '" font-size="2.8" text-anchor="middle" font-weight="bold">' + T('HUB · glue arms on the dashed marks', 'HUB · karok a szaggatott helyre') + '</text>');
+      parts.push(out.join(''));
+      w = hubRight ? side + stripsW + 10 + hubD + side : side + Math.max(stripsW, hubD + 40) + side;
+      ch = hubRight ? Math.max(Lmax, hubD + 8) : Lmax + 14 + hubD + 8; cs = ch;
+      var steps = [
+        T('1. Cut out the ribs, the arms and the hub on the solid lines. Cut out the white slots too, as wide as your card is thick (4 mm here).', '1. Vágd ki a profilokat, a karokat és a hubot a folytonos vonalon. A fehér réseket is vágd ki, olyan szélesre, amilyen vastag a kartonod (itt 4 mm).'),
+        T('2. Glue the centre end of each arm onto the hub, on the dashed mark with the same number.', '2. Ragaszd minden kar belső végét a hubra, az azonos számú szaggatott helyre.'),
+        T('3. Push each rib’s tab up through the slot with its number. Pull the ribs out to the outer end of the slots.', '3. Dugd át minden profil fülét az azonos számú résen. Húzd ki a profilokat a rések külső végéig.'),
+        T('4. Stand the pot on a flat board, lower the frame over it and let the ribs stand on the board.', '4. Tedd a darabot sík deszkára, engedd rá a keretet, a profilok álljanak a deszkán.'),
+        T('5. Slide every rib in until its tab hits STOP. Touches clay first: too wide there. A gap: too narrow. Clay above the little rim ledge: too tall.', '5. Told be a profilokat, amíg a fül a STOP-hoz ér. Ha előbb ér agyaghoz: ott túl széles. Rés marad: túl keskeny. Agyag a kis peremlépcső felett: túl magas.'),
+        t.why === 'tilt' ? T('Turn the frame so arm 1 sits over the high side of the edge.', 'Fordítsd a keretet úgy, hogy az 1-es kar az él magas oldala fölé kerüljön.') : t.why === 'facet' ? T('Turn the frame so each arm sits over a corner.', 'Fordítsd a keretet úgy, hogy minden kar egy sarok fölé kerüljön.') : ''
+      ].filter(Boolean);
+      var WR = hubRight ? 50 : 105, LH = hubRight ? 4 : 5, FS = hubRight ? 2.7 : 3, lines = [];
+      steps.forEach(function (l) { var cur = ''; l.split(' ').forEach(function (wd) { if ((cur + ' ' + wd).length > WR) { lines.push(cur); cur = '   ' + wd; } else cur = cur ? cur + ' ' + wd : wd; }); lines.push(cur); });
+      if (hubRight) {
+        var sy = hy + RH + 13; lines.forEach(function (l, i) { parts.push('<text x="' + f2(hx - RH - 2) + '" y="' + f2(sy + i * LH) + '" font-size="' + FS + '" xml:space="preserve">' + l + '</text>'); });
+        ch = Math.max(Lmax, (sy - top) + lines.length * LH); cs = ch;
+      } else {
+        var sy = top + ch + 34; lines.forEach(function (l, i) { parts.push('<text x="' + side + '" y="' + f2(sy + i * LH) + '" font-size="' + FS + '" xml:space="preserve">' + l + '</text>'); });
+        ch += 24 + lines.length * LH;
+      } w = Math.max(w, 182);
     } else {
       var Rr = profileAt(mw, 0), Lr = profileAt(mw, Math.PI), mx = 0; Rr.concat(Lr).forEach(function (p) { mx = Math.max(mx, p[0]); });
       var symm = Rr.length === Lr.length && Rr.every(function (p, i) { return Math.abs(p[0] - Lr[i][0]) < 0.5; });
@@ -868,11 +949,11 @@ dialog.ai h3{margin:0 0 8px;font:700 19px var(--f-display)}dialog.ai p{margin:0 
     w = Math.max(w, 120);
     parts.unshift('<text x="' + side + '" y="9" font-size="4" font-weight="bold">' + name + ' · ' + T('template', 'sablon') + ' ' + idx + '/' + total + ': ' + t.label + '</text>' +
       '<text x="' + side + '" y="15" font-size="3.2">' + T('Wet size 1:1', 'Nedves méret 1:1') + ' · H ' + Math.round(H) + ' mm · ' + T('shrinkage ', 'zsugorodás ') + P.shrink + '% · ' + T('fired H ', 'égetett H ') + Math.round(P.H) + ' mm · ' + T('cut along the solid line', 'a folytonos vonal mentén vágd') + '</text>');
-    var by = top + H + 16;
+    var by = top + (cs != null ? cs : ch) + 16;
     parts.push('<line x1="' + side + '" y1="' + by + '" x2="' + (side + 100) + '" y2="' + by + '" stroke="#000" stroke-width="0.6"/>' +
       '<line x1="' + side + '" y1="' + (by - 3) + '" x2="' + side + '" y2="' + (by + 3) + '" stroke="#000" stroke-width="0.4"/><line x1="' + (side + 100) + '" y1="' + (by - 3) + '" x2="' + (side + 100) + '" y2="' + (by + 3) + '" stroke="#000" stroke-width="0.4"/>' +
       '<text x="' + (side + 50) + '" y="' + (by + 8) + '" font-size="3.2" text-anchor="middle">' + T('100 mm: check this before cutting', '100 mm: vágás előtt ellenőrizd') + '</text>');
-    return { w: w, h: top + H + foot, body: parts.join('') };
+    return { w: w, h: top + ch + foot, body: parts.join('') };
   }
   function templatesSVG() {
     var set = templateSet(), x = 0, h = 0, g = [];
@@ -905,7 +986,8 @@ dialog.ai h3{margin:0 0 8px;font:700 19px var(--f-display)}dialog.ai p{margin:0 
   function tplInfo() {
     var set = templateSet(), n = set.list.length, pages = 0;
     set.list.forEach(function (t, i) { var tp = tplParts(t, i + 1, n, set.mw); pages += (tp.w <= 190 ? 1 : Math.ceil((tp.w - 14) / 176)) * (tp.h <= 269 ? 1 : Math.ceil((tp.h - 14) / 255)); });
-    var el = $('#tplInfo'); if (el) el.textContent = n + T(' templates', ' sablon') + ' · ' + pages + T(' A4 pages', ' A4 oldal');
+    var ribs = 0; set.list.forEach(function (t) { if (t.kind === 'rib') ribs += t.cut; });
+    var el = $('#tplInfo'); if (el) el.textContent = ribs + T(' ribs + bridge', ' profil + híd') + ' · ' + pages + T(' A4 pages', ' A4 oldal');
   }
   $('#printTplBtn').addEventListener('click', printTemplates);
   $('#printTplBtn2').addEventListener('click', printTemplates);
@@ -1388,6 +1470,7 @@ const HU={
 'Pieces saved while Google was not connected. Tap Back up now to send them to Drive.':'Olyan darabok, amelyeket akkor mentettél, amikor a Google nem volt csatlakoztatva. Koppints a Mentés most gombra, hogy felkerüljenek a Drive-ra.',
 'Opens this exact form in the Vase Designer. Change it there and save it back to this piece.':'Pontosan ezt a formát nyitja meg a Vázatervezőben. Ott módosíthatod, és visszamentheted ebbe a darabba.',
 "Prints this form's cardboard templates on A4, at real wet size.":'Kinyomtatja ennek a formának a kartonsablonjait A4-re, valódi nedves méretben.',
+'Pinch or double-tap to zoom':'Csippentsd vagy koppints duplán a nagyításhoz','Previous photo':'Előző fotó','Next photo':'Következő fotó','Close':'Bezárás','Photo':'Fotó',
 /* stages, statuses (saved data stays English) */
 'Idea':'Ötlet','Formed':'Formázva','Trimmed':'Esztergálva','Bisqued':'Zsengélve','Glazed':'Mázazva','Finished':'Kész','Wet':'Nedves','Leather hard':'Bőrkemény','Bone dry':'Csontszáraz','Bisque fired':'Zsengélve','Glaze fired':'Mázégetve',
 'Not for sale':'Nem eladó','Available':'Eladó','Sold':'Eladva','Gifted':'Elajándékozva','Traded':'Elcserélve',
@@ -1497,7 +1580,7 @@ Object.assign(HU,{
 'Wall thickness while you build (wet). Used for the section drawing and the clay weight.':'Falvastagság építés közben (nedvesen). A metszethez és az agyag tömegéhez használja.',
 'Show the form in bare clay.':'A forma nyers agyagként.','Glaze only above the edge line, bare clay below.':'Máz csak az élvonal felett, alatta nyers agyag.','Glazed all over, with a bare band at the foot.':'Végig mázas, a talpnál csupasz sávval.',
 'Final sizes after drying and firing.':'Végső méretek száradás és égetés után.','The bigger sizes you build to, so it shrinks to the fired size.':'A nagyobb méretek, amikre építesz, hogy az égetett méretre zsugorodjon.',
-'Prints true-size ribs and outlines on A4 to cut from cardboard. Print at 100% / Actual size.':'Valódi méretű profilsablonokat és körvonalakat nyomtat A4-re, kartonból kivágáshoz. 100% / Tényleges méret beállítással nyomtass.',
+'Prints a cardboard checking frame on A4: true-size ribs that slide into a top bridge. Print at 100% / Actual size.':'A4-re nyomtat egy kartonból készülő ellenőrző keretet: valódi méretű profilokat, amelyek egy felső hídba csúsznak. 100% / Tényleges méret beállítással nyomtass.','_old1':'Valódi méretű profilsablonokat és körvonalakat nyomtat A4-re, kartonból kivágáshoz. 100% / Tényleges méret beállítással nyomtass.',
 'Adds this design to My Pieces as an Idea, with a 3D picture, the section and the sizes.':'Ötletként hozzáadja a tervet a Darabjaidhoz, 3D képpel, metszettel és méretekkel.',
 'Saves this form back to the piece you opened it from and updates its pictures.':'Visszamenti a formát abba a darabba, ahonnan megnyitottad, és frissíti a képeit.',
 'Lays your sketch faintly behind the section, scaled to the form’s height, so you can compare and fix the sliders by eye.':'Halványan a metszet mögé teszi a vázlatot a forma magasságára méretezve, így összevetheted és szemre igazíthatod a csúszkákat.',
@@ -1509,6 +1592,7 @@ Object.assign(HU,{
 'My width limit':'Szélességi korlátom','Widest I can build':'Legszélesebb, amit építeni tudok','mm, wet':'mm, nedves','none':'nincs','Fit to my limit':'Igazítás a korláthoz',
 'For example your bat, how far you can reach round the pot, or your kiln shelf. Leave it empty for no limit.':'Például a korongfejed, hogy meddig éred körbe a darabot, vagy a kemencepolcod. Ha üresen hagyod, nincs korlát.',
 'Print cardboard templates':'Kartonsablonok nyomtatása','Templates (.svg)':'Sablonok (.svg)',
+'The templates make a checking frame: ribs that slide in through slots in a top bridge. Put it over the pot, push every rib in to STOP, and you see at once where the wall is too wide, too narrow or too tall. Templates are at wet (build) size, 1:1. Print at 100% / “Actual size” and check the 100 mm bar before you cut them from card. Big templates are split over several A4 pages: trim one page along the dashed glue line and lay it over the next.':'A sablonokból ellenőrző keret lesz: profilok, amelyek egy felső híd résein csúsznak. Tedd a darabra, told be minden profilt a STOP-ig, és egyből látod, hol túl széles, túl keskeny vagy túl magas a fal. A sablonok nedves (építési) méretűek, 1:1. 100% / „Tényleges méret” beállítással nyomtass, és vágás előtt ellenőrizd a 100 mm-es vonalat. A nagy sablonok több A4 lapra oszlanak: vágd le az egyik lapot a szaggatott ragasztóvonal mentén, és fektesd a következőre.',
 'Templates are at wet (build) size, 1:1. Print at 100% / “Actual size” and check the 100 mm bar before you cut them from card. Big templates are split over several A4 pages: trim one page along the dashed glue line and lay it over the next.':'A sablonok nedves (építési) méretűek, 1:1. Nyomtasd 100%-on / „Tényleges méret” beállítással, és vágás előtt ellenőrizd a 100 mm-es vonalat. A nagy sablonok több A4-es oldalra kerülnek: vágd le az egyik oldalt a szaggatott ragasztóvonal mentén, és illeszd a következőre.',
 'From a sketch':'Vázlatból','Upload a drawing or a photo of your sketch. AI reads the shape and sets the controls for you. Written measurements are used when it can read them.':'Tölts fel egy rajzot vagy a vázlatod fotóját. Az AI kiolvassa a formát és beállítja helyetted a csúszkákat. Ha talál ráírt méreteket, azokat használja.',
 'Choose sketch':'Vázlat kiválasztása','Recreate from sketch':'Újraalkotás vázlatból','Show sketch behind the section':'Vázlat mutatása a metszet mögött','Your sketch':'A vázlatod',
