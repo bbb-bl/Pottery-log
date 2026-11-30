@@ -490,7 +490,7 @@ const HU={
 'You’ve used today’s 20 name suggestions. Try again tomorrow.':'Mára elhasználtad a 20 névjavaslatot. Próbáld újra holnap.',
 'You’re offline. This change was not saved.':'Nincs internetkapcsolat. Ez a módosítás nem mentődött el.',
 'Offline: showing your log from the last time you were online. Changes can’t be saved until you’re back online.':'Offline: a naplódat a legutóbbi online állapot szerint látod. Módosítani csak újra online lehet.',
-'Pieces':'Darabok','Designer':'Tervező','Vase Designer':'Vázatervező','Plan a form in 3D, get wet sizes and a coil sheet':'Tervezz formát 3D-ben, kapd meg a nedves méreteket és a hurkalapot','Stats':'Statisztika','Statistics':'Statisztika','Replace photo':'Fotó cseréje','Add test tile photo':'Próbalap fotó hozzáadása','Kind':'Típus','Used on':'Használva','Brand or recipe':'Márka vagy recept','Average coats':'Átlagos rétegszám',
+'Pieces':'Darabok','Naming took too long. Try again in a moment.':'Az elnevezés túl sokáig tartott. Próbáld újra egy kicsit később.','Designer':'Tervező','Vase Designer':'Vázatervező','Plan a form in 3D, get wet sizes and a coil sheet':'Tervezz formát 3D-ben, kapd meg a nedves méreteket és a hurkalapot','Stats':'Statisztika','Statistics':'Statisztika','Replace photo':'Fotó cseréje','Add test tile photo':'Próbalap fotó hozzáadása','Kind':'Típus','Used on':'Használva','Brand or recipe':'Márka vagy recept','Average coats':'Átlagos rétegszám',
 'Where your pieces are':'Hol tartanak a darabjaid','New pieces per month':'Új darabok havonta','Most used glazes':'Leggyakoribb mázak','Clay bodies':'Agyagok','Shrinkage per clay':'Zsugorodás agyagonként',
 'From pieces measured at two or more stages':'Legalább két szakaszban mért darabok alapján','Glazes used':'Használt máz','Not set':'Nincs megadva','Not used on any piece yet.':'Még egy darabon sincs használva.',
 'Saving photo…':'Fotó mentése…','Photo saved':'Fotó mentve','No pieces yet':'Még nincs darab','Add glaze layers to your pieces to see them here.':'Adj mázrétegeket a darabjaidhoz, és itt megjelennek.',
@@ -1037,7 +1037,7 @@ async function aiName(){
     if(!$('#aiOut'))return;
     $('#aiOut').innerHTML=names.length?names.map(n=>`<button class="aichip" data-act="ainamepick" data-id="${esc(n)}">${esc(n)}</button>`).join('')+'<button class="aichip more" data-act="ainame">More ideas</button>'+(aiLeft!=null?'<span class="hint" style="align-self:center">'+aiLeft+' left today</span>':''):'<span class="hint">No names came back. Try again.</span>';
   }catch(err){if(!$('#aiOut'))return;const c=err&&err.code;
-    $('#aiOut').innerHTML=c==='cancelled'?'':`<span class="hint">${c==='not_signed_in'?'Log in again to use naming.':c==='daily_limit'?'You’ve used today’s 20 name suggestions. Try again tomorrow.':c==='rate_limited'?'Too many requests right now. Try again in a little while.':c==='image_rejected'?'That photo couldn’t be read. Try another one.':'Couldn’t get names. Try again.'}</span>`}
+    $('#aiOut').innerHTML=c==='cancelled'?'':`<span class="hint">${c==='timeout'?'Naming took too long. Try again in a moment.':c==='not_signed_in'?'Log in again to use naming.':c==='daily_limit'?'You’ve used today’s 20 name suggestions. Try again tomorrow.':c==='rate_limited'?'Too many requests right now. Try again in a little while.':c==='image_rejected'?'That photo couldn’t be read. Try another one.':'Couldn’t get names. Try again.'}</span>`}
   finally{const b=$('#aiBtn');if(b)b.disabled=false}}
 function listPicker(title,cat,cur,list,cb,o={}){pickCb=cb;pickCat=cat;
   const rows=list.map(v=>`<button class="${v===cur?'on':''}" data-act="pkset" data-id="${esc(v)}" data-n="${esc(v.toLowerCase())}">${esc(v)}${v===cur?' ✓':''}</button>`).join('');
@@ -1460,9 +1460,11 @@ function startApp(user){
   $('#auth').classList.remove('on');
   db=mkDb();assets=mkAssets();cloud=true;
   sampleFn={limits:async()=>({images:{maxCount:2}}),
-    json:async(facts,o={})=>{if(!(await aiConsent())){const x=new Error('cancelled');x.code='cancelled';throw x}const images=[];for(const b of (o.images||[])){try{const small=await shrinkImg(b,768);images.push((await blobToData(small)).split(',')[1])}catch(e){}}
+    json:async(facts,o={})=>{if(!(await aiConsent())){const x=new Error('cancelled');x.code='cancelled';throw x}const images=[];for(const b of (o.images||[]).slice(0,1)){try{const small=await shrinkImg(b,640);images.push((await blobToData(small)).split(',')[1])}catch(e){}}
       if(o.signal&&o.signal.aborted){const x=new Error('cancelled');x.code='cancelled';throw x}
-      const {data,error}=await sb.functions.invoke('name-piece',{body:{facts,images,lang:LANG}});
+      const {data,error}=await Promise.race([sb.functions.invoke('name-piece',{body:{facts,images,lang:LANG}}),
+        new Promise(res=>setTimeout(()=>res({data:null,error:{timeout:true}}),50000))]);
+      if(error&&error.timeout){const x=new Error('timeout');x.code='timeout';throw x}
       if(o.signal&&o.signal.aborted){const x=new Error('cancelled');x.code='cancelled';throw x}
       if(error){let code='failed';try{const j=await error.context.json();code=j.error||code}catch(e){}const x=new Error(code);x.code=code;throw x}
       aiLeft=data&&typeof data.left==='number'?data.left:null;return data&&data.names||[]}};

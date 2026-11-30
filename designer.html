@@ -1092,7 +1092,9 @@ dialog.ai h3{margin:0 0 8px;font:700 19px var(--f-display)}dialog.ai p{margin:0 
     btn.disabled = true; skNote('Reading your sketch…');
     try {
       var lang = (typeof LANG !== 'undefined' && LANG === 'hu') ? 'hu' : 'en';
-      var r = await SB.functions.invoke('name-piece', { body: { task: 'sketch', images: [skB64], lang: lang, targetH: P.H } });
+      var r = await Promise.race([SB.functions.invoke('name-piece', { body: { task: 'sketch', images: [skB64], lang: lang, targetH: P.H } }),
+        new Promise(function (res) { setTimeout(function () { res({ error: { timeout: true } }); }, 50000); })]);
+      if (r.error && r.error.timeout) throw new Error('timeout');
       if (r.error) { var code = 'failed'; try { code = (await r.error.context.json()).error || code; } catch (e) {} throw new Error(code); }
       var got = (r.data && r.data.params) || {}, keep = { shrink: P.shrink, wall: P.wall }, next = withD(P);
       Object.keys(got).forEach(function (k) { var it = ranges[k]; if (!it) return; var v = Math.round(got[k] / it.step) * it.step; next[k] = clamp(v, it.min, it.max); });
@@ -1103,7 +1105,7 @@ dialog.ai h3{margin:0 0 8px;font:700 19px var(--f-display)}dialog.ai p{margin:0 
       skNote((r.data.note ? r.data.note + ' ' : '') + (typeof r.data.left === 'number' ? '(' + r.data.left + ' AI uses left today)' : ''));
     } catch (e) {
       var m = e && e.message;
-      skNote(m === 'daily_limit' ? 'You’ve used today’s 20 AI uses. Try again tomorrow.' : m === 'rate_limited' ? 'Too many requests right now. Try again in a little while.' : m === 'no_form' ? 'No vase shape could be read from that image. Try a clearer side view.' : m === 'not_signed_in' ? 'Log in to Pottery Log again to use AI.' : 'The sketch could not be read. Try again.');
+      skNote(m === 'timeout' ? 'Reading the sketch took too long. Try again in a moment.' : m === 'daily_limit' ? 'You’ve used today’s 20 AI uses. Try again tomorrow.' : m === 'rate_limited' ? 'Too many requests right now. Try again in a little while.' : m === 'no_form' ? 'No vase shape could be read from that image. Try a clearer side view.' : m === 'not_signed_in' ? 'Log in to Pottery Log again to use AI.' : 'The sketch could not be read. Try again.');
     }
     btn.disabled = false;
   });
@@ -1264,7 +1266,7 @@ const HU={
 'You’ve used today’s 20 name suggestions. Try again tomorrow.':'Mára elhasználtad a 20 névjavaslatot. Próbáld újra holnap.',
 'You’re offline. This change was not saved.':'Nincs internetkapcsolat. Ez a módosítás nem mentődött el.',
 'Offline: showing your log from the last time you were online. Changes can’t be saved until you’re back online.':'Offline: a naplódat a legutóbbi online állapot szerint látod. Módosítani csak újra online lehet.',
-'Pieces':'Darabok','Designer':'Tervező','Vase Designer':'Vázatervező','Plan a form in 3D, get wet sizes and a coil sheet':'Tervezz formát 3D-ben, kapd meg a nedves méreteket és a hurkalapot','Stats':'Statisztika','Statistics':'Statisztika','Replace photo':'Fotó cseréje','Add test tile photo':'Próbalap fotó hozzáadása','Kind':'Típus','Used on':'Használva','Brand or recipe':'Márka vagy recept','Average coats':'Átlagos rétegszám',
+'Pieces':'Darabok','Naming took too long. Try again in a moment.':'Az elnevezés túl sokáig tartott. Próbáld újra egy kicsit később.','Designer':'Tervező','Vase Designer':'Vázatervező','Plan a form in 3D, get wet sizes and a coil sheet':'Tervezz formát 3D-ben, kapd meg a nedves méreteket és a hurkalapot','Stats':'Statisztika','Statistics':'Statisztika','Replace photo':'Fotó cseréje','Add test tile photo':'Próbalap fotó hozzáadása','Kind':'Típus','Used on':'Használva','Brand or recipe':'Márka vagy recept','Average coats':'Átlagos rétegszám',
 'Where your pieces are':'Hol tartanak a darabjaid','New pieces per month':'Új darabok havonta','Most used glazes':'Leggyakoribb mázak','Clay bodies':'Agyagok','Shrinkage per clay':'Zsugorodás agyagonként',
 'From pieces measured at two or more stages':'Legalább két szakaszban mért darabok alapján','Glazes used':'Használt máz','Not set':'Nincs megadva','Not used on any piece yet.':'Még egy darabon sincs használva.',
 'Saving photo…':'Fotó mentése…','Photo saved':'Fotó mentve','No pieces yet':'Még nincs darab','Add glaze layers to your pieces to see them here.':'Adj mázrétegeket a darabjaidhoz, és itt megjelennek.',
@@ -1359,6 +1361,7 @@ if(LANG==='hu'){
 }
 
 Object.assign(HU,{
+'Reading the sketch took too long. Try again in a moment.':'A vázlat beolvasása túl sokáig tartott. Próbáld újra egy kicsit később.',
 'My width limit':'Szélességi korlátom','Widest I can build':'Legszélesebb, amit építeni tudok','mm, wet':'mm, nedves','none':'nincs','Fit to my limit':'Igazítás a korláthoz',
 'For example your bat, how far you can reach round the pot, or your kiln shelf. Leave it empty for no limit.':'Például a korongfejed, hogy meddig éred körbe a darabot, vagy a kemencepolcod. Ha üresen hagyod, nincs korlát.',
 'Print cardboard templates':'Kartonsablonok nyomtatása','Templates (.svg)':'Sablonok (.svg)',

@@ -10,7 +10,6 @@ const CORS = {
 const json = (body: unknown, status = 200) =>
   new Response(JSON.stringify(body), { status, headers: { ...CORS, "Content-Type": "application/json" } });
 
-// Tried in order: if one model is unavailable or out of free quota, the next is used.
 const DAILY_LIMIT = 20; // "Name it for me" uses per person per day
 
 // The server-only admin key, provided to every Edge Function automatically.
@@ -23,7 +22,35 @@ function adminKey(): string {
   } catch { return ""; }
 }
 
-const MODELS = ["gemini-flash-latest", "gemini-flash-lite-latest", "gemini-2.5-flash"];
+// Tried in order, fastest first: if one is slow, unavailable or out of free quota, the next is used.
+const MODELS = ["gemini-flash-lite-latest", "gemini-2.5-flash-lite", "gemini-flash-latest", "gemini-2.5-flash"];
+const PER_MODEL_MS = 12000; // give up on a model that hasn't answered by then
+const TOTAL_MS = 40000;     // and on the whole request
+
+// Ask one model, with a time limit and without the slow "thinking" step.
+async function ask(model: string, key: string, parts: unknown[], temperature: number, started: number): Promise<{ status: number; text?: string }> {
+  const left = TOTAL_MS - (Date.now() - started);
+  if (left < 3000) return { status: 504 };
+  const call = async (thinking: boolean) => {
+    const ctrl = new AbortController();
+    const t = setTimeout(() => ctrl.abort(), Math.min(PER_MODEL_MS, left));
+    try {
+      const generationConfig: Record<string, unknown> = { responseMimeType: "application/json", temperature };
+      if (thinking) generationConfig.thinkingConfig = { thinkingBudget: 0 };
+      const r = await fetch(`https://generativelanguage.googleapis.com/v1beta/models/${model}:generateContent`, {
+        method: "POST", signal: ctrl.signal,
+        headers: { "Content-Type": "application/json", "x-goog-api-key": key },
+        body: JSON.stringify({ contents: [{ role: "user", parts }], generationConfig }),
+      });
+      if (!r.ok) return { status: r.status, text: await r.text().catch(() => "") };
+      const out = await r.json();
+      return { status: 200, text: out?.candidates?.[0]?.content?.parts?.map((p: { text?: string }) => p.text || "").join("") || "" };
+    } catch { return { status: 504 }; } finally { clearTimeout(t); }
+  };
+  let res = await call(true);
+  if (res.status === 400 && /thinking/i.test(res.text || "")) res = await call(false); // a model without that setting
+  return res;
+}
 
 Deno.serve(async (req) => {
   if (req.method === "OPTIONS") return new Response("ok", { headers: CORS });
@@ -72,25 +99,18 @@ Deno.serve(async (req) => {
 
   // 3. Ask Gemini
   let last = "failed";
+  const started = Date.now();
   for (const model of MODELS) {
-    const r = await fetch(`https://generativelanguage.googleapis.com/v1beta/models/${model}:generateContent`, {
-      method: "POST",
-      headers: { "Content-Type": "application/json", "x-goog-api-key": key },
-      body: JSON.stringify({
-        contents: [{ role: "user", parts }],
-        generationConfig: { responseMimeType: "application/json", temperature: 1 },
-      }),
-    });
-    if (r.status === 404 || r.status === 429 || r.status >= 500) { last = r.status === 429 ? "rate_limited" : "failed"; continue; }
-    if (!r.ok) return json({ error: r.status === 400 ? "image_rejected" : "failed" }, 502);
-    const out = await r.json();
-    const text = out?.candidates?.[0]?.content?.parts?.map((p: { text?: string }) => p.text || "").join("") || "";
+    const r = await ask(model, key, parts, 1, started);
+    if (r.status === 404 || r.status === 429 || r.status >= 500) { last = r.status === 429 ? "rate_limited" : r.status === 504 ? "timeout" : "failed"; continue; }
+    if (r.status !== 200) return json({ error: r.status === 400 ? "image_rejected" : "failed" }, 502);
+    const text = r.text || "";
     let names: unknown = [];
     try { names = JSON.parse(text); } catch { const m = text.match(/\[[\s\S]*\]/); if (m) try { names = JSON.parse(m[0]); } catch { /* ignore */ } }
     const list = (Array.isArray(names) ? names : []).map((x) => String(x).trim()).filter(Boolean).slice(0, 6);
     return json({ names: list, model, left });
   }
-  return json({ error: last }, last === "rate_limited" ? 429 : 502);
+  return json({ error: last }, last === "rate_limited" ? 429 : last === "timeout" ? 504 : 502);
 });
 
 // "Recreate from a sketch": read a vase drawing and return the Vase Designer's settings.
@@ -111,16 +131,12 @@ async function sketch(key: string, images: string[], en: boolean, targetH: numbe
     `"note" is one short sentence in ${en ? "English" : "Hungarian"} saying what you read from the drawing and anything you could not match.`;
   const parts: unknown[] = [{ text: prompt }, { inline_data: { mime_type: "image/jpeg", data: images[0] } }];
   let last = "failed";
+  const started = Date.now();
   for (const model of MODELS) {
-    const r = await fetch(`https://generativelanguage.googleapis.com/v1beta/models/${model}:generateContent`, {
-      method: "POST",
-      headers: { "Content-Type": "application/json", "x-goog-api-key": key },
-      body: JSON.stringify({ contents: [{ role: "user", parts }], generationConfig: { responseMimeType: "application/json", temperature: 0.2 } }),
-    });
-    if (r.status === 404 || r.status === 429 || r.status >= 500) { last = r.status === 429 ? "rate_limited" : "failed"; continue; }
-    if (!r.ok) return json({ error: r.status === 400 ? "image_rejected" : "failed" }, 502);
-    const out = await r.json();
-    const text = out?.candidates?.[0]?.content?.parts?.map((p: { text?: string }) => p.text || "").join("") || "";
+    const r = await ask(model, key, parts, 0.2, started);
+    if (r.status === 404 || r.status === 429 || r.status >= 500) { last = r.status === 429 ? "rate_limited" : r.status === 504 ? "timeout" : "failed"; continue; }
+    if (r.status !== 200) return json({ error: r.status === 400 ? "image_rejected" : "failed" }, 502);
+    const text = r.text || "";
     let obj: Record<string, unknown> = {};
     try { obj = JSON.parse(text); } catch { const m = text.match(/\{[\s\S]*\}/); if (m) try { obj = JSON.parse(m[0]); } catch { /* ignore */ } }
     const params: Record<string, number> = {};
@@ -130,5 +146,5 @@ async function sketch(key: string, images: string[], en: boolean, targetH: numbe
     if (!Object.keys(params).length) return json({ error: "no_form" }, 422);
     return json({ params, note: String(obj.note || "").slice(0, 300), model, left });
   }
-  return json({ error: last }, last === "rate_limited" ? 429 : 502);
+  return json({ error: last }, last === "rate_limited" ? 429 : last === "timeout" ? 504 : 502);
 }
