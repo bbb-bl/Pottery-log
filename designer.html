@@ -613,7 +613,7 @@ dialog.ai h3{margin:0 0 8px;font:700 19px var(--f-display)}dialog.ai p{margin:0 
     var R = sidePts(m, 0), L = sidePts(m, Math.PI);
     var maxR = 0; R.concat(L).forEach(function (p) { maxR = Math.max(maxR, p[0]); });
     var H = m.H, pad = Math.max(30, H * 0.12);
-    var x0 = -(maxR + pad), x1 = maxR + pad, y0 = -pad * 0.9, y1 = H + pad * 0.9;
+    var x0 = -(maxR + pad), x1 = maxR + pad, y0 = -pad * 0.9 - clamp(Math.max(H, maxR * 2) * 0.034, 7, 24) * 3, y1 = H + pad * 0.9;
     var fs = clamp(Math.max(H, maxR * 2) * 0.034, 7, 24);
     var Y = function (z) { return (H - z).toFixed(2); };
     var svg = [];
@@ -639,17 +639,19 @@ dialog.ai h3{margin:0 0 8px;font:700 19px var(--f-display)}dialog.ai p{margin:0 
     var txt = function (x, y, s, cls, anchor) { return '<text x="' + x.toFixed(1) + '" y="' + y.toFixed(1) + '" font-size="' + fs.toFixed(1) + '" text-anchor="' + (anchor || 'middle') + '"' + (cls ? ' class="' + cls + '"' : '') + '>' + s + '</text>'; };
     svg.push(txt(0, -fs * 0.6, 'Ø ' + f0(m.rM * 2), ''));
     svg.push(txt(0, H + fs * 1.35, 'Ø ' + f0(m.rf * 2), ''));
-    svg.push(txt(0, H - zeR - fs * 0.5 + (zeL - zeR) * 0.5, 'Ø ' + f0(m.rE * 2), 'acc'));
+    svg.push(txt(0, H - (zeR + zeL) / 2 - fs * 0.5, 'Ø ' + f0(m.rE * 2), 'acc'));
     var lblZ = P.tilt ? f0(zeL) + '–' + f0(zeR) : f0(zeR);
     svg.push(txt(maxR + 6, H - zeR + fs * 1.3, 'edge ' + lblZ, 'acc', 'end'));
     var hx = x0 + pad * 0.42;
     svg.push('<line class="dim" x1="' + hx + '" y1="0" x2="' + hx + '" y2="' + H + '"/>');
     svg.push('<line class="dim" x1="' + (hx - 4) + '" y1="0" x2="' + (hx + 4) + '" y2="0"/><line class="dim" x1="' + (hx - 4) + '" y1="' + H + '" x2="' + (hx + 4) + '" y2="' + H + '"/>');
     svg.push('<text x="' + (hx - fs * 0.45).toFixed(1) + '" y="' + (H / 2).toFixed(1) + '" font-size="' + fs.toFixed(1) + '" text-anchor="middle" transform="rotate(-90 ' + (hx - fs * 0.45).toFixed(1) + ' ' + (H / 2).toFixed(1) + ')">H ' + f0(H) + '</text>');
-    var wb = widest(m), wy = H - wb.z, wr = wb.d / 2;
-    svg.push('<line class="widest" x1="' + (-wr).toFixed(1) + '" y1="' + wy.toFixed(1) + '" x2="' + wr.toFixed(1) + '" y2="' + wy.toFixed(1) + '"/>');
-    svg.push('<line class="widest" x1="' + (-wr).toFixed(1) + '" y1="' + (wy - fs * 0.5).toFixed(1) + '" x2="' + (-wr).toFixed(1) + '" y2="' + (wy + fs * 0.5).toFixed(1) + '"/><line class="widest" x1="' + wr.toFixed(1) + '" y1="' + (wy - fs * 0.5).toFixed(1) + '" x2="' + wr.toFixed(1) + '" y2="' + (wy + fs * 0.5).toFixed(1) + '"/>');
-    if (Math.abs(wb.d - m.rE * 2) > 3 || Math.abs(wb.z - m.zEdge(0)) > 6) svg.push(txt(0, wy + fs * 1.2, (typeof LANG !== 'undefined' && LANG === 'hu' ? 'legszélesebb ' : 'widest ') + f0(wb.d), 'wid'));
+    var lx = 0, lz = 0, rx = 0, rz = 0; R.forEach(function (p) { if (p[0] > rx) { rx = p[0]; rz = p[1]; } }); L.forEach(function (p) { if (p[0] > lx) { lx = p[0]; lz = p[1]; } });
+    var dy = -fs * 2.3;
+    svg.push('<line class="widest" stroke-dasharray="2 3" opacity=".7" x1="' + (-lx).toFixed(1) + '" y1="' + Y(lz) + '" x2="' + (-lx).toFixed(1) + '" y2="' + (dy - fs * 0.4).toFixed(1) + '"/><line class="widest" stroke-dasharray="2 3" opacity=".7" x1="' + rx.toFixed(1) + '" y1="' + Y(rz) + '" x2="' + rx.toFixed(1) + '" y2="' + (dy - fs * 0.4).toFixed(1) + '"/>');
+    svg.push('<line class="widest" x1="' + (-lx).toFixed(1) + '" y1="' + dy.toFixed(1) + '" x2="' + rx.toFixed(1) + '" y2="' + dy.toFixed(1) + '"/>');
+    svg.push('<path class="widest" fill="none" d="M' + (-lx + fs * 0.5).toFixed(1) + ' ' + (dy - fs * 0.3).toFixed(1) + 'L' + (-lx).toFixed(1) + ' ' + dy.toFixed(1) + 'L' + (-lx + fs * 0.5).toFixed(1) + ' ' + (dy + fs * 0.3).toFixed(1) + 'M' + (rx - fs * 0.5).toFixed(1) + ' ' + (dy - fs * 0.3).toFixed(1) + 'L' + rx.toFixed(1) + ' ' + dy.toFixed(1) + 'L' + (rx - fs * 0.5).toFixed(1) + ' ' + (dy + fs * 0.3).toFixed(1) + '"/>');
+    svg.push(txt((rx - lx) / 2, dy - fs * 0.45, (typeof LANG !== 'undefined' && LANG === 'hu' ? 'legszélesebb ' : 'widest ') + f0(lx + rx), 'wid'));
     if (wLimit) { var lim = (V.unit === 'wet' ? wLimit : wLimit / kWet()) / 2;
       svg.push('<line class="widest" stroke-dasharray="4 3" x1="' + (-lim).toFixed(1) + '" y1="' + y0 + '" x2="' + (-lim).toFixed(1) + '" y2="' + y1 + '" opacity=".6"/><line class="widest" stroke-dasharray="4 3" x1="' + lim.toFixed(1) + '" y1="' + y0 + '" x2="' + lim.toFixed(1) + '" y2="' + y1 + '" opacity=".6"/>'); }
     svg.push('</svg>');
@@ -659,14 +661,26 @@ dialog.ai h3{margin:0 0 8px;font:700 19px var(--f-display)}dialog.ai p{margin:0 
   }
 
   /* ---------- numbers ---------- */
+  // Width as a calliper measures it: the largest distance between two parallel jaws, over every direction.
+  var ringPts = new Float64Array(2 * 241);
+  function caliper(pts, n, zs) {
+    var best = { d: 0, a: 0, b: 0 };
+    for (var k = 0; k < 90; k++) {
+      var ph = k * Math.PI / 90, c = Math.cos(ph), s = Math.sin(ph), lo = 1e9, hi = -1e9, ilo = 0, ihi = 0;
+      for (var i = 0; i < n; i++) { var p = pts[i] * c + pts[n + i] * s; if (p < lo) { lo = p; ilo = i; } if (p > hi) { hi = p; ihi = i; } }
+      if (hi - lo > best.d) best = { d: hi - lo, a: ilo, b: ihi };
+    }
+    if (zs) { best.za = zs[best.a]; best.zb = zs[best.b]; }
+    return best;
+  }
   function ringStats(m, z) {
     var n = 240, per = 0, maxr = 0, px = 0, py = 0, fx = 0, fy = 0;
     for (var i = 0; i <= n; i++) {
       var th = i / n * 2 * Math.PI, r = m.r(z, th), x = r * Math.cos(th), y = r * Math.sin(th);
       if (i > 0) per += Math.hypot(x - px, y - py); else { fx = x; fy = y; }
-      px = x; py = y; if (r > maxr) maxr = r;
+      px = x; py = y; if (r > maxr) maxr = r; ringPts[i] = x; ringPts[n + 1 + i] = y;
     }
-    return { per: per, maxD: maxr * 2 };
+    return { per: per, maxD: caliper(ringPts, n + 1).d };
   }
   function clayMass(mw, wall) {
     var cfg = rowsFor(mw), N = 96, area = 0, i, j;
@@ -740,15 +754,22 @@ dialog.ai h3{margin:0 0 8px;font:700 19px var(--f-display)}dialog.ai p{margin:0 
 
   /* ---------- widest point and width limit ---------- */
   var wLimit = null; try { var wl = parseFloat(localStorage.getItem('vfd-wlimit')); if (wl > 0) wLimit = wl; } catch (e) {}
-  function widest(m) { var best = { d: 0, z: 0 }, i, z, d;
-    for (i = 0; i <= 120; i++) { z = m.H * i / 120; d = ringStats(m, z).maxD; if (d > best.d) best = { d: d, z: z }; }
-    var ze = m.zEdge(0); d = ringStats(m, ze).maxD; if (d > best.d) best = { d: d, z: ze };
-    return best; }
+  function widest(m) {
+    var NZ = 100, NT = 96, n = 0, cfgz = [], i, j;
+    for (i = 0; i <= NZ; i++) cfgz.push(m.H * i / NZ);
+    var tot = (cfgz.length + 2) * NT, pts = new Float64Array(2 * tot), zs = new Float64Array(tot);
+    for (j = 0; j < NT; j++) {
+      var th = j / NT * 2 * Math.PI, ze = m.zEdge(th), list = cfgz.concat([ze, Math.max(0, ze - 0.5)]);
+      for (i = 0; i < list.length; i++) { var z = list[i], r = m.r(z, th); pts[n] = r * Math.cos(th); pts[tot + n] = r * Math.sin(th); zs[n] = z; n++; }
+    }
+    var c = caliper(pts, tot, zs);
+    return { d: c.d, z: Math.max(c.za, c.zb), z1: Math.min(c.za, c.zb), z2: Math.max(c.za, c.zb) };
+  }
   function renderWidth() {
     var k = kWet(), wf = widest(model), wet = wf.d * k, over = wLimit && wet > wLimit + 0.5;
     var hu = typeof LANG !== 'undefined' && LANG === 'hu';
     var b = $('#wBadge'); b.className = 'wbadge' + (over ? ' over' : '');
-    b.innerHTML = '<span>' + (hu ? 'Legszélesebb pont' : 'Widest point') + '</span><b>' + f0(wf.d) + ' mm</b><span>' + f0(wet) + (hu ? ' mm nedvesen · ' : ' mm wet · ') + f0(wf.z) + (hu ? ' mm magasan' : ' mm up') + '</span>';
+    b.innerHTML = '<span>' + (hu ? 'Legszélesebb pont' : 'Widest point') + '</span><b>' + f0(wf.d) + ' mm</b><span>' + f0(wet) + (hu ? ' mm nedvesen · ' : ' mm wet · ') + (wf.z2 - wf.z1 > 5 ? f0(wf.z1) + '–' + f0(wf.z2) : f0(wf.z2)) + (hu ? ' mm magasan' : ' mm up') + '</span>';
     $('#wFitBox').hidden = !over;
     if (over) $('#wWarn').textContent = (hu ? 'Nedvesen ' + f0(wet) + ' mm széles, ' + f0(wet - wLimit) + ' mm-rel több a korlátodnál (' + f0(wLimit) + ' mm).' : f0(wet) + ' mm wide when wet, ' + f0(wet - wLimit) + ' mm over your limit of ' + f0(wLimit) + ' mm.');
   }
