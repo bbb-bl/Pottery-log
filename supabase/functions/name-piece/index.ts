@@ -48,7 +48,7 @@ async function ask(model: string, key: string, parts: unknown[], temperature: nu
     } catch { return { status: 504 }; } finally { clearTimeout(t); }
   };
   let res = await call(true);
-  if (res.status === 400 && /thinking/i.test(res.text || "")) res = await call(false); // a model without that setting
+  if (res.status === 400) res = await call(false); // some models don't accept the "no thinking" setting: ask again without it
   return res;
 }
 
@@ -106,19 +106,21 @@ Deno.serve(async (req) => {
   const parts: unknown[] = [{ text: prompt }, ...images.map((d) => ({ inline_data: { mime_type: "image/jpeg", data: d } }))];
 
   // 3. Ask Gemini
-  let last = "failed";
+  let last = "failed", detail = "";
   const started = Date.now();
   for (const model of MODELS) {
     const r = await ask(model, key, parts, 1, started);
-    if (r.status === 404 || r.status === 429 || r.status >= 500) { last = r.status === 429 ? "rate_limited" : r.status === 504 ? "timeout" : "failed"; continue; }
-    if (r.status !== 200) return json({ error: r.status === 400 ? "image_rejected" : "failed" }, 502);
+    if (r.status !== 200) {
+      last = r.status === 429 ? "rate_limited" : r.status === 504 ? "timeout" : r.status === 400 ? "rejected" : "failed";
+      detail = (r.text || "").slice(0, 300); continue; // try the next model
+    }
     const text = r.text || "";
     let names: unknown = [];
     try { names = JSON.parse(text); } catch { const m = text.match(/\[[\s\S]*\]/); if (m) try { names = JSON.parse(m[0]); } catch { /* ignore */ } }
     const list = (Array.isArray(names) ? names : []).map((x) => String(x).trim()).filter(Boolean).slice(0, 6);
     return json({ names: list, model, left });
   }
-  return json({ error: last }, last === "rate_limited" ? 429 : last === "timeout" ? 504 : 502);
+  return json({ error: last, detail }, last === "rate_limited" ? 429 : last === "timeout" ? 504 : 502);
 });
 
 // "Recreate from a sketch": read a vase drawing and return the Vase Designer's settings.
@@ -138,12 +140,14 @@ async function sketch(key: string, images: string[], en: boolean, targetH: numbe
     `Reply with only a JSON object with exactly these keys: H, footD, edgeD, edgeAt, mouthD, neckH, curveL, curveU, soft, facL, facU, twist, tilt, note. ` +
     `"note" is one short sentence in ${en ? "English" : "Hungarian"} saying what you read from the drawing and anything you could not match.`;
   const parts: unknown[] = [{ text: prompt }, { inline_data: { mime_type: "image/jpeg", data: images[0] } }];
-  let last = "failed";
+  let last = "failed", detail = "";
   const started = Date.now();
   for (const model of MODELS) {
     const r = await ask(model, key, parts, 0.2, started);
-    if (r.status === 404 || r.status === 429 || r.status >= 500) { last = r.status === 429 ? "rate_limited" : r.status === 504 ? "timeout" : "failed"; continue; }
-    if (r.status !== 200) return json({ error: r.status === 400 ? "image_rejected" : "failed" }, 502);
+    if (r.status !== 200) {
+      last = r.status === 429 ? "rate_limited" : r.status === 504 ? "timeout" : r.status === 400 ? "rejected" : "failed";
+      detail = (r.text || "").slice(0, 300); continue; // try the next model
+    }
     const text = r.text || "";
     let obj: Record<string, unknown> = {};
     try { obj = JSON.parse(text); } catch { const m = text.match(/\{[\s\S]*\}/); if (m) try { obj = JSON.parse(m[0]); } catch { /* ignore */ } }
@@ -154,5 +158,5 @@ async function sketch(key: string, images: string[], en: boolean, targetH: numbe
     if (!Object.keys(params).length) return json({ error: "no_form" }, 422);
     return json({ params, note: String(obj.note || "").slice(0, 300), model, left });
   }
-  return json({ error: last }, last === "rate_limited" ? 429 : last === "timeout" ? 504 : 502);
+  return json({ error: last, detail }, last === "rate_limited" ? 429 : last === "timeout" ? 504 : 502);
 }
