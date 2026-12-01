@@ -161,6 +161,23 @@ h1{letter-spacing:-.02em}
 .skover{display:flex;gap:8px;align-items:center;margin-top:10px;font-size:13.5px}.skover input{width:20px;height:20px;accent-color:var(--accent)}
 .svgbox .ghost{fill-opacity:.35}
 dialog.ai{border:1px solid var(--glb);border-radius:24px;padding:18px;max-width:420px;color:var(--ink);background:light-dark(rgba(255,255,255,.9),rgba(38,32,28,.92));-webkit-backdrop-filter:blur(24px);backdrop-filter:blur(24px)}
+dialog.rp{box-sizing:border-box;margin:auto;max-width:440px;width:calc(100% - 24px);max-height:calc(100dvh - 24px);overflow:auto;padding:16px}
+.rp-hint{font-size:14px!important;color:var(--muted)}
+.rp-row{display:flex;align-items:center;justify-content:space-between;gap:10px;margin:8px 0}
+.rp-step{display:inline-flex;align-items:center;gap:10px}.rp-step button{width:40px;height:40px;border-radius:50%;border:1px solid var(--line);background:var(--surface);color:var(--ink);font-size:20px;line-height:1}
+.rp-step button:disabled{opacity:.4}.rp-step b{min-width:20px;text-align:center;font-size:18px}
+#tplTop{display:block;width:100%;max-width:300px;margin:4px auto;touch-action:none;user-select:none;font-family:inherit}
+#tplTop .rph{cursor:grab}#tplTop .rph:focus{outline:none}#tplTop .rph:focus circle{stroke-width:3.5}
+.rp-legend{font-size:12px!important;color:var(--muted);text-align:center;margin:0 0 6px!important}
+.rp-legend i{display:inline-block;width:14px;height:8px;margin:0 4px 0 10px;vertical-align:middle;border-radius:2px}
+.lg-w{background:var(--accent-soft);border:1px solid var(--accent)}.lg-r{border-top:1.5px dashed var(--ink);height:0!important}.lg-p{background:var(--ink);height:2.5px!important}
+.rp-list{display:grid;gap:6px;margin:6px 0}
+.rpl{display:grid;grid-template-columns:24px auto minmax(0,1fr);align-items:center;gap:8px;font-size:14px}.rpa{display:inline-flex;align-items:center;gap:2px}
+.rpl b{display:grid;place-items:center;width:24px;height:24px;border-radius:50%;background:var(--accent);color:#fff;font-size:12px}
+.rpl input{width:62px!important;flex:none;min-height:36px;border:1px solid var(--line);border-radius:8px;padding:4px 6px;font:inherit;background:var(--surface);color:var(--ink)}
+.rpl small{color:var(--muted);font-size:12.5px;line-height:1.3}
+.rp-sum{font-weight:600;font-size:14px!important;margin:8px 0!important}
+.rp-act{display:flex;justify-content:flex-end;gap:8px}
 dialog.ai::backdrop{background:rgba(30,18,10,.35)}
 dialog.ai h3{margin:0 0 8px;font:700 19px var(--f-display)}dialog.ai p{margin:0 0 10px;font-size:14.5px}
 #printArea{display:none}
@@ -308,6 +325,15 @@ dialog.ai h3{margin:0 0 8px;font:700 19px var(--f-display)}dialog.ai p{margin:0 
   </div>
 </div>
 
+<dialog class="ai rp" id="tplDlg" aria-labelledby="tplDlgT"><h3 id="tplDlgT">Print cardboard templates</h3>
+<p class="rp-hint">Drag the numbered dots round the vase to place each rib. Ribs facing each other join on top in a straight line.</p>
+<div class="rp-row"><span>Number of ribs</span><span class="rp-step"><button type="button" id="tplMinus" aria-label="Fewer ribs">−</button><b id="tplN">2</b><button type="button" id="tplPlus" aria-label="More ribs">+</button></span></div>
+<svg id="tplTop" viewBox="-120 -120 240 240" role="group" aria-label="Top view of the vase with the ribs"></svg>
+<p class="rp-legend"><i class="lg-w"></i>widest outline <i class="lg-r"></i>rim <i class="lg-p"></i>joined pair</p>
+<div id="tplList" class="rp-list"></div>
+<div class="rp-row"><button type="button" class="btn" id="tplEven">Space evenly</button><button type="button" class="btn" id="tplSuggest">Suggested</button></div>
+<p class="rp-sum" id="tplSum"></p>
+<div class="rp-act"><button type="button" class="btn" id="tplCancel">Cancel</button><button type="button" class="btn btn--primary" id="tplGo">Print</button></div></dialog>
 <script>
 (function () {
   'use strict';
@@ -820,28 +846,36 @@ dialog.ai h3{margin:0 0 8px;font:700 19px var(--f-display)}dialog.ai p{margin:0 
     zs.forEach(function (z) { if (z - last > 1e-6) { out.push([m.r(z, th), z]); last = z; } });
     return out;
   }
-  function templateSet() {
-    // ribs with the pot's outline and a straight top arm. Round: one rib, cut twice (a pair).
-    // Asymmetric (tilted edge or facets): a rib at every quarter turn, 1 & 3 and 2 & 4 joining as pairs.
-    var k = kWet(), mw = makeModel(scaled(P, k)), tilted = Math.abs(P.tilt) >= 1, nf = P.facU >= 3 ? P.facU : (P.facL >= 3 ? P.facL : 0);
-    var why = tilted ? 'tilt' : nf ? 'facet' : 'round', ths = why === 'round' ? [0, Math.PI] : [0, Math.PI / 2, Math.PI, 3 * Math.PI / 2], list = [];
-    var whereAt = function (th) {
-      if (why === 'tilt') return Math.abs(th) < 0.01 ? T('high side of the edge', 'az él magas oldala') : Math.abs(th - Math.PI) < 0.01 ? T('low side of the edge', 'az él alacsony oldala') : T('side, a quarter turn from the high side', 'oldal, negyed fordulatra a magas oldaltól');
-      if (why === 'facet') { var u = th / (2 * Math.PI / nf), f = u - Math.floor(u + 1e-6);
-        return f < 0.02 || f > 0.98 ? T('on a corner', 'sarkon') : Math.abs(f - 0.5) < 0.02 ? T('middle of a flat side', 'egy lap közepén') : T('on a flat side, off its middle', 'lapon, a közepén kívül'); }
-      return T('all round', 'körben');
-    };
-    ths.forEach(function (th, i) {
-      var pts = profileAt(mw, th), maxR = 0; pts.forEach(function (q) { maxR = Math.max(maxR, q[0]); });
+  function formKind() { var nf = P.facU >= 3 ? P.facU : (P.facL >= 3 ? P.facL : 0); return { why: Math.abs(P.tilt) >= 1 ? 'tilt' : nf ? 'facet' : 'round', nf: nf }; }
+  function suggestedAngles() { return formKind().why === 'round' ? [0, 180] : [0, 90, 180, 270]; }
+  var TPL = { angles: null };   // the ribs chosen in the print window; null = suggested for this form
+  function ribAngles() { return (TPL.angles || suggestedAngles()).slice(); }
+  function angDiff(a, b) { var d = Math.abs(((a - b) % 360 + 360) % 360); return Math.min(d, 360 - d); }
+  function partnersOf(angles) { return angles.map(function (a, i) { var j = angles.findIndex(function (b, k) { return k !== i && Math.abs(angDiff(a, b) - 180) <= 2.5; }); return j; }); }
+  function whereAt(deg) {
+    var fk = formKind(), d = ((Math.round(deg) % 360) + 360) % 360;
+    if (fk.why === 'tilt') return d === 0 ? T('high side of the edge', 'az él magas oldala') : d === 180 ? T('low side of the edge', 'az él alacsony oldala') : d + T('° from the high side', '° a magas oldaltól');
+    if (fk.why === 'facet') { var u = d / (360 / fk.nf), f = u - Math.floor(u + 1e-6);
+      return f < 0.02 || f > 0.98 ? T('on a corner', 'sarkon') : Math.abs(f - 0.5) < 0.02 ? T('middle of a flat side', 'egy lap közepén') : T('on a flat side, off its middle', 'lapon, a közepén kívül'); }
+    return T('all round', 'körben');
+  }
+  function templateSet(angs) {
+    // ribs with the pot's outline and a straight top arm; ribs facing each other (180° apart) join on top
+    var k = kWet(), mw = makeModel(scaled(P, k)), fk = formKind(), why = fk.why, angles = angs || ribAngles(), partner = partnersOf(angles), list = [];
+    var pairs = []; partner.forEach(function (j, i) { if (j > i) pairs.push((i + 1) + T(' & ', ' és ') + (j + 1)); });
+    angles.forEach(function (deg, i) {
+      var th = deg * Math.PI / 180, pts = profileAt(mw, th), maxR = 0; pts.forEach(function (q) { maxR = Math.max(maxR, q[0]); });
       var same = list.find(function (D) { return D.pts.length === pts.length && D.pts.every(function (q, j) { return Math.abs(q[0] - pts[j][0]) < 0.5 && Math.abs(q[1] - pts[j][1]) < 0.5; }); });
-      if (same) { same.cut++; same.nums.push(i + 1); return; }
-      list.push({ kind: 'rib', th: th, pts: pts, maxR: maxR, what: whereAt(th), cut: 1, nums: [i + 1], why: why, four: ths.length === 4 });
+      if (same) { same.cut++; same.nums.push(i + 1); same.degs.push(deg); return; }
+      list.push({ kind: 'rib', th: th, pts: pts, maxR: maxR, what: whereAt(deg), cut: 1, nums: [i + 1], degs: [deg], why: why });
     });
     list.forEach(function (D) {
-      D.n = D.nums.join('·');
-      D.label = (why === 'round' ? T('Rib · all round', 'Profil · körben') : T('Rib ', 'Profil ') + D.nums.join(T(' & ', ' és ')) + ' · ' + D.what) + (D.cut > 1 ? ' · ' + T('cut ', 'vágj ') + D.cut + T('', ' darabot') : '');
+      D.n = D.nums.join('·'); D.pairs = pairs; D.count = angles.length;
+      D.pairNote = D.nums.map(function (n) { var j = partner[n - 1]; return j >= 0 ? n + T(' pairs with ', ' párja: ') + (j + 1) : n + T(': no partner', ': nincs párja'); }).join(', ');
+      D.angNote = why === 'round' ? '' : D.nums.map(function (n, i) { return n + ' → ' + Math.round(D.degs[i]) + '°'; }).join(', ');
+      D.label = (why === 'round' && angles.length <= 2 ? T('Rib · all round', 'Profil · körben') : T('Rib ', 'Profil ') + D.nums.join(T(' & ', ' és ')) + ' · ' + D.what) + (D.cut > 1 ? ' · ' + T('cut ', 'vágj ') + D.cut + T('', ' darabot') : '');
     });
-    return { mw: mw, list: list, why: why };
+    return { mw: mw, list: list, why: why, angles: angles, pairs: pairs };
   }
   var HATCH = '<defs><pattern id="ovl" width="3" height="3" patternUnits="userSpaceOnUse" patternTransform="rotate(45)"><line x1="0" y1="0" x2="0" y2="3" stroke="#000" stroke-width="0.25"/></pattern></defs>';
   function list2(mw) { var nf = P.facU >= 3 ? P.facU : (P.facL >= 3 ? P.facL : 0); return nf % 2 === 1; }
@@ -867,20 +901,25 @@ dialog.ai h3{margin:0 0 8px;font:700 19px var(--f-display)}dialog.ai p{margin:0 
       }
       parts.push('<text x="' + f2(ox + rH + 3) + '" y="' + f2(+Y(H) + 4.5) + '" font-size="3">' + T('↑ rests on the rim', '↑ a peremen fekszik') + '</text>');
       parts.push('<text x="' + f2(ox + back - 3) + '" y="' + f2(+Y(0) - 3) + '" font-size="3.5" text-anchor="end">' + T('BASE · stands on the board', 'TALP · a deszkán áll') + '</text>');
-      parts.push('<text x="' + f2(ox + back - 3) + '" y="' + f2(top + (H + B) / 2) + '" font-size="7" font-weight="bold" text-anchor="end">' + (t.why === 'round' ? '' : t.n) + '</text>');
-      if (t.four) parts.push('<text x="' + f2(ox + back - 3) + '" y="' + f2(top + (H + B) / 2 + (t.cut > 1 ? 11 : 6)) + '" font-size="3" text-anchor="end">' + t.nums.map(function (n) { return n + T(' pairs with ', ' párja: ') + ((n + 1) % 4 + 1); }).join(', ') + '</text>');
+      parts.push('<text x="' + f2(ox + back - 3) + '" y="' + f2(top + (H + B) / 2) + '" font-size="7" font-weight="bold" text-anchor="end">' + (t.why === 'round' && t.count <= 2 ? '' : t.n) + '</text>');
+      if (!(t.why === 'round' && t.count <= 2)) { var ny = top + (H + B) / 2 + (t.cut > 1 ? 11 : 6);
+        if (t.angNote) { parts.push('<text x="' + f2(ox + back - 3) + '" y="' + f2(ny) + '" font-size="3" text-anchor="end">' + T('at ', '') + t.angNote + '</text>'); ny += 4.5; }
+        parts.push('<text x="' + f2(ox + back - 3) + '" y="' + f2(ny) + '" font-size="3" text-anchor="end">' + t.pairNote + '</text>'); }
       if (t.cut > 1) parts.push('<text x="' + f2(ox + back - 3) + '" y="' + f2(top + (H + B) / 2 + 6) + '" font-size="3.5" text-anchor="end">' + T('cut ', 'vágj ') + t.cut + '×</text>');
       w = ox + back + side; ch = H + B;
       if (idx === 1) {
-        var two = !t.four ? T('Cut out this rib twice.', 'Vágd ki ezt a profilt kétszer.') : T('Cut out all 4 ribs (a shape marked “cut 2” twice).', 'Vágd ki mind a 4 profilt (a „vágj 2 darabot” jelűt kétszer).');
-        var steps = [T('1. ', '1. ') + two + T(' Stand the pot on a flat board.', ' Tedd a darabot sík deszkára.'),
-          t.four ? T('2. Work with one pair at a time: rib 1 with rib 3, then rib 2 with rib 4. Bring the two ribs in from opposite sides, bases on the board, until their top arms overlap over the middle.', '2. Egyszerre egy párral dolgozz: 1-es a 3-assal, utána 2-es a 4-essel. Told be a két profilt szemközti oldalról, a talpuk a deszkán legyen, amíg a felső karjuk középen átfedi egymást.')
-            : T('2. Bring one rib in from each side, bases on the board, until the top arms overlap over the middle of the pot.', '2. Told be a két profilt két oldalról, a talpuk a deszkán legyen, amíg a felső karjuk a darab közepe fölött átfedi egymást.'),
-          T('3. Line up the two CENTRE lines and tape or clip the arms together. The top is now one straight line across the pot.', '3. Illeszd egymásra a két KÖZÉP vonalat, és ragaszd vagy csipeszeld össze a karokat. A teteje most egy egyenes vonal a darab fölött.'),
+        var hasPairs = t.pairs.length > 0, round2 = t.why === 'round' && t.count <= 2;
+        var steps = [
+          T('1. Cut out every rib (a shape marked “cut 2” twice). Stand the pot on a flat board.', '1. Vágd ki az összes profilt (a „vágj 2 darabot” jelűt kétszer). Tedd a darabot sík deszkára.'),
+          round2 ? '' : t.why === 'tilt' ? T('2. 0° is the high side of the edge. Put each rib at the angle printed on it, going clockwise seen from above.', '2. A 0° az él magas oldala. Minden profilt a ráírt szögnél helyezz el, felülről nézve az óramutató járása szerint.')
+            : t.why === 'facet' ? T('2. 0° is a corner. Put each rib at the angle printed on it, going clockwise seen from above.', '2. A 0° egy sarok. Minden profilt a ráírt szögnél helyezz el, felülről nézve az óramutató járása szerint.')
+            : T('2. Put each rib at the angle printed on it, going clockwise seen from above.', '2. Minden profilt a ráírt szögnél helyezz el, felülről nézve az óramutató járása szerint.'),
+          hasPairs ? T('3. Ribs facing each other join on top: ', '3. Az egymással szemközti profilok a tetejükön összeérnek: ') + t.pairs.join(', ') + T('. Use one pair at a time: bring the two in from opposite sides, bases on the board, line up the CENTRE lines and tape or clip the arms. The top is one straight line.', '. Egyszerre egy párt használj: told be őket szemközti oldalról, a talpuk a deszkán legyen, illeszd egymásra a KÖZÉP vonalakat, és ragaszd vagy csipeszeld össze a karokat. A teteje egy egyenes vonal.')
+            : '',
+          (t.pairNote.indexOf(T('no partner', 'nincs párja')) >= 0 || !hasPairs) ? T('A rib with no partner is held against the pot on its own, base on the board, arm resting on the rim.', 'A pár nélküli profilt egyedül tartsd a darab mellé, a talpa a deszkán, a karja a peremen legyen.') : '',
           T('4. Touches clay first: too wide there. A gap: too narrow. The arms should just rest on the rim: a gap under them means too short, ribs lifted off the board mean too tall.', '4. Ha előbb ér agyaghoz: ott túl széles. Rés marad: túl keskeny. A karok épp a peremen feküdjenek: ha rés van alattuk, túl alacsony, ha a profilok felemelkednek a deszkáról, túl magas.'),
-          t.why === 'tilt' ? T('5. Rib 1 goes on the high side of the edge and rib 3 on the low side. Then take them off and put ribs 2 and 4 on the two sides in between, a quarter turn round.', '5. Az 1-es profil az él magas oldalára, a 3-as az alacsony oldalára kerül. Utána vedd le őket, és a 2-es és 4-es profilt tedd a kettő közötti két oldalra, negyed fordulattal arrébb.')
-            : t.why === 'facet' ? T('5. Rib 1 goes on a corner and rib 3 opposite it. Then take them off and put ribs 2 and 4 a quarter turn round.', '5. Az 1-es profil egy sarokra kerül, a 3-as vele szemben. Utána vedd le őket, és a 2-es és 4-es profilt tedd negyed fordulattal arrébb.')
-            : T('5. Turn the joined frame slowly round the pot to check it all the way round. To take it off, undo the tape and pull the ribs out sideways.', '5. Forgasd lassan körbe az összeillesztett keretet a darab körül, így mindenhol ellenőrzöd. Levételhez bontsd szét a ragasztást, és húzd ki a profilokat oldalra.')];
+          round2 ? T('5. Turn the joined frame slowly round the pot to check it all the way round. To take it off, undo the tape and pull the ribs out sideways.', '5. Forgasd lassan körbe az összeillesztett keretet a darab körül, így mindenhol ellenőrzöd. Levételhez bontsd szét a ragasztást, és húzd ki a profilokat oldalra.') : ''
+        ].filter(Boolean);
         var lines = []; steps.forEach(function (l) { var cur = ''; l.split(' ').forEach(function (wd) { if ((cur + ' ' + wd).length > 95) { lines.push(cur); cur = '   ' + wd; } else cur = cur ? cur + ' ' + wd : wd; }); lines.push(cur); });
         cs = ch; lines.forEach(function (l, i) { parts.push('<text x="' + side + '" y="' + f2(top + ch + 30 + i * 4.4) + '" font-size="3" xml:space="preserve">' + l + '</text>'); });
         ch += 20 + lines.length * 4.4; w = Math.max(w, 150);
@@ -922,8 +961,8 @@ dialog.ai h3{margin:0 0 8px;font:700 19px var(--f-display)}dialog.ai p{margin:0 
     set.list.forEach(function (t, i) { var tp = tplParts(t, i + 1, set.list.length, set.mw); g.push('<g transform="translate(' + x.toFixed(1) + ' 0)">' + tp.body + '</g>'); x += tp.w + 10; h = Math.max(h, tp.h); });
     return '<?xml version="1.0" encoding="UTF-8"?>\n<svg xmlns="http://www.w3.org/2000/svg" width="' + x.toFixed(1) + 'mm" height="' + h.toFixed(1) + 'mm" viewBox="0 0 ' + x.toFixed(1) + ' ' + h.toFixed(1) + '" font-family="sans-serif">' + HATCH + g.join('') + '</svg>';
   }
-  function printTemplates() {
-    var set = templateSet(), n = set.list.length, PW = 190, PH = 269, OV = 14, pages = [];
+  function printTemplates(angs) {
+    var set = templateSet(angs), n = set.list.length, PW = 190, PH = 269, OV = 14, pages = [];
     set.list.forEach(function (t, i) {
       var tp = tplParts(t, i + 1, n, set.mw);
       var cols = tp.w <= PW ? 1 : Math.ceil((tp.w - OV) / (PW - OV)), rows = tp.h <= PH ? 1 : Math.ceil((tp.h - OV) / (PH - OV)), tot = cols * rows, k = 0;
@@ -945,14 +984,73 @@ dialog.ai h3{margin:0 0 8px;font:700 19px var(--f-display)}dialog.ai p{margin:0 
     $('#printArea').innerHTML = pages.join('');
     setTimeout(function () { window.print(); }, 50);
   }
+  function tplPages(set) { var n = set.list.length, pages = 0; set.list.forEach(function (t, i) { var tp = tplParts(t, i + 1, n, set.mw); pages += (tp.w <= 190 ? 1 : Math.ceil((tp.w - 14) / 176)) * (tp.h <= 269 ? 1 : Math.ceil((tp.h - 14) / 255)); }); return pages; }
   function tplInfo() {
     var set = templateSet(), n = set.list.length, pages = 0;
     set.list.forEach(function (t, i) { var tp = tplParts(t, i + 1, n, set.mw); pages += (tp.w <= 190 ? 1 : Math.ceil((tp.w - 14) / 176)) * (tp.h <= 269 ? 1 : Math.ceil((tp.h - 14) / 255)); });
     var ribs = 0; set.list.forEach(function (t) { ribs += t.cut || 1; });
     var el = $('#tplInfo'); if (el) el.textContent = ribs + T(' ribs', ' profil') + ' · ' + pages + (pages === 1 ? T(' A4 page', ' A4 oldal') : T(' A4 pages', ' A4 oldal'));
   }
-  $('#printTplBtn').addEventListener('click', printTemplates);
-  $('#printTplBtn2').addEventListener('click', printTemplates);
+  $('#printTplBtn').addEventListener('click', openRibPicker);
+  $('#printTplBtn2').addEventListener('click', openRibPicker);
+
+  /* ---------- the rib picker: how many ribs, and where, on a top view of the vase ---------- */
+  var RP = null;
+  function openRibPicker() {
+    var dlg = $('#tplDlg'); RP = { angles: ribAngles(), drag: -1 };
+    if (!dlg.showModal) { printTemplates(); return; }
+    rpDraw(); dlg.showModal();
+  }
+  function rpTop() {
+    // outline of the vase seen from above: widest outline, rim and foot, at wet size
+    var mw = makeModel(scaled(P, kWet())), wide = [], rim = [], foot = [], mx = 1;
+    for (var d = 0; d < 360; d += 3) { var th = d * Math.PI / 180, w = 0; for (var z = 0; z <= mw.H; z += mw.H / 60) w = Math.max(w, mw.r(z, th));
+      wide.push([d, w]); rim.push([d, mw.r(mw.H, th)]); foot.push([d, mw.r(0, th)]); mx = Math.max(mx, w); }
+    return { wide: wide, rim: rim, foot: foot, mx: mx };
+  }
+  var RPR = 78, RPH = 96;   // vase drawn inside radius 78, rib handles on a circle of radius 96
+  function rpXY(deg, r) { var a = deg * Math.PI / 180; return [r * Math.sin(a), -r * Math.cos(a)]; }
+  function rpDraw() {
+    var tv = rpTop(), sc = RPR / tv.mx, path = function (list) { return list.map(function (q, i) { var p = rpXY(q[0], q[1] * sc); return (i ? 'L' : 'M') + p[0].toFixed(1) + ' ' + p[1].toFixed(1); }).join('') + 'Z'; };
+    var ang = RP.angles, partner = partnersOf(ang), fk = formKind(), g = [];
+    g.push('<circle r="' + RPH + '" fill="none" stroke="var(--line)" stroke-dasharray="2 3"/>');
+    for (var d = 0; d < 360; d += 30) { var a = rpXY(d, RPH - 4), b = rpXY(d, RPH + 4); g.push('<line x1="' + a[0] + '" y1="' + a[1] + '" x2="' + b[0] + '" y2="' + b[1] + '" stroke="var(--muted)" stroke-width="0.8"/>'); }
+    [[0, 0, -RPH - 15, 'middle'], [90, RPH + 7, 3, 'start'], [180, 0, RPH + 21, 'middle'], [270, -RPH - 7, 3, 'end']].forEach(function (q) { g.push('<text x="' + q[1] + '" y="' + q[2] + '" text-anchor="' + q[3] + '" font-size="8" fill="var(--muted)">' + q[0] + '°</text>'); });
+    g.push('<path d="' + path(tv.wide) + '" fill="var(--accent-soft)" stroke="var(--accent)" stroke-width="1.2"/>');
+    g.push('<path d="' + path(tv.rim) + '" fill="none" stroke="var(--ink)" stroke-width="0.8" stroke-dasharray="3 2"/>');
+    g.push('<path d="' + path(tv.foot) + '" fill="none" stroke="var(--muted)" stroke-width="0.6" stroke-dasharray="1 2"/>');
+    if (fk.why === 'tilt') { var hp = rpXY(0, tv.wide[0][1] * sc - 10); g.push('<text x="' + hp[0] + '" y="' + (hp[1] + 3) + '" text-anchor="middle" font-size="7" fill="var(--accent)" font-weight="700">' + T('high', 'magas') + '</text>'); }
+    // pairs joined on top: a straight line across; single ribs: a line to the centre
+    ang.forEach(function (d, i) { var j = partner[i]; if (j >= 0 && j < i) return; var a = rpXY(d, RPH - 10), b = j >= 0 ? rpXY(ang[j], RPH - 10) : [0, 0];
+      g.push('<line x1="' + a[0].toFixed(1) + '" y1="' + a[1].toFixed(1) + '" x2="' + b[0].toFixed(1) + '" y2="' + b[1].toFixed(1) + '" stroke="var(--ink)" stroke-width="' + (j >= 0 ? 2.2 : 1) + '"' + (j >= 0 ? '' : ' stroke-dasharray="3 2"') + ' stroke-linecap="round"/>'); });
+    ang.forEach(function (d, i) { var p = rpXY(d, RPH); g.push('<g class="rph" data-i="' + i + '" transform="translate(' + p[0].toFixed(1) + ' ' + p[1].toFixed(1) + ')" tabindex="0" role="slider" aria-label="' + T('Rib ', 'Profil ') + (i + 1) + '" aria-valuenow="' + Math.round(d) + '" aria-valuemin="0" aria-valuemax="359"><circle r="11" fill="' + (partner[i] >= 0 ? 'var(--accent)' : 'var(--surface)') + '" stroke="var(--accent)" stroke-width="2"/><text y="4" text-anchor="middle" font-size="11" font-weight="700" fill="' + (partner[i] >= 0 ? '#fff' : 'var(--ink)') + '">' + (i + 1) + '</text></g>'); });
+    $('#tplTop').innerHTML = g.join('');
+    $('#tplN').textContent = ang.length;
+    $('#tplList').innerHTML = ang.map(function (d, i) { return '<label class="rpl"><b>' + (i + 1) + '</b><span class="rpa"><input type="number" min="0" max="359" step="5" inputmode="numeric" data-i="' + i + '" value="' + Math.round(d) + '" aria-label="' + T('Angle of rib ', 'Profil szöge: ') + (i + 1) + '">°</span><small>' + whereAt(d) + (partner[i] >= 0 ? ' · ' + T('pairs with ', 'párja: ') + (partner[i] + 1) : ' · ' + T('no partner', 'nincs párja')) + '</small></label>'; }).join('');
+    var set = templateSet(ang), pages = tplPages(set), cut = 0; set.list.forEach(function (t) { cut += t.cut; });
+    $('#tplSum').textContent = cut + T(' ribs to cut', ' kivágandó profil') + ' · ' + set.pairs.length + (set.pairs.length === 1 ? T(' pair', ' pár') : T(' pairs', ' pár')) + ' · ' + pages + (pages === 1 ? T(' A4 page', ' A4 oldal') : T(' A4 pages', ' A4 oldal'));
+    $('#tplMinus').disabled = ang.length <= 1; $('#tplPlus').disabled = ang.length >= 8;
+  }
+  function rpEven(n) { var out = []; for (var i = 0; i < n; i++) out.push(Math.round(i * 360 / n)); return out; }
+  function rpSet(i, deg) { RP.angles[i] = ((Math.round(deg / 5) * 5) % 360 + 360) % 360; rpDraw(); }
+  $('#tplMinus').addEventListener('click', function () { if (RP.angles.length > 1) { RP.angles = rpEven(RP.angles.length - 1); rpDraw(); } });
+  $('#tplPlus').addEventListener('click', function () { if (RP.angles.length < 8) { RP.angles = rpEven(RP.angles.length + 1); rpDraw(); } });
+  $('#tplEven').addEventListener('click', function () { RP.angles = rpEven(RP.angles.length); rpDraw(); });
+  $('#tplSuggest').addEventListener('click', function () { RP.angles = suggestedAngles(); rpDraw(); });
+  $('#tplList').addEventListener('change', function (e) { var i = +e.target.dataset.i; if (e.target.dataset.i != null && isFinite(+e.target.value)) rpSet(i, +e.target.value); });
+  (function () {
+    var svg = $('#tplTop');
+    function degAt(e) { var b = svg.getBoundingClientRect(), x = (e.clientX - b.left) / b.width * 240 - 120, y = (e.clientY - b.top) / b.height * 240 - 120; return Math.atan2(x, -y) * 180 / Math.PI; }
+    svg.addEventListener('pointerdown', function (e) { var h = e.target.closest('.rph'); if (!h) return; RP.drag = +h.dataset.i; svg.setPointerCapture(e.pointerId); e.preventDefault(); });
+    svg.addEventListener('pointermove', function (e) { if (RP && RP.drag >= 0) rpSet(RP.drag, degAt(e)); });
+    var end = function () { if (RP) RP.drag = -1; };
+    svg.addEventListener('pointerup', end); svg.addEventListener('pointercancel', end);
+    svg.addEventListener('keydown', function (e) { var h = e.target.closest('.rph'); if (!h) return; var i = +h.dataset.i, st = e.shiftKey ? 15 : 5;
+      if (e.key === 'ArrowRight' || e.key === 'ArrowUp') { rpSet(i, RP.angles[i] + st); e.preventDefault(); } else if (e.key === 'ArrowLeft' || e.key === 'ArrowDown') { rpSet(i, RP.angles[i] - st); e.preventDefault(); } else return;
+      var nh = svg.querySelector('.rph[data-i="' + i + '"]'); if (nh) nh.focus(); });
+  })();
+  $('#tplCancel').addEventListener('click', function () { $('#tplDlg').close(); });
+  $('#tplGo').addEventListener('click', function () { TPL.angles = RP.angles.slice(); $('#tplDlg').close(); tplInfo(); printTemplates(TPL.angles); });
 
   function slug() { return ($('#name').value.trim() || 'vase-form').toLowerCase().replace(/[^a-z0-9áéíóöőúüű]+/gi, '-').replace(/^-|-$/g, '') || 'vase-form'; }
   function templateSVG() {
@@ -1238,7 +1336,7 @@ dialog.ai h3{margin:0 0 8px;font:700 19px var(--f-display)}dialog.ai p{margin:0 
     P = withD(d.params || {}); currentId = null; $('#name').value = d.name || piece.title || ''; syncAll(); changed(); renderSaved();
     var fn = $('#fromNote'); fn.hidden = false; fn.textContent = T('Design of your piece “', 'A „') + (piece.title || '') + T('”. Change it here, then tap Save changes to this piece.', '” darab terve. Itt módosíthatod, aztán koppints a Módosítások mentése a darabba gombra.');
     $('#updPieceBtn').hidden = false;
-    if (q.get('print') === '1') setTimeout(function () { $('#printTplBtn').scrollIntoView({ block: 'center' }); try { printTemplates(); } catch (e) {} }, 700);
+    if (q.get('print') === '1') setTimeout(function () { $('#printTplBtn').scrollIntoView({ block: 'center' }); try { openRibPicker(); } catch (e) {} }, 700);
   }
   async function refreshAiLeft() {
     if (!me) return; try { var r = await SB.functions.invoke('name-piece', { body: { task: 'usage' } }); if (!r.error && r.data && typeof r.data.left === 'number') showAiLeft(r.data.left); } catch (e) {}
@@ -1308,6 +1406,9 @@ dialog.ai h3{margin:0 0 8px;font:700 19px var(--f-display)}dialog.ai p{margin:0 
 const LANG_KEY='pottery-log.lang';
 let LANG=(()=>{try{const v=localStorage.getItem(LANG_KEY);if(v==='hu'||v==='en')return v}catch(e){}return /^hu/i.test(navigator.language||'')?'hu':'en'})();
 const HU={
+'Drag the numbered dots round the vase to place each rib. Ribs facing each other join on top in a straight line.':'Húzd a számozott pöttyöket a váza körül, hogy elhelyezd a profilokat. Az egymással szemközti profilok a tetejükön egyenes vonalban összeérnek.',
+'Number of ribs':'Profilok száma','Fewer ribs':'Kevesebb profil','More ribs':'Több profil','Top view of the vase with the ribs':'A váza felülnézete a profilokkal',
+'widest outline':'legszélesebb körvonal','rim':'perem','joined pair':'összeillesztett pár','Space evenly':'Egyenletes elosztás','Suggested':'Javasolt','Print':'Nyomtatás',
 /* tabs, headings */
 'My Pieces':'Darabjaim','Search':'Keresés','Settings':'Beállítások','New':'Új','Edit':'Szerkesztés','Done':'Kész','Back':'Vissza','‹ Back':'‹ Vissza',
 'Save':'Mentés','Cancel':'Mégse','Delete':'Törlés','Close':'Bezárás','Clear':'Törlés','Apply':'Alkalmaz','Reset':'Visszaállítás','Add':'Hozzáadás','Set':'Beállít','Move':'Áthelyezés',
