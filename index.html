@@ -511,6 +511,10 @@ h1.fit{font-size:32px!important}
 .tinput{font-size:16px;font-weight:600}
 .subnav h2,.sheetbar h2{font-size:16px;font-weight:600}
 .nx span,.prow .nx span{font-family:var(--f-body)}
+/* Install guide (installGuide in JS): numbered steps per platform */
+.ig h4{margin:0 0 var(--s1);font:600 13px/1.3 var(--f-body);text-transform:uppercase;letter-spacing:.12em;color:var(--mute)}
+.ig ol{margin:0;padding-left:var(--s3);display:grid;gap:var(--s1)}
+.ig-wrap{display:grid;gap:var(--s2)}
 </style>
 </head>
 <body>
@@ -921,6 +925,31 @@ function designCard(p){const d=p.design;if(!d||!d.params)return '';const q=d.par
 
 /* ---------- Glazes tab ---------- */
 const APP_URL='https://tinyurl.com/Pottery-log';
+
+/* ---------- Install as an app (home screen). Same guide in Settings, the Share box and the login screen. ---------- */
+const PLAT=(()=>{const u=navigator.userAgent||'';if(/iPad|iPhone|iPod/.test(u)||(navigator.platform==='MacIntel'&&navigator.maxTouchPoints>1))return'ios';return/Android/i.test(u)?'android':'other'})();
+const INSTALLED=()=>matchMedia('(display-mode: standalone)').matches||navigator.standalone===true;
+let installEvt=null;
+window.addEventListener('beforeinstallprompt',e=>{e.preventDefault();installEvt=e});
+window.addEventListener('appinstalled',()=>{installEvt=null});
+function installGuide(){
+  const hu=LANG==='hu';
+  const ios=`<section class="ig"><h4>iPhone / iPad</h4><ol>
+    <li>${hu?'Nyisd meg a linket <b>Safariban</b>.':'Open the link in <b>Safari</b>.'}</li>
+    <li>${hu?'Koppints a <b>Megosztás</b> gombra (négyzet felfelé mutató nyíllal). Újabb iPhone-on a címsor melletti <b>•••</b> menüben találod.':'Tap <b>Share</b> (the square with an arrow pointing up). On newer iPhones it is in the <b>•••</b> menu next to the address bar.'}</li>
+    <li>${hu?'Görgess le, és válaszd a <b>Főképernyőhöz adás</b> lehetőséget. Ha nem látod, koppints a <b>Továbbiak</b> gombra.':'Scroll down and choose <b>Add to Home Screen</b>. If it isn’t there, tap <b>More</b>.'}</li>
+    <li>${hu?'Ha látod a <b>Megnyitás webappként</b> kapcsolót, hagyd bekapcsolva. Koppints a <b>Hozzáadás</b> gombra.':'If you see <b>Open as Web App</b>, leave it on. Tap <b>Add</b>.'}</li></ol></section>`;
+  const and=`<section class="ig"><h4>Android</h4><ol>
+    <li>${hu?'Nyisd meg a linket <b>Chrome</b>-ban.':'Open the link in <b>Chrome</b>.'}</li>
+    <li>${hu?'Koppints a jobb felső <b>⋮</b> menüre.':'Tap the <b>⋮</b> menu at the top right.'}</li>
+    <li>${hu?'Válaszd a <b>Hozzáadás a kezdőképernyőhöz</b> vagy az <b>Alkalmazás telepítése</b> lehetőséget, majd a <b>Telepítés</b> gombot.':'Choose <b>Add to home screen</b> or <b>Install app</b>, then tap <b>Install</b>.'}</li>
+    <li>${hu?'Samsung Interneten: <b>≡</b> menü → <b>Oldal hozzáadása</b> → <b>Kezdőképernyő</b>.':'In Samsung Internet: <b>≡</b> menu → <b>Add page to</b> → <b>Home screen</b>.'}</li></ol></section>`;
+  const intro=INSTALLED()?(hu?'Már a kezdőképernyőről használod az appot. Ezt mutasd meg a többieknek:':'You are already using the app from your home screen. Show this to others:')
+    :PLAT==='other'?(hu?'Nyisd meg a linket a telefonodon (a QR-kód a Megosztás alatt van), aztán:':'Open the link on your phone (the QR code is under Share), then:')
+    :(hu?'Így lesz a Pottery Log saját ikonnal a telefonodon, böngészősáv nélkül, mint egy rendes app. Ingyenes, nem kell hozzá App Store vagy Play Áruház.':'This puts Pottery Log on your phone with its own icon and no browser bar, like a normal app. It’s free and needs no App Store or Play Store.');
+  const tip=hu?'Utána nyisd meg az új ikonról, és jelentkezz be egyszer. iPhone-on a kezdőképernyős app a Safaritól külön bejelentkezést kér.':'Then open it from the new icon and log in once. On iPhone, the home-screen app asks you to log in separately from Safari.';
+  return `<div class="ig-wrap" data-noi18n><p class="hint">${intro}</p>${PLAT==='android'?and+ios:ios+and}<p class="hint">${tip}</p></div>`}
+const installNowBtn=()=>installEvt&&!INSTALLED()?`<button class="btn pri" data-act="installnow" data-noi18n>${LANG==='hu'?'Telepítés most':'Install now'}</button>`:'';
 const SHARE_IC='<svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M12 3v12M7.5 7.5 12 3l4.5 4.5"/><path d="M5 12v6.5A2.5 2.5 0 0 0 7.5 21h9a2.5 2.5 0 0 0 2.5-2.5V12"/></svg>';
 let gzKind=lsGet('gzKind','glaze');if(!KC[gzKind])gzKind='glaze';
 function gzItems(k){const used=S.pieces.flatMap(p=>p.layers.filter(l=>l.kind===k&&l.name));
@@ -1061,7 +1090,7 @@ function vSettings(){
   const c=n=>`<span class="cnt">${n}</span>`;
   return `<div class="lt"><h1>Settings</h1></div><div class="status"><span class="dot ${S.on?'on':''}" id="stDot"></span><span id="stTxt">${esc(statusTxt)}</span></div>${banner()}
   <h2 class="gh">Language</h2><div class="group">${grow('lang','','Language',`<span class="val" data-noi18n>${LANG==='hu'?'Magyar':'English'}</span>`)}</div>
-  <h2 class="gh">Help</h2><div class="group">${grow('tour','','Show the app tour','','Where things are and what they’re for')}</div>
+  <h2 class="gh">Help</h2><div class="group">${grow('tour','','Show the app tour','','Where things are and what they’re for')}${grow('installapp','','Install as an app','','Put Pottery Log on your home screen, like a normal app')}</div>
   ${ADM.is?`<h2 class="gh">Admin</h2><div class="group">${grow('admopen','','Studio requests',ADM.pending?`<span class="cnt">${ADM.pending}</span>`:'')}</div>`:''}
   <h2 class="gh">Account</h2><div class="group">${grow('acct','','Signed in as',`<span class="val">${esc(userEmail)}</span>`)}${grow('logout','','Log out')}${grow('delacct','','<span style="color:var(--danger)">Delete my account</span>')}</div>${driveGroup()}
   <h2 class="gh">Backup</h2><div class="group">${grow('page','backup','Export Backup','','Copy all your data as text')}${grow('page','restore','Import Backup','','Restore data from a previous backup')}</div>
@@ -1357,7 +1386,11 @@ const A={
   shareapp:()=>modal(`<h3>Share Pottery Log</h3><p class="hint">Scan the code with a phone camera, or send the link.</p>
     <img src="share-qr.svg" alt="QR code for tinyurl.com/Pottery-log" class="qr-img" width="240" height="240">
     <p class="qr-url" data-noi18n>${esc(APP_URL.replace(/^https:\/\//,''))}</p>
+    <button class="btn" data-act="installapp">How to put it on the home screen</button>
     <div class="mact"><button class="btn" data-act="closemodal">Close</button><button class="btn" data-act="copyapp">Copy link</button>${navigator.share?'<button class="btn pri" data-act="sendapp">Share…</button>':''}</div>`),
+  installapp:()=>modal(`<h3 data-noi18n>${LANG==='hu'?'Telepítés appként':'Install as an app'}</h3>${installGuide()}<div class="mact"><button class="btn" data-act="closemodal">Close</button>${installNowBtn()}</div>`),
+  installnow:async()=>{const ev=installEvt;if(!ev)return;installEvt=null;ev.prompt();let r={};try{r=await ev.userChoice}catch(e){}
+    closeModal();if($('#auth').classList.contains('on'))authView('login');if(r.outcome==='accepted')toast(LANG==='hu'?'A Pottery Log a kezdőképernyődön van':'Pottery Log is on your home screen')},
   copyapp:async()=>{try{await navigator.clipboard.writeText(APP_URL);toast('Link copied')}catch(e){toast(APP_URL)}},
   sendapp:async()=>{try{await navigator.share({title:'Pottery Log',url:APP_URL})}catch(e){}},
   open:id=>{closeModal();if(selectMode&&!sheet){sel.has(id)?sel.delete(id):sel.add(id);render();return}openSheet('detail',id);renderDetail()},
@@ -1563,6 +1596,7 @@ $('#sheet').addEventListener('change',async e=>{const t=e.target;
    Members join with an invite code. Records live in studio_items, photos in the private
    "studio-photos" bucket under the studio's folder, so everyone in the studio sees them. */
 Object.assign(HU,{
+'Install as an app':'Telepítés appként','Put Pottery Log on your home screen, like a normal app':'Tedd a Pottery Logot a kezdőképernyőre, mint egy rendes appot','How to put it on the home screen':'Így teheted a kezdőképernyőre',
 'Import from Notion':'Importálás Notionből',
 'Request a studio':'Műhely igénylése','Request a new studio':'Új műhely igénylése','Send request':'Igénylés küldése','Request sent':'Igénylés elküldve',
 'New studios are checked by hand before members can join, so every studio in Pottery Log is real. It usually takes a day or two.':'Az új műhelyeket kézzel ellenőrizzük, mielőtt tagok csatlakozhatnak, így minden műhely valódi a Pottery Logban. Általában egy-két napig tart.',
@@ -2289,8 +2323,10 @@ function authView(mode,note){
     <form class="panel" data-am="newpw"><label>New password <small>at least 8 characters</small><input type="password" id="aPw" autocomplete="new-password" minlength="8" required></label><div class="err" id="aErr"></div><button class="btn pri" type="submit">Save password</button></form>`;
   else if(mode==='check')body=`<div class="panel"><p style="margin:0">${esc(note||'')}</p></div>
     <div class="row2"><span></span><button class="lnk" type="button" data-am="go" data-to="login">Back to log in</button></div>`;
+  else if(mode==='install')body=`<div class="panel">${installGuide()}</div>${installNowBtn()}
+    <div class="row2"><span></span><button class="lnk" type="button" data-am="go" data-to="login">Back to log in</button></div>`;
   else if(mode==='down')body=`<div class="panel"><p style="margin:0">Pottery Log could not load. Check your internet connection and reload the page.</p></div>`;
-  $('#authBox').innerHTML=head+body+'<p class="sub" style="font-size:13px;margin-top:8px"><a href="terms.html" style="color:var(--mute)">Terms of use</a> · <a href="privacy.html" style="color:var(--mute)">Privacy policy</a> · <button class="lnk" type="button" data-am="lang" data-noi18n style="font-size:13px;padding:0;min-height:0">'+(LANG==='hu'?'English':'Magyar')+'</button></p>';
+  $('#authBox').innerHTML=head+body+'<p class="sub" style="font-size:13px;margin-top:8px"><a href="terms.html" style="color:var(--mute)">Terms of use</a> · <a href="privacy.html" style="color:var(--mute)">Privacy policy</a> · <button class="lnk" type="button" data-am="lang" data-noi18n style="font-size:13px;padding:0;min-height:0">'+(LANG==='hu'?'English':'Magyar')+'</button>'+(INSTALLED()||mode==='install'?'':' · <button class="lnk" type="button" data-am="go" data-to="install" style="font-size:13px;padding:0;min-height:0">Install as an app</button>')+'</p>';
   mountCaptcha();
   const first=$('#authBox input');if(first&&matchMedia('(pointer:fine)').matches)first.focus()}
 $('#auth').addEventListener('click',e=>{if(e.target.closest('[data-am=lang]')){setLang(LANG==='hu'?'en':'hu');return}const b=e.target.closest('[data-am=go]');if(b){e.preventDefault();authView(b.dataset.to)}});

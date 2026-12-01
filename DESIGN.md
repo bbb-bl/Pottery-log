@@ -98,6 +98,7 @@ All live in `index.html` unless noted. Find them by class name or function.
 - Navigation: `.tabbar` + `.tab[aria-current=page]`; `.subnav` with a back `.navb` for pushed pages; `.sheetbar`; `.fchips` / `.fchip.on` for filters; `.dchips` / `.dchip`.
 - Lists: `.group` + `.grow` (grouped rows); `.flist` / `.frow2` / `.shead` (folding stage sections); `.prow` (piece tile, which carries `.thumb`, `.pinfo`, `.pt`, `.meta`, `.badge` and `.nx`); `.erow` (editor rows).
 - Containers: `.panel`, `.card`, `fieldset` + `legend`, `.scard` + `.scrow`, `.banner`.
+- Install guide: `installGuide()` + `.ig-wrap` / `.ig` (numbered steps per platform). Used in Settings → Help, the Share box and the login screen; reuse it rather than writing install steps elsewhere.
 - Studio: `.gz-card` + `.gz-tile` (glaze or combination card), `.gz-hero`, `.newdot`, `.tbadge`, `.sd-*`.
 - Stats: `.st-card`, `.st-bar` + `.st-track`, `.st-months`.
 - Forms: native `input`/`select`/`textarea` (already styled), `label` wrapping its field, `.row` for side-by-side fields, `.cbx` for checkboxes, `.hint`.
