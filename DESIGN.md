@@ -74,6 +74,7 @@ Hierarchy comes from **weight extremes and 3× size jumps**, not from many sizes
 | `--t-body` | 16 / 1.45 | Ysabeau Office 400; 600 for row titles | Everything readable |
 | `--t-meta` | 13 / 1.3 | Ysabeau Office 400, or 600 uppercase as a label | Meta lines, labels |
 
+- A title that cannot fit at 48px (one long Hungarian word such as *Műhelyigénylések*) steps down to 32px. `fitTitles()` in `index.html` does this automatically after every render; never go smaller.
 - One exception: tab bar labels are 11px Ysabeau Office 600, because six Hungarian labels (Beállítások…) must fit across a 390px phone.
 - That is the whole scale: 48 is 3× 16, and 13 is a sub-size of body, not a separate level. Don't add 17, 19, 20, 22, 26 or 34; current uses of those collapse into the four tokens above.
 - Section headings inside a page are Ysabeau Office 600, 13px, uppercase, letter-spacing .12em. They are **not** a mid-size heading.
@@ -103,7 +104,7 @@ All live in `index.html` unless noted. Find them by class name or function.
 - Media: `.carousel`, `.photos`, `.phtile`, `.mini`, the cropper (`.cropwrap`, `.cropbox`).
 - Progress: `.stepper` (stage track).
 
-**Vase Designer (`designer.html`):** it has its own style block. When the main app's tokens change, carry over the same `--dom`/`--acc`/`--ink` values and fonts so both pages read as one product.
+**Vase Designer (`designer.html`):** it has its own style block, ending with a *Pottery Log 3* section that loads the same fonts from `fonts/`. When the main app's tokens change, change them there too so both pages read as one product.
 
 If something new is needed, first try to compose it from the above. Only if that truly can't work, add **one** new class in the matching commented section of the stylesheet, using the tokens, and list it here.
 

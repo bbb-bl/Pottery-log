@@ -196,6 +196,32 @@ dialog.ai h3{margin:0 0 8px;font:700 19px var(--f-display)}dialog.ai p{margin:0 
 .fromnote{margin:0 0 14px;padding:10px 14px;border-radius:16px;background:var(--accent-soft);font-size:14px}
 .aileft{cursor:help;font-family:inherit}
 .mkpiece{margin-top:12px;padding-top:12px;border-top:1px solid var(--line);display:grid;gap:6px}
+
+/* ---------- Pottery Log 3: DESIGN.md rules (same fonts and tokens as index.html) ---------- */
+@font-face{font-family:"Vollkorn";font-weight:400;font-display:swap;src:url(fonts/vollkorn-latin-400-normal.woff2) format("woff2");unicode-range:U+0000-00FF,U+0131,U+0152-0153,U+02BB-02BC,U+02C6,U+02DA,U+02DC,U+0304,U+0308,U+0329,U+2000-206F,U+20AC,U+2122,U+2191,U+2193,U+2212,U+2215,U+FEFF,U+FFFD}
+@font-face{font-family:"Vollkorn";font-weight:400;font-display:swap;src:url(fonts/vollkorn-latin-ext-400-normal.woff2) format("woff2");unicode-range:U+0100-02BA,U+02BD-02C5,U+02C7-02CC,U+02CE-02D7,U+02DD-02FF,U+0304,U+0308,U+0329,U+1D00-1DBF,U+1E00-1E9F,U+1EF2-1EFF,U+2020,U+20A0-20AB,U+20AD-20C0,U+2113,U+2C60-2C7F,U+A720-A7FF}
+@font-face{font-family:"Vollkorn";font-weight:900;font-display:swap;src:url(fonts/vollkorn-latin-900-normal.woff2) format("woff2");unicode-range:U+0000-00FF,U+0131,U+0152-0153,U+02BB-02BC,U+02C6,U+02DA,U+02DC,U+0304,U+0308,U+0329,U+2000-206F,U+20AC,U+2122,U+2191,U+2193,U+2212,U+2215,U+FEFF,U+FFFD}
+@font-face{font-family:"Vollkorn";font-weight:900;font-display:swap;src:url(fonts/vollkorn-latin-ext-900-normal.woff2) format("woff2");unicode-range:U+0100-02BA,U+02BD-02C5,U+02C7-02CC,U+02CE-02D7,U+02DD-02FF,U+0304,U+0308,U+0329,U+1D00-1DBF,U+1E00-1E9F,U+1EF2-1EFF,U+2020,U+20A0-20AB,U+20AD-20C0,U+2113,U+2C60-2C7F,U+A720-A7FF}
+@font-face{font-family:"Ysabeau Office";font-weight:400;font-display:swap;src:url(fonts/ysabeau-office-latin-400-normal.woff2) format("woff2");unicode-range:U+0000-00FF,U+0131,U+0152-0153,U+02BB-02BC,U+02C6,U+02DA,U+02DC,U+0304,U+0308,U+0329,U+2000-206F,U+20AC,U+2122,U+2191,U+2193,U+2212,U+2215,U+FEFF,U+FFFD}
+@font-face{font-family:"Ysabeau Office";font-weight:400;font-display:swap;src:url(fonts/ysabeau-office-latin-ext-400-normal.woff2) format("woff2");unicode-range:U+0100-02BA,U+02BD-02C5,U+02C7-02CC,U+02CE-02D7,U+02DD-02FF,U+0304,U+0308,U+0329,U+1D00-1DBF,U+1E00-1E9F,U+1EF2-1EFF,U+2020,U+20A0-20AB,U+20AD-20C0,U+2113,U+2C60-2C7F,U+A720-A7FF}
+@font-face{font-family:"Ysabeau Office";font-weight:600;font-display:swap;src:url(fonts/ysabeau-office-latin-600-normal.woff2) format("woff2");unicode-range:U+0000-00FF,U+0131,U+0152-0153,U+02BB-02BC,U+02C6,U+02DA,U+02DC,U+0304,U+0308,U+0329,U+2000-206F,U+20AC,U+2122,U+2191,U+2193,U+2212,U+2215,U+FEFF,U+FFFD}
+@font-face{font-family:"Ysabeau Office";font-weight:600;font-display:swap;src:url(fonts/ysabeau-office-latin-ext-600-normal.woff2) format("woff2");unicode-range:U+0100-02BA,U+02BD-02C5,U+02C7-02CC,U+02CE-02D7,U+02DD-02FF,U+0304,U+0308,U+0329,U+1D00-1DBF,U+1E00-1E9F,U+1EF2-1EFF,U+2020,U+20A0-20AB,U+20AD-20C0,U+2113,U+2C60-2C7F,U+A720-A7FF}
+:root{--f-display:Vollkorn,Georgia,serif;--f-body:"Ysabeau Office","Gill Sans",sans-serif;--f-mono:"Ysabeau Office","Gill Sans",sans-serif;
+  --ground:radial-gradient(90vmax 70vmax at -10% -15%,light-dark(rgba(201,120,82,.30),rgba(201,120,82,.16)),transparent 62%),light-dark(#f4ede5,#15110f)}
+body{font-family:var(--f-body);font-size:16px;font-size-adjust:ex-height .5;font-variant-numeric:tabular-nums lining-nums}
+button,input,select,textarea{font-size-adjust:inherit}
+h1{font-family:var(--f-display);font-weight:900;font-size:48px;line-height:1;letter-spacing:-.01em;font-size-adjust:none}
+.eyebrow,.panel h2,.stats dt,th{font-family:var(--f-body);font-weight:600;font-size:13px;letter-spacing:.12em}
+.panel h3{font-family:var(--f-body);font-weight:600;font-size:16px}
+.panel{border-radius:24px;box-shadow:none}
+*{font-variant-numeric:lining-nums tabular-nums}
+.stats dd{font:600 16px/1.3 var(--f-body);font-variant-numeric:lining-nums tabular-nums}
+.stats dd small{font:400 13px/1.3 var(--f-body)}
+.wp b,.hud b{font-variant-numeric:lining-nums tabular-nums}
+/* the warm clay dark mode, not the old grey one */
+@media (prefers-color-scheme: dark){:root:not([data-theme="light"]){--bg:rgba(255,255,255,.07);--surface:rgba(46,38,33,.46);--ink:#f5efe9;--muted:#a89a8e;--line:rgba(255,255,255,.13);--grid:#2a231f;--grid-major:#3d332d;--section:#4a3c33;--accent:#e3a37f;--accent-soft:rgba(227,163,127,.14);--warn:#e8bf7a;--warn-bg:rgba(58,44,22,.7)}}
+:root[data-theme="dark"]{--bg:rgba(255,255,255,.07);--surface:rgba(46,38,33,.46);--ink:#f5efe9;--muted:#a89a8e;--line:rgba(255,255,255,.13);--grid:#2a231f;--grid-major:#3d332d;--section:#4a3c33;--accent:#e3a37f;--accent-soft:rgba(227,163,127,.14);--warn:#e8bf7a;--warn-bg:rgba(58,44,22,.7)}
+.btn--primary,.btn{box-shadow:none}
 </style>
 
 <div class="wrap">

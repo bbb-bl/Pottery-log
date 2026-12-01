@@ -503,6 +503,14 @@ input[type=text],input[type=number],input[type=date],input[type=email],input[typ
 /* left-aligned, not centred */
 .empty{text-align:left;justify-items:start;padding:var(--s6) var(--s2)}
 .auth h1,.auth .sub{text-align:left}
+h1.fit{font-size:32px!important}
+*{font-variant-numeric:lining-nums}
+.eh{font:600 13px/1 var(--f-label);text-transform:uppercase;letter-spacing:.12em;color:var(--mute);padding:var(--s4) 0 var(--s1)}
+.scrow b{font-size:16px;font-weight:600}
+.scrow small{font-size:13px}
+.tinput{font-size:16px;font-weight:600}
+.subnav h2,.sheetbar h2{font-size:16px;font-weight:600}
+.nx span,.prow .nx span{font-family:var(--f-body)}
 </style>
 </head>
 <body>
@@ -968,6 +976,9 @@ function vStats(){
    <h2 class="gh">Forms</h2><div class="panel"><div class="st-bars">${forms.map(([n,v])=>bar(n,v,fmax,n==='Not set'?'var(--line)':'#5f8f86')).join('')}</div></div>
    <div class="group" style="margin-top:22px">${grow('page','shrink','Shrinkage per clay','','From pieces measured at two or more stages')}</div>`}
 
+function fitTitles(){const vw=document.documentElement.clientWidth;document.querySelectorAll('h1').forEach(h=>{h.classList.remove('fit');const r=h.getBoundingClientRect();if(r.width&&(h.scrollWidth>h.clientWidth+1||r.right>vw-8))h.classList.add('fit')})}
+try{document.fonts&&document.fonts.ready.then(fitTitles);addEventListener('resize',()=>{clearTimeout(fitTitles.t);fitTitles.t=setTimeout(fitTitles,150)});
+  addEventListener('DOMContentLoaded',()=>{const m=document.getElementById('main');if(m)new MutationObserver(()=>{cancelAnimationFrame(fitTitles.f);fitTitles.f=requestAnimationFrame(fitTitles)}).observe(m,{childList:true,subtree:true})})}catch(e){}
 function render(){
   const ae=document.activeElement,aid=ae&&ae.id,pos=ae&&ae.selectionStart;
   $$('.tab').forEach(b=>b.setAttribute('aria-current',b.dataset.id===view?'page':'false'));
@@ -976,6 +987,7 @@ function render(){
   $('#bulkbar').hidden=!(view==='pieces'&&!page&&selectMode);$('#bulkCount').textContent=sel.size+' selected';
   fillDatalists();if(page&&page.k==='shrink')calc();
   if(sheet&&sheet.mode==='detail')renderDetail();
+  fitTitles();
   if(aid&&$('#'+aid)&&$('#main').contains($('#'+aid))){const el=$('#'+aid);el.focus({preventScroll:true});try{if(pos!=null)el.setSelectionRange(pos,pos)}catch(e){}}
 }
 function fillDatalists(){const sd=c=>{try{return isLib(c)?sdLib(c).map(x=>x.data.name):[]}catch(e){return []}};
