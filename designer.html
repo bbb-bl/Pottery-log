@@ -166,11 +166,13 @@ dialog.rp{box-sizing:border-box;margin:auto;max-width:440px;width:calc(100% - 24
 .rp-row{display:flex;align-items:center;justify-content:space-between;gap:10px;margin:8px 0}
 .rp-step{display:inline-flex;align-items:center;gap:10px}.rp-step button{width:40px;height:40px;border-radius:50%;border:1px solid var(--line);background:var(--surface);color:var(--ink);font-size:20px;line-height:1}
 .rp-step button:disabled{opacity:.4}.rp-step b{min-width:20px;text-align:center;font-size:18px}
-#tplTop{display:block;width:100%;max-width:300px;margin:4px auto;touch-action:none;user-select:none;font-family:inherit}
-#tplTop .rph{cursor:grab}#tplTop .rph:focus{outline:none}#tplTop .rph:focus circle{stroke-width:3.5}
+.rp-view{position:relative;margin:4px auto;max-width:340px}
+#tplCv{display:block;width:100%;aspect-ratio:1;touch-action:none;user-select:none;cursor:grab;border-radius:16px;background:light-dark(rgba(0,0,0,.03),rgba(255,255,255,.04))}
+#tplCv.grab{cursor:grabbing}
+.rp-top{position:absolute;right:6px;top:6px;border:1px solid var(--line);background:var(--surface);color:var(--ink);border-radius:999px;font:inherit;font-size:12.5px;padding:4px 10px;min-height:32px}
 .rp-legend{font-size:12px!important;color:var(--muted);text-align:center;margin:0 0 6px!important}
 .rp-legend i{display:inline-block;width:14px;height:8px;margin:0 4px 0 10px;vertical-align:middle;border-radius:2px}
-.lg-w{background:var(--accent-soft);border:1px solid var(--accent)}.lg-r{border-top:1.5px dashed var(--ink);height:0!important}.lg-p{background:var(--ink);height:2.5px!important}
+.lg-rib{background:#c0602a;height:3px!important}.lg-p{background:var(--ink);height:2.5px!important}
 .rp-list{display:grid;gap:6px;margin:6px 0}
 .rpl{display:grid;grid-template-columns:24px auto minmax(0,1fr);align-items:center;gap:8px;font-size:14px}.rpa{display:inline-flex;align-items:center;gap:2px}
 .rpl b{display:grid;place-items:center;width:24px;height:24px;border-radius:50%;background:var(--accent);color:#fff;font-size:12px}
@@ -326,10 +328,10 @@ dialog.ai h3{margin:0 0 8px;font:700 19px var(--f-display)}dialog.ai p{margin:0 
 </div>
 
 <dialog class="ai rp" id="tplDlg" aria-labelledby="tplDlgT"><h3 id="tplDlgT">Print cardboard templates</h3>
-<p class="rp-hint">Drag the numbered dots round the vase to place each rib. Ribs facing each other join on top in a straight line.</p>
+<p class="rp-hint">Drag down on the vase to tilt the view, sideways to turn it. Drag a numbered dot to move a rib. Ribs facing each other join on top in a straight line.</p>
 <div class="rp-row"><span>Number of ribs</span><span class="rp-step"><button type="button" id="tplMinus" aria-label="Fewer ribs">−</button><b id="tplN">2</b><button type="button" id="tplPlus" aria-label="More ribs">+</button></span></div>
-<svg id="tplTop" viewBox="-120 -120 240 240" role="group" aria-label="Top view of the vase with the ribs"></svg>
-<p class="rp-legend"><i class="lg-w"></i>widest outline <i class="lg-r"></i>rim <i class="lg-p"></i>joined pair</p>
+<div class="rp-view"><canvas id="tplCv" aria-label="3D view of the vase with the ribs. Use the angle boxes below to place the ribs."></canvas><button type="button" class="rp-top" id="tplTopBtn">Top view</button></div>
+<p class="rp-legend"><i class="lg-rib"></i>rib <i class="lg-p"></i>joined on top</p>
 <div id="tplList" class="rp-list"></div>
 <div class="rp-row"><button type="button" class="btn" id="tplEven">Space evenly</button><button type="button" class="btn" id="tplSuggest">Suggested</button></div>
 <p class="rp-sum" id="tplSum"></p>
@@ -533,22 +535,28 @@ dialog.ai h3{margin:0 0 8px;font:700 19px var(--f-display)}dialog.ai p{margin:0 
   }
   var N3 = 120;
   var bufs = null;
-  function draw3D() {
-    var m = model, W = cv.width, Hc = cv.height;
+  function draw3D() { drawVase(ctx, cv.width, cv.height, model, V.yaw, V.pitch, 0); }
+  // draws the shaded vase; with ringR > 0 it leaves room for a ring of that radius on the floor and
+  // returns the projection, so other things can be drawn in the same view
+  function drawVase(ctx, W, Hc, m, yaw, pitch, ringR) {
     ctx.clearRect(0, 0, W, Hc);
-    var cfg = rowsFor(m), R = cfg.n, N = N3, tot = R * N;
-    if (!bufs || bufs.len !== tot) bufs = { len: tot, X: new Float32Array(tot), D: new Float32Array(tot), Z: new Float32Array(tot), ZR: new Float32Array(tot), SX: new Float32Array(tot), SY: new Float32Array(tot) };
+    var cfg = rowsFor(m), R = cfg.n, N = N3, tot = R * N, bufs = ctx.__bufs;
+    if (!bufs || bufs.len !== tot) bufs = ctx.__bufs = { len: tot, X: new Float32Array(tot), D: new Float32Array(tot), Z: new Float32Array(tot), ZR: new Float32Array(tot), SX: new Float32Array(tot), SY: new Float32Array(tot) };
     var X = bufs.X, D = bufs.D, Z = bufs.Z, ZR = bufs.ZR, SX = bufs.SX, SY = bufs.SY;
-    var cp = Math.cos(V.pitch), sp = Math.sin(V.pitch);
-    var maxR = Math.max(m.rf, m.rE, m.rM) + m.p.soft * 0;
-    var spanY = m.H * cp + 2 * maxR * sp, spanX = 2 * maxR;
-    var s = Math.min(W * 0.84 / spanX, Hc * 0.84 / spanY);
-    var cx = W / 2, cy = Hc / 2 + (m.rf - m.rM) * sp * s * 0.5;
+    var cp = Math.cos(pitch), sp = Math.sin(pitch);
+    var maxR = Math.max(m.rf, m.rE, m.rM) + m.p.soft * 0, s, cx = W / 2, cy;
+    if (ringR > 0) {
+      var ext = ringR * 1.24, up = Math.max(m.H / 2 * cp + maxR * sp, ext * sp - m.H / 2 * cp), dn = m.H / 2 * cp + ext * sp + 14 * (1 - sp);
+      s = Math.min(W * 0.94 / (2 * ext), Hc * 0.94 / (up + dn)); cy = Hc / 2 + (up - dn) * s / 2;
+    } else {
+      var spanY = m.H * cp + 2 * maxR * sp, spanX = 2 * maxR;
+      s = Math.min(W * 0.84 / spanX, Hc * 0.84 / spanY); cy = Hc / 2 + (m.rf - m.rM) * sp * s * 0.5;
+    }
     var zeCol = new Float32Array(N);
     var halfH = m.H / 2;
     for (var j = 0; j < N; j++) {
       var th = j / N * 2 * Math.PI, ze = m.zEdge(th); zeCol[j] = ze;
-      var a = th + V.yaw, ca = Math.cos(a), sa = Math.sin(a);
+      var a = th + yaw, ca = Math.cos(a), sa = Math.sin(a);
       for (var i = 0; i < R; i++) {
         var z = rowZ(m, cfg, i, ze), r = m.r(z, th), k = i * N + j;
         var x = r * ca, d = r * sa, zz = z - halfH;
@@ -607,6 +615,7 @@ dialog.ai h3{margin:0 0 8px;font:700 19px var(--f-display)}dialog.ai p{margin:0 
       ctx.strokeStyle = 'rgb(' + Math.round(topBase[0] * 1.05) + ',' + Math.round(topBase[1] * 1.05) + ',' + Math.round(topBase[2] * 1.05) + ')';
       ctx.lineWidth = Math.max(1.5, P.wall * (1 - P.shrink / 100) * s * 0.55); ctx.stroke();
     }
+    return { cx: cx, cy: cy, s: s, cp: cp, sp: sp, halfH: m.H / 2, yaw: yaw };
   }
 
   var drag = null;
@@ -999,32 +1008,54 @@ dialog.ai h3{margin:0 0 8px;font:700 19px var(--f-display)}dialog.ai p{margin:0 
   function openRibPicker() {
     var dlg = $('#tplDlg'); RP = { angles: ribAngles(), drag: -1 };
     if (!dlg.showModal) { printTemplates(); return; }
-    rpDraw(); dlg.showModal();
+    RPV = { yaw: -Math.PI / 2, pitch: Math.PI / 2 }; dlg.showModal(); rpDraw();
   }
-  function rpTop() {
-    // outline of the vase seen from above: widest outline, rim and foot, at wet size
-    var mw = makeModel(scaled(P, kWet())), wide = [], rim = [], foot = [], mx = 1;
-    for (var d = 0; d < 360; d += 3) { var th = d * Math.PI / 180, w = 0; for (var z = 0; z <= mw.H; z += mw.H / 60) w = Math.max(w, mw.r(z, th));
-      wide.push([d, w]); rim.push([d, mw.r(mw.H, th)]); foot.push([d, mw.r(0, th)]); mx = Math.max(mx, w); }
-    return { wide: wide, rim: rim, foot: foot, mx: mx };
+  var RPV = { yaw: -Math.PI / 2, pitch: Math.PI / 2 }, RPP = null, RPHANDLES = [];   // top view, 0° at the top
+  function rpCss(name, fb) { try { var el = document.createElement('i'); el.style.color = 'var(' + name + ')'; $('#tplDlg').appendChild(el); var v = getComputedStyle(el).color; el.remove(); return v && v !== 'rgba(0, 0, 0, 0)' ? v : fb; } catch (e) { return fb; } }
+  function rpDraw3D() {
+    var c = $('#tplCv'), r = c.getBoundingClientRect(), dpr = Math.min(2, window.devicePixelRatio || 1);
+    var W = Math.max(10, Math.round(r.width * dpr)), Hc = Math.max(10, Math.round(r.height * dpr)); if (c.width !== W || c.height !== Hc) { c.width = W; c.height = Hc; }
+    var x = c.getContext('2d'), m = model, maxR = 0, ang = RP.angles, partner = partnersOf(ang);
+    for (var d0 = 0; d0 < 360; d0 += 5) for (var z0 = 0; z0 <= m.H; z0 += m.H / 40) maxR = Math.max(maxR, m.r(z0, d0 * Math.PI / 180));
+    var ringR = maxR * 1.28, pr = drawVase(x, W, Hc, m, RPV.yaw, RPV.pitch, ringR); RPP = pr;
+    var P3 = function (rad, th, z) { var a = th + pr.yaw, X = rad * Math.cos(a), Dd = rad * Math.sin(a), zz = z - pr.halfH; return [pr.cx + X * pr.s, pr.cy - zz * pr.cp * pr.s + Dd * pr.sp * pr.s, Dd]; };
+    var ink = rpCss('--ink', '#222'), mut = rpCss('--muted', '#888'), acc = rpCss('--accent', '#865628'), rib = '#c0602a', u = dpr;
+    var behind = function (th) { return pr.cp > 0.05 && Math.sin(th + pr.yaw) < -0.05; };
+    // floor ring with tick marks (drawn under everything else)
+    var ringPath = function () { x.beginPath(); for (var k = 0; k <= 72; k++) { var q = P3(ringR, k * 5 * Math.PI / 180, 0); if (k) x.lineTo(q[0], q[1]); else x.moveTo(q[0], q[1]); } };
+    x.save(); x.globalCompositeOperation = 'destination-over'; ringPath(); x.strokeStyle = mut; x.lineWidth = 1 * u; x.setLineDash([3 * u, 4 * u]); x.stroke(); x.restore();
+    x.setLineDash([]);
+    // a rib: its outline just outside the wall, its top arm to the centre (or across to its partner)
+    var ribLine = function (deg, i, front) {
+      var th = deg * Math.PI / 180; if (behind(th) === front) return;
+      x.beginPath(); for (var k = 0; k <= 40; k++) { var z = m.H * k / 40, q = P3(m.r(z, th) + 1.5, th, z); if (k) x.lineTo(q[0], q[1]); else x.moveTo(q[0], q[1]); }
+      var j = partner[i], tip = j >= 0 ? null : P3(0, th, m.H), rim = P3(m.r(m.H, th) + 1.5, th, m.H); if (tip) x.lineTo(tip[0], tip[1]);
+      x.strokeStyle = rib; x.globalAlpha = front ? 1 : 0.35; x.lineWidth = 3 * u; x.lineCap = 'round'; x.lineJoin = 'round'; x.stroke(); x.globalAlpha = 1;
+      var f = P3(ringR, th, 0), b = P3(m.r(0, th), th, 0); x.beginPath(); x.moveTo(b[0], b[1]); x.lineTo(f[0], f[1]); x.strokeStyle = mut; x.lineWidth = 1 * u; x.globalAlpha = front ? 0.9 : 0.35; x.stroke(); x.globalAlpha = 1;
+    };
+    x.save(); x.globalCompositeOperation = 'destination-over'; ang.forEach(function (d, i) { ribLine(d, i, false); }); x.restore();
+    ang.forEach(function (d, i) { ribLine(d, i, true); });
+    // pairs: one straight line across the top
+    ang.forEach(function (d, i) { var j = partner[i]; if (j < i) return; var A = P3(m.r(m.H, d * Math.PI / 180) + 1.5, d * Math.PI / 180, m.H), B = P3(m.r(m.H, ang[j] * Math.PI / 180) + 1.5, ang[j] * Math.PI / 180, m.H);
+      x.beginPath(); x.moveTo(A[0], A[1]); x.lineTo(B[0], B[1]); x.strokeStyle = ink; x.lineWidth = 3.2 * u; x.lineCap = 'round'; x.stroke(); });
+    // degree labels and the high side
+    x.font = '600 ' + 11 * u + 'px system-ui, sans-serif'; x.textAlign = 'center'; x.textBaseline = 'middle';
+    [0, 90, 180, 270].forEach(function (d) { var q = P3(ringR, d * Math.PI / 180, 0), o = P3(ringR * 1.2, d * Math.PI / 180, 0), dx = o[0] - q[0], dy = o[1] - q[1], L = Math.hypot(dx, dy) || 1, k = 22 * u;
+      if (L < 6 * u) { dx = 0; dy = d === 0 ? -1 : 1; L = 1; k = 20 * u; }   // seen from the side: put the label above (back) or below (front) the dot
+      x.fillStyle = mut; x.fillText(d + '°', q[0] + dx / L * k, q[1] + dy / L * k); });
+    if (formKind().why === 'tilt') { var hq = P3(m.r(m.H, 0) * 0.55, 0, m.H); x.fillStyle = acc; x.fillText(T('high side', 'magas oldal'), hq[0], hq[1] + (pr.cp > 0.3 ? -8 * u : 0)); }
+    // handles on the floor ring
+    RPHANDLES = ang.map(function (d, i) { var q = P3(ringR, d * Math.PI / 180, 0); return { i: i, x: q[0], y: q[1] }; });
+    $('#tplCv').dataset.handles = JSON.stringify(RPHANDLES.map(function (h) { return [Math.round(h.x / u), Math.round(h.y / u)]; }));
+    RPHANDLES.slice().sort(function (a, b) { return a.y - b.y; }).forEach(function (h) { var paired = partner[h.i] >= 0;
+      x.globalAlpha = behind(ang[h.i] * Math.PI / 180) ? 0.55 : 1;
+      x.beginPath(); x.arc(h.x, h.y, 12 * u, 0, 2 * Math.PI); x.fillStyle = paired ? acc : rpCss('--surface', '#fff'); x.fill(); x.lineWidth = 2 * u; x.strokeStyle = acc; x.stroke();
+      x.fillStyle = paired ? '#fff' : ink; x.font = '700 ' + 12 * u + 'px system-ui, sans-serif'; x.fillText(String(h.i + 1), h.x, h.y + 0.5 * u); x.globalAlpha = 1; });
   }
-  var RPR = 78, RPH = 96;   // vase drawn inside radius 78, rib handles on a circle of radius 96
-  function rpXY(deg, r) { var a = deg * Math.PI / 180; return [r * Math.sin(a), -r * Math.cos(a)]; }
   function rpDraw() {
-    var tv = rpTop(), sc = RPR / tv.mx, path = function (list) { return list.map(function (q, i) { var p = rpXY(q[0], q[1] * sc); return (i ? 'L' : 'M') + p[0].toFixed(1) + ' ' + p[1].toFixed(1); }).join('') + 'Z'; };
-    var ang = RP.angles, partner = partnersOf(ang), fk = formKind(), g = [];
-    g.push('<circle r="' + RPH + '" fill="none" stroke="var(--line)" stroke-dasharray="2 3"/>');
-    for (var d = 0; d < 360; d += 30) { var a = rpXY(d, RPH - 4), b = rpXY(d, RPH + 4); g.push('<line x1="' + a[0] + '" y1="' + a[1] + '" x2="' + b[0] + '" y2="' + b[1] + '" stroke="var(--muted)" stroke-width="0.8"/>'); }
-    [[0, 0, -RPH - 15, 'middle'], [90, RPH + 7, 3, 'start'], [180, 0, RPH + 21, 'middle'], [270, -RPH - 7, 3, 'end']].forEach(function (q) { g.push('<text x="' + q[1] + '" y="' + q[2] + '" text-anchor="' + q[3] + '" font-size="8" fill="var(--muted)">' + q[0] + '°</text>'); });
-    g.push('<path d="' + path(tv.wide) + '" fill="var(--accent-soft)" stroke="var(--accent)" stroke-width="1.2"/>');
-    g.push('<path d="' + path(tv.rim) + '" fill="none" stroke="var(--ink)" stroke-width="0.8" stroke-dasharray="3 2"/>');
-    g.push('<path d="' + path(tv.foot) + '" fill="none" stroke="var(--muted)" stroke-width="0.6" stroke-dasharray="1 2"/>');
-    if (fk.why === 'tilt') { var hp = rpXY(0, tv.wide[0][1] * sc - 10); g.push('<text x="' + hp[0] + '" y="' + (hp[1] + 3) + '" text-anchor="middle" font-size="7" fill="var(--accent)" font-weight="700">' + T('high', 'magas') + '</text>'); }
-    // pairs joined on top: a straight line across; single ribs: a line to the centre
-    ang.forEach(function (d, i) { var j = partner[i]; if (j >= 0 && j < i) return; var a = rpXY(d, RPH - 10), b = j >= 0 ? rpXY(ang[j], RPH - 10) : [0, 0];
-      g.push('<line x1="' + a[0].toFixed(1) + '" y1="' + a[1].toFixed(1) + '" x2="' + b[0].toFixed(1) + '" y2="' + b[1].toFixed(1) + '" stroke="var(--ink)" stroke-width="' + (j >= 0 ? 2.2 : 1) + '"' + (j >= 0 ? '' : ' stroke-dasharray="3 2"') + ' stroke-linecap="round"/>'); });
-    ang.forEach(function (d, i) { var p = rpXY(d, RPH); g.push('<g class="rph" data-i="' + i + '" transform="translate(' + p[0].toFixed(1) + ' ' + p[1].toFixed(1) + ')" tabindex="0" role="slider" aria-label="' + T('Rib ', 'Profil ') + (i + 1) + '" aria-valuenow="' + Math.round(d) + '" aria-valuemin="0" aria-valuemax="359"><circle r="11" fill="' + (partner[i] >= 0 ? 'var(--accent)' : 'var(--surface)') + '" stroke="var(--accent)" stroke-width="2"/><text y="4" text-anchor="middle" font-size="11" font-weight="700" fill="' + (partner[i] >= 0 ? '#fff' : 'var(--ink)') + '">' + (i + 1) + '</text></g>'); });
-    $('#tplTop').innerHTML = g.join('');
+    var ang = RP.angles, partner = partnersOf(ang);
+    rpDraw3D();
+    $('#tplTopBtn').hidden = RPV.pitch > 1.55;
     $('#tplN').textContent = ang.length;
     $('#tplList').innerHTML = ang.map(function (d, i) { return '<label class="rpl"><b>' + (i + 1) + '</b><span class="rpa"><input type="number" min="0" max="359" step="5" inputmode="numeric" data-i="' + i + '" value="' + Math.round(d) + '" aria-label="' + T('Angle of rib ', 'Profil szöge: ') + (i + 1) + '">°</span><small>' + whereAt(d) + (partner[i] >= 0 ? ' · ' + T('pairs with ', 'párja: ') + (partner[i] + 1) : ' · ' + T('no partner', 'nincs párja')) + '</small></label>'; }).join('');
     var set = templateSet(ang), pages = tplPages(set), cut = 0; set.list.forEach(function (t) { cut += t.cut; });
@@ -1039,15 +1070,23 @@ dialog.ai h3{margin:0 0 8px;font:700 19px var(--f-display)}dialog.ai p{margin:0 
   $('#tplSuggest').addEventListener('click', function () { RP.angles = suggestedAngles(); rpDraw(); });
   $('#tplList').addEventListener('change', function (e) { var i = +e.target.dataset.i; if (e.target.dataset.i != null && isFinite(+e.target.value)) rpSet(i, +e.target.value); });
   (function () {
-    var svg = $('#tplTop');
-    function degAt(e) { var b = svg.getBoundingClientRect(), x = (e.clientX - b.left) / b.width * 240 - 120, y = (e.clientY - b.top) / b.height * 240 - 120; return Math.atan2(x, -y) * 180 / Math.PI; }
-    svg.addEventListener('pointerdown', function (e) { var h = e.target.closest('.rph'); if (!h) return; RP.drag = +h.dataset.i; svg.setPointerCapture(e.pointerId); e.preventDefault(); });
-    svg.addEventListener('pointermove', function (e) { if (RP && RP.drag >= 0) rpSet(RP.drag, degAt(e)); });
-    var end = function () { if (RP) RP.drag = -1; };
-    svg.addEventListener('pointerup', end); svg.addEventListener('pointercancel', end);
-    svg.addEventListener('keydown', function (e) { var h = e.target.closest('.rph'); if (!h) return; var i = +h.dataset.i, st = e.shiftKey ? 15 : 5;
-      if (e.key === 'ArrowRight' || e.key === 'ArrowUp') { rpSet(i, RP.angles[i] + st); e.preventDefault(); } else if (e.key === 'ArrowLeft' || e.key === 'ArrowDown') { rpSet(i, RP.angles[i] - st); e.preventDefault(); } else return;
-      var nh = svg.querySelector('.rph[data-i="' + i + '"]'); if (nh) nh.focus(); });
+    var c = $('#tplCv'), act = null;
+    var pt = function (e) { var b = c.getBoundingClientRect(), d = c.width / b.width; return [(e.clientX - b.left) * d, (e.clientY - b.top) * d]; };
+    // where on the floor (z = 0) a screen point falls, as an angle round the vase
+    var degAt = function (q) { var p = RPP; if (!p) return 0; var X = (q[0] - p.cx) / p.s, Dd = ((q[1] - p.cy) / p.s - p.halfH * p.cp) / Math.max(0.2, p.sp); return (Math.atan2(Dd, X) - p.yaw) * 180 / Math.PI; };
+    c.addEventListener('pointerdown', function (e) { if (!RP) return; var q = pt(e), d = c.width / c.getBoundingClientRect().width, hit = null;
+      RPHANDLES.forEach(function (h) { var dist = Math.hypot(h.x - q[0], h.y - q[1]); if (dist < 22 * d && (!hit || dist < hit.dist)) hit = { i: h.i, dist: dist }; });
+      act = hit ? { rib: hit.i } : { x: e.clientX, y: e.clientY, yaw: RPV.yaw, pitch: RPV.pitch };
+      c.classList.add('grab'); try { c.setPointerCapture(e.pointerId); } catch (er) {} e.preventDefault(); });
+    c.addEventListener('pointermove', function (e) { if (!act || !RP) return;
+      if (act.rib != null) { rpSet(act.rib, degAt(pt(e))); return; }
+      RPV.yaw = act.yaw - (e.clientX - act.x) * 0.01;
+      RPV.pitch = clamp(act.pitch - (e.clientY - act.y) * 0.008, 0.22, Math.PI / 2);   // drag down: from the top towards the side
+      rpDraw(); });
+    var end = function () { act = null; c.classList.remove('grab'); };
+    c.addEventListener('pointerup', end); c.addEventListener('pointercancel', end);
+    $('#tplTopBtn').addEventListener('click', function () { RPV.pitch = Math.PI / 2; RPV.yaw = -Math.PI / 2; rpDraw(); });
+    window.addEventListener('resize', function () { if ($('#tplDlg').open) rpDraw(); });
   })();
   $('#tplCancel').addEventListener('click', function () { $('#tplDlg').close(); });
   $('#tplGo').addEventListener('click', function () { TPL.angles = RP.angles.slice(); $('#tplDlg').close(); tplInfo(); printTemplates(TPL.angles); });
@@ -1406,7 +1445,8 @@ dialog.ai h3{margin:0 0 8px;font:700 19px var(--f-display)}dialog.ai p{margin:0 
 const LANG_KEY='pottery-log.lang';
 let LANG=(()=>{try{const v=localStorage.getItem(LANG_KEY);if(v==='hu'||v==='en')return v}catch(e){}return /^hu/i.test(navigator.language||'')?'hu':'en'})();
 const HU={
-'Drag the numbered dots round the vase to place each rib. Ribs facing each other join on top in a straight line.':'Húzd a számozott pöttyöket a váza körül, hogy elhelyezd a profilokat. Az egymással szemközti profilok a tetejükön egyenes vonalban összeérnek.',
+'Drag down on the vase to tilt the view, sideways to turn it. Drag a numbered dot to move a rib. Ribs facing each other join on top in a straight line.':'Húzd lefelé a vázát a nézet döntéséhez, oldalra a forgatáshoz. A számozott pöttyöt húzva mozgatod a profilt. Az egymással szemközti profilok a tetejükön egyenes vonalban összeérnek.',
+'Top view':'Felülnézet','high side':'magas oldal','rib':'profil','joined on top':'tetején összeillesztve','3D view of the vase with the ribs. Use the angle boxes below to place the ribs.':'A váza 3D nézete a profilokkal. A profilokat a lenti szögmezőkkel helyezheted el.',
 'Number of ribs':'Profilok száma','Fewer ribs':'Kevesebb profil','More ribs':'Több profil','Top view of the vase with the ribs':'A váza felülnézete a profilokkal',
 'widest outline':'legszélesebb körvonal','rim':'perem','joined pair':'összeillesztett pár','Space evenly':'Egyenletes elosztás','Suggested':'Javasolt','Print':'Nyomtatás',
 /* tabs, headings */
