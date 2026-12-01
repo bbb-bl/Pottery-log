@@ -1,0 +1,32 @@
+# Free Supabase projects pause after about a week without use, and the app then fails to load
+# until someone restores the project in the Supabase dashboard. This runs once a day and makes one
+# small database request so the project counts as active. It uses the public (publishable) key that
+# is already in index.html; Row Level Security still applies, so it can't read anyone's data.
+name: Keep Supabase awake
+
+on:
+  schedule:
+    - cron: '17 6 * * *'   # every day at 06:17 UTC
+  workflow_dispatch: {}     # "Run workflow" button on the Actions tab
+
+permissions: {}
+
+jobs:
+  ping:
+    runs-on: ubuntu-latest
+    timeout-minutes: 5
+    steps:
+      - name: Ping the database
+        env:
+          SUPABASE_URL: https://bevwgmlsgbvgnptinisy.supabase.co
+          SUPABASE_KEY: sb_publishable_93xtMcG6Lea4Qz5rzJEJEg_CkAdXb5z
+        run: |
+          code=$(curl -s -o /dev/null -w '%{http_code}' --max-time 30 \
+            -H "apikey: $SUPABASE_KEY" -H "Authorization: Bearer $SUPABASE_KEY" \
+            "$SUPABASE_URL/rest/v1/studios?select=id&limit=1")
+          echo "Supabase answered HTTP $code"
+          # 200 (or 401/403 from Row Level Security) means the database answered; 5xx or no answer means it is down or paused
+          case "$code" in
+            2*|401|403) exit 0 ;;
+            *) echo "::error::Supabase did not answer normally (HTTP $code). It may be paused: open the project in the Supabase dashboard and restore it."; exit 1 ;;
+          esac
