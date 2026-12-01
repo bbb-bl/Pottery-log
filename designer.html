@@ -821,19 +821,26 @@ dialog.ai h3{margin:0 0 8px;font:700 19px var(--f-display)}dialog.ai p{margin:0 
     return out;
   }
   function templateSet() {
-    // plain ribs: the pot's outline, closed by a straight top at rim height, a straight back and the base
+    // ribs with the pot's outline and a straight top arm. Round: one rib, cut twice (a pair).
+    // Asymmetric (tilted edge or facets): a rib at every quarter turn, 1 & 3 and 2 & 4 joining as pairs.
     var k = kWet(), mw = makeModel(scaled(P, k)), tilted = Math.abs(P.tilt) >= 1, nf = P.facU >= 3 ? P.facU : (P.facL >= 3 ? P.facL : 0);
-    var why = tilted ? 'tilt' : nf ? 'facet' : 'round', ths = [0, Math.PI], list = [];
-    ths.forEach(function (th) {
+    var why = tilted ? 'tilt' : nf ? 'facet' : 'round', ths = why === 'round' ? [0, Math.PI] : [0, Math.PI / 2, Math.PI, 3 * Math.PI / 2], list = [];
+    var whereAt = function (th) {
+      if (why === 'tilt') return Math.abs(th) < 0.01 ? T('high side of the edge', 'az él magas oldala') : Math.abs(th - Math.PI) < 0.01 ? T('low side of the edge', 'az él alacsony oldala') : T('side, a quarter turn from the high side', 'oldal, negyed fordulatra a magas oldaltól');
+      if (why === 'facet') { var u = th / (2 * Math.PI / nf), f = u - Math.floor(u + 1e-6);
+        return f < 0.02 || f > 0.98 ? T('on a corner', 'sarkon') : Math.abs(f - 0.5) < 0.02 ? T('middle of a flat side', 'egy lap közepén') : T('on a flat side, off its middle', 'lapon, a közepén kívül'); }
+      return T('all round', 'körben');
+    };
+    ths.forEach(function (th, i) {
       var pts = profileAt(mw, th), maxR = 0; pts.forEach(function (q) { maxR = Math.max(maxR, q[0]); });
-      var same = list.find(function (D) { return D.pts.length === pts.length && D.pts.every(function (q, i) { return Math.abs(q[0] - pts[i][0]) < 0.5 && Math.abs(q[1] - pts[i][1]) < 0.5; }); });
-      if (same) { same.cut++; return; }
-      var flat = nf % 2 === 1 && Math.abs(th - Math.PI) < 0.01;
-      var what = why === 'tilt' ? (Math.abs(th) < 0.01 ? T('high side of the edge', 'az él magas oldala') : T('low side of the edge', 'az él alacsony oldala'))
-        : why === 'facet' ? (flat ? T('middle of a flat side', 'egy lap közepén') : T('on a corner', 'sarkon')) : T('all round', 'körben');
-      list.push({ kind: 'rib', th: th, pts: pts, maxR: maxR, what: what, cut: 1, why: why });
+      var same = list.find(function (D) { return D.pts.length === pts.length && D.pts.every(function (q, j) { return Math.abs(q[0] - pts[j][0]) < 0.5 && Math.abs(q[1] - pts[j][1]) < 0.5; }); });
+      if (same) { same.cut++; same.nums.push(i + 1); return; }
+      list.push({ kind: 'rib', th: th, pts: pts, maxR: maxR, what: whereAt(th), cut: 1, nums: [i + 1], why: why, four: ths.length === 4 });
     });
-    list.forEach(function (D, i) { D.n = i + 1; D.label = T('Rib ', 'Profil ') + D.n + ' · ' + D.what + (D.cut > 1 ? ' · ' + T('cut ', 'vágj ') + D.cut + T('', ' darabot') : ''); });
+    list.forEach(function (D) {
+      D.n = D.nums.join('·');
+      D.label = (why === 'round' ? T('Rib · all round', 'Profil · körben') : T('Rib ', 'Profil ') + D.nums.join(T(' & ', ' és ')) + ' · ' + D.what) + (D.cut > 1 ? ' · ' + T('cut ', 'vágj ') + D.cut + T('', ' darabot') : '');
+    });
     return { mw: mw, list: list, why: why };
   }
   var HATCH = '<defs><pattern id="ovl" width="3" height="3" patternUnits="userSpaceOnUse" patternTransform="rotate(45)"><line x1="0" y1="0" x2="0" y2="3" stroke="#000" stroke-width="0.25"/></pattern></defs>';
@@ -860,17 +867,19 @@ dialog.ai h3{margin:0 0 8px;font:700 19px var(--f-display)}dialog.ai p{margin:0 
       }
       parts.push('<text x="' + f2(ox + rH + 3) + '" y="' + f2(+Y(H) + 4.5) + '" font-size="3">' + T('↑ rests on the rim', '↑ a peremen fekszik') + '</text>');
       parts.push('<text x="' + f2(ox + back - 3) + '" y="' + f2(+Y(0) - 3) + '" font-size="3.5" text-anchor="end">' + T('BASE · stands on the board', 'TALP · a deszkán áll') + '</text>');
-      parts.push('<text x="' + f2(ox + back - 3) + '" y="' + f2(top + (H + B) / 2) + '" font-size="7" font-weight="bold" text-anchor="end">' + t.n + '</text>');
+      parts.push('<text x="' + f2(ox + back - 3) + '" y="' + f2(top + (H + B) / 2) + '" font-size="7" font-weight="bold" text-anchor="end">' + (t.why === 'round' ? '' : t.n) + '</text>');
+      if (t.four) parts.push('<text x="' + f2(ox + back - 3) + '" y="' + f2(top + (H + B) / 2 + (t.cut > 1 ? 11 : 6)) + '" font-size="3" text-anchor="end">' + t.nums.map(function (n) { return n + T(' pairs with ', ' párja: ') + ((n + 1) % 4 + 1); }).join(', ') + '</text>');
       if (t.cut > 1) parts.push('<text x="' + f2(ox + back - 3) + '" y="' + f2(top + (H + B) / 2 + 6) + '" font-size="3.5" text-anchor="end">' + T('cut ', 'vágj ') + t.cut + '×</text>');
       w = ox + back + side; ch = H + B;
       if (idx === 1) {
-        var two = t.cut > 1 ? T('Cut out this rib twice.', 'Vágd ki ezt a profilt kétszer.') : T('Cut out rib 1 and rib 2.', 'Vágd ki az 1-es és a 2-es profilt.');
+        var two = !t.four ? T('Cut out this rib twice.', 'Vágd ki ezt a profilt kétszer.') : T('Cut out all 4 ribs (a shape marked “cut 2” twice).', 'Vágd ki mind a 4 profilt (a „vágj 2 darabot” jelűt kétszer).');
         var steps = [T('1. ', '1. ') + two + T(' Stand the pot on a flat board.', ' Tedd a darabot sík deszkára.'),
-          T('2. Bring one rib in from each side, bases on the board, until the top arms overlap over the middle of the pot.', '2. Told be a két profilt két oldalról, a talpuk a deszkán legyen, amíg a felső karjuk a darab közepe fölött átfedi egymást.'),
+          t.four ? T('2. Work with one pair at a time: rib 1 with rib 3, then rib 2 with rib 4. Bring the two ribs in from opposite sides, bases on the board, until their top arms overlap over the middle.', '2. Egyszerre egy párral dolgozz: 1-es a 3-assal, utána 2-es a 4-essel. Told be a két profilt szemközti oldalról, a talpuk a deszkán legyen, amíg a felső karjuk középen átfedi egymást.')
+            : T('2. Bring one rib in from each side, bases on the board, until the top arms overlap over the middle of the pot.', '2. Told be a két profilt két oldalról, a talpuk a deszkán legyen, amíg a felső karjuk a darab közepe fölött átfedi egymást.'),
           T('3. Line up the two CENTRE lines and tape or clip the arms together. The top is now one straight line across the pot.', '3. Illeszd egymásra a két KÖZÉP vonalat, és ragaszd vagy csipeszeld össze a karokat. A teteje most egy egyenes vonal a darab fölött.'),
           T('4. Touches clay first: too wide there. A gap: too narrow. The arms should just rest on the rim: a gap under them means too short, ribs lifted off the board mean too tall.', '4. Ha előbb ér agyaghoz: ott túl széles. Rés marad: túl keskeny. A karok épp a peremen feküdjenek: ha rés van alattuk, túl alacsony, ha a profilok felemelkednek a deszkáról, túl magas.'),
-          t.why === 'tilt' ? T('5. Put rib 1 on the high side of the edge and rib 2 on the low side.', '5. Az 1-es profil az él magas oldalára, a 2-es az alacsony oldalára kerüljön.')
-            : t.why === 'facet' ? T('5. Put rib 1 on a corner' + (list2(mw) ? ' and rib 2 on the middle of the flat side opposite.' : ' and the other on the opposite corner.'), '5. Az 1-es profilt sarokra tedd' + (list2(mw) ? ', a 2-est a szemközti lap közepére.' : ', a másikat a szemközti sarokra.'))
+          t.why === 'tilt' ? T('5. Rib 1 goes on the high side of the edge and rib 3 on the low side. Then take them off and put ribs 2 and 4 on the two sides in between, a quarter turn round.', '5. Az 1-es profil az él magas oldalára, a 3-as az alacsony oldalára kerül. Utána vedd le őket, és a 2-es és 4-es profilt tedd a kettő közötti két oldalra, negyed fordulattal arrébb.')
+            : t.why === 'facet' ? T('5. Rib 1 goes on a corner and rib 3 opposite it. Then take them off and put ribs 2 and 4 a quarter turn round.', '5. Az 1-es profil egy sarokra kerül, a 3-as vele szemben. Utána vedd le őket, és a 2-es és 4-es profilt tedd negyed fordulattal arrébb.')
             : T('5. Turn the joined frame slowly round the pot to check it all the way round. To take it off, undo the tape and pull the ribs out sideways.', '5. Forgasd lassan körbe az összeillesztett keretet a darab körül, így mindenhol ellenőrzöd. Levételhez bontsd szét a ragasztást, és húzd ki a profilokat oldalra.')];
         var lines = []; steps.forEach(function (l) { var cur = ''; l.split(' ').forEach(function (wd) { if ((cur + ' ' + wd).length > 95) { lines.push(cur); cur = '   ' + wd; } else cur = cur ? cur + ' ' + wd : wd; }); lines.push(cur); });
         cs = ch; lines.forEach(function (l, i) { parts.push('<text x="' + side + '" y="' + f2(top + ch + 30 + i * 4.4) + '" font-size="3" xml:space="preserve">' + l + '</text>'); });
@@ -939,7 +948,8 @@ dialog.ai h3{margin:0 0 8px;font:700 19px var(--f-display)}dialog.ai p{margin:0 
   function tplInfo() {
     var set = templateSet(), n = set.list.length, pages = 0;
     set.list.forEach(function (t, i) { var tp = tplParts(t, i + 1, n, set.mw); pages += (tp.w <= 190 ? 1 : Math.ceil((tp.w - 14) / 176)) * (tp.h <= 269 ? 1 : Math.ceil((tp.h - 14) / 255)); });
-    var el = $('#tplInfo'); if (el) el.textContent = n + (n === 1 ? T(' rib', ' profil') : T(' ribs', ' profil')) + ' · ' + pages + (pages === 1 ? T(' A4 page', ' A4 oldal') : T(' A4 pages', ' A4 oldal'));
+    var ribs = 0; set.list.forEach(function (t) { ribs += t.cut || 1; });
+    var el = $('#tplInfo'); if (el) el.textContent = ribs + T(' ribs', ' profil') + ' · ' + pages + (pages === 1 ? T(' A4 page', ' A4 oldal') : T(' A4 pages', ' A4 oldal'));
   }
   $('#printTplBtn').addEventListener('click', printTemplates);
   $('#printTplBtn2').addEventListener('click', printTemplates);
