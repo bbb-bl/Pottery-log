@@ -293,6 +293,8 @@ body::before{content:"";position:fixed;inset:0;z-index:-1;background:var(--groun
 .modal{background:light-dark(rgba(40,25,15,.28),rgba(0,0,0,.5));-webkit-backdrop-filter:blur(6px);backdrop-filter:blur(6px)}
 .mbox{background:var(--glx);-webkit-backdrop-filter:blur(30px) saturate(180%);backdrop-filter:blur(30px) saturate(180%);border:1px solid var(--glb);border-radius:26px}
 .toast{background:light-dark(rgba(42,29,22,.86),rgba(245,239,233,.9));-webkit-backdrop-filter:blur(12px);backdrop-filter:blur(12px)}
+.toast.act{pointer-events:auto;display:flex;align-items:center;gap:14px;padding:6px 8px 6px 18px}
+.toast.act button{border:0;background:none;color:inherit;font:inherit;font-weight:700;text-decoration:underline;text-underline-offset:3px;min-height:36px;padding:0 10px;cursor:pointer}
 .qa,.layer,.logrow,.pick{background:var(--fill)}
 .qa>button{background:transparent}
 /* My Pieces: photo cards */
@@ -312,12 +314,17 @@ body::before{content:"";position:fixed;inset:0;z-index:-1;background:var(--groun
 .prow .badge{position:absolute;top:8px;right:8px;font-size:11px}
 .prow .ck{position:absolute;top:8px;left:8px;z-index:2;background:rgba(255,255,255,.75)}
 .prow>.chev-r{display:none}
+.prow .nx{position:absolute;top:8px;left:8px;z-index:2;border:0;border-radius:999px;padding:5px 10px;min-height:30px;font:inherit;font-size:11.5px;font-weight:600;color:var(--ink);background:light-dark(rgba(255,255,255,.82),rgba(30,24,20,.78));-webkit-backdrop-filter:blur(10px);backdrop-filter:blur(10px);box-shadow:0 2px 8px rgba(0,0,0,.15);cursor:pointer;max-width:calc(100% - 16px);white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.prow .nx span{font-weight:700}
 .prow.sel{outline:3px solid var(--acc);outline-offset:-3px}
 .carousel figure{border-radius:26px}
 /* Glazes */
 .gz-kinds{display:flex;gap:8px;overflow-x:auto;padding:0 16px 4px;scrollbar-width:none}
 .gz-grid{display:grid;grid-template-columns:repeat(auto-fill,minmax(158px,1fr));gap:12px;padding:12px 16px}
-.gz-card{border-radius:24px;padding:12px;text-align:left;display:grid;gap:8px;color:var(--ink)}
+.gz-card{border-radius:24px;padding:12px;text-align:left;display:grid;gap:8px;color:var(--ink);position:relative}
+.newdot{position:absolute;top:18px;left:18px;z-index:2;background:var(--acc);color:#fff;font-size:11px;font-weight:700;border-radius:999px;padding:3px 8px;box-shadow:0 2px 6px rgba(0,0,0,.2)}
+.sd-goal .newdot{position:static;display:inline-block;margin-left:6px;vertical-align:middle}
+.tab{position:relative}.tbadge{position:absolute;top:4px;left:calc(50% + 6px);min-width:18px;height:18px;padding:0 5px;border-radius:9px;background:var(--danger,#c0392b);color:#fff;font-size:11px;font-weight:700;line-height:18px;text-align:center}
 .gz-tile{height:112px;border-radius:16px;position:relative;overflow:hidden;background:linear-gradient(180deg,light-dark(#efe6dc,#3a2f28),light-dark(#d9c8b6,#2a221d))}
 .gz-tile img{position:absolute;inset:0;width:100%;height:100%;object-fit:cover}
 .gz-tile i{position:absolute;left:22%;right:22%;top:14px;bottom:0;border-radius:8px 8px 0 0;box-shadow:inset 6px 0 14px rgba(255,255,255,.35),0 6px 14px rgba(40,25,15,.2)}
@@ -774,7 +781,20 @@ function coverPhoto(p){const ps=photosByStage(p);return ps.length?ps[ps.length-1
 function stageDate(p){return (p.log[p.stage]&&p.log[p.stage].date)||''}
 function strip(L){if(!L||!L.length)return '';const t=L.reduce((a,l)=>a+(+l.coats||1),0);return '<div class="strip">'+L.map(l=>`<i style="width:${((+l.coats||1)/t*100).toFixed(2)}%;background:${isHex(l.color)?l.color:'#999'}"></i>`).join('')+'</div>'}
 const pot=(s=30)=>`<svg width="${s}" height="${s}" viewBox="0 0 64 64" aria-hidden="true"><path d="M18 14h28l-3 6c6 6 7 18 3 28-2 5-6 8-14 8s-12-3-14-8c-4-10-3-22 3-28z" fill="rgba(255,255,255,.45)"/></svg>`;
-function toast(t){const el=$('#toast');el.textContent=t;el.classList.add('on');clearTimeout(toast.t);toast.t=setTimeout(()=>el.classList.remove('on'),2600)}
+function toast(t){const el=$('#toast');el.classList.remove('act');el.textContent=t;el.classList.add('on');clearTimeout(toast.t);toast.t=setTimeout(()=>el.classList.remove('on'),2600)}
+/* Undo for deletes: the item disappears at once; the real delete runs after a few seconds unless Undo is
+   tapped. Live updates from the server skip items waiting to be deleted, so they don't flash back. */
+const pendingIds=new Set();let pendingDel=null;
+function undoable(msg,o){flushDel();o.ids.forEach(i=>pendingIds.add(i));o.hide();render();
+  const pd={...o,t:setTimeout(()=>finishDel(pd),6000)};pendingDel=pd;
+  const el=$('#toast');el.innerHTML=`<span>${esc(msg)}</span><button type="button" data-act="undo">Undo</button>`;el.classList.add('on','act');clearTimeout(toast.t);toast.t=setTimeout(()=>el.classList.remove('on','act'),6000)}
+async function finishDel(pd){if(pendingDel===pd)pendingDel=null;clearTimeout(pd.t);
+  try{await pd.commit()}catch(e){pd.restore();render();toast('Could not delete. Try again.')}finally{pd.ids.forEach(i=>pendingIds.delete(i))}}
+function flushDel(){if(pendingDel)finishDel(pendingDel)}
+let undoFn=null;
+function toastUndo(msg,fn){flushDel();undoFn=fn;const el=$('#toast');el.innerHTML=`<span>${esc(msg)}</span><button type="button" data-act="undo">Undo</button>`;el.classList.add('on','act');clearTimeout(toast.t);toast.t=setTimeout(()=>{el.classList.remove('on','act');undoFn=null},6000)}
+document.addEventListener('visibilitychange',()=>{if(document.visibilityState==='hidden')flushDel()});
+window.addEventListener('pagehide',flushDel);
 function setStatus(on,t){statusTxt=t;S.on=on;const d=$('#stTxt');if(d){d.textContent=t;$('#stDot').classList.toggle('on',on)}}
 function xsecSvg(L,clay){
   const unit=16,W=340,clayH=56,H=Math.max(150,clayH+24+L.reduce((a,l)=>a+(+l.coats||1),0)*unit);
@@ -815,6 +835,7 @@ function designCard(p){const d=p.design;if(!d||!d.params)return '';const q=d.par
 
 /* ---------- Glazes tab ---------- */
 const APP_URL='https://tinyurl.com/Pottery-log';
+const SHARE_IC='<svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M12 3v12M7.5 7.5 12 3l4.5 4.5"/><path d="M5 12v6.5A2.5 2.5 0 0 0 7.5 21h9a2.5 2.5 0 0 0 2.5-2.5V12"/></svg>';
 let gzKind=lsGet('gzKind','glaze');if(!KC[gzKind])gzKind='glaze';
 function gzItems(k){const used=S.pieces.flatMap(p=>p.layers.filter(l=>l.kind===k&&l.name));
   const names=[...new Set([...libNames(k),...used.map(l=>l.name)])];
@@ -873,6 +894,7 @@ function render(){
   const ae=document.activeElement,aid=ae&&ae.id,pos=ae&&ae.selectionStart;
   $$('.tab').forEach(b=>b.setAttribute('aria-current',b.dataset.id===view?'page':'false'));
   $('#main').innerHTML=page?vPage():view==='pieces'?vPieces():view==='search'?vSearch():view==='glazes'?vGlazes():view==='studio'?vStudio():view==='stats'?vStats():vSettings();
+  if(view==='studio')try{sdSeenNow()}catch(e){}
   $('#bulkbar').hidden=!(view==='pieces'&&!page&&selectMode);$('#bulkCount').textContent=sel.size+' selected';
   fillDatalists();if(page&&page.k==='shrink')calc();
   if(sheet&&sheet.mode==='detail')renderDetail();
@@ -890,7 +912,11 @@ function prow(p){
    <div class="thumb">${src?`<img src="${esc(src)}" alt="" loading="lazy">`:pot()}</div>
    <div class="pinfo"><div class="pt">${esc(p.title)}</div>
     <div class="meta">${[p.form,p.clay,w!=null?fw(w):'',p.location].filter(Boolean).map(x=>`<span>${esc(x)}</span>`).join('')}</div>${strip(p.layers)}</div>
-   ${p.status!=='Not for sale'?`<span class="badge ${esc(p.status)}">${esc(p.status)}</span>`:''}${selectMode?'':CHEV}</div>`}
+   ${p.status!=='Not for sale'?`<span class="badge ${esc(p.status)}">${esc(p.status)}</span>`:''}${selectMode?'':CHEV}${selectMode||!nextStage(p)?'':`<button type="button" class="nx" data-act="nextstage" data-id="${esc(p.id)}" aria-label="Move ${esc(p.title)} to ${esc(nextStage(p))}"><span aria-hidden="true">→</span> ${esc(nextStage(p))}</button>`}</div>`}
+function nextStage(p){const st=stages(),ci=st.indexOf(p.stage);return ci>=0&&ci<st.length-1&&p.status!=='Archived'?st[ci+1]:null}
+async function moveNext(id){const p=S.pieces.find(x=>x.id===id),to=p&&nextStage(p);if(!to)return;const old=clone(p),n=clone(p);
+  n.stage=to;n.log[to]={...(n.log[to]||{}),date:(n.log[to]&&n.log[to].date)||today()};if(n.location&&!n.log[to].location)n.log[to].location=n.location;n.updated=Date.now();
+  try{await putPiece(n);render();toastUndo('Moved to '+to,async()=>{try{await putPiece(old);render();toast('Restored')}catch(e){saveErr(e)}})}catch(e){saveErr(e)}}
 const byNew=(a,b)=>b.created-a.created;
 
 function vPieces(){
@@ -927,7 +953,11 @@ function sResults(){
   const head=`<div class="sum"><b>${nf?'Matching pieces':'All pieces'}: ${list.length}</b><span>${nf?`${nf} filter${nf>1?'s':''} applied · <button data-act="clearflt">Clear</button>`:'No filters applied'}</span></div>`;
   if(!S.pieces.length)return head+`<div class="empty">${pot(64)}<h2>No pieces to search through yet</h2><button class="bigbtn" data-act="newpiece">Create Piece</button></div>`;
   if(!list.length)return head+'<div class="empty"><p>No pieces match these filters.</p></div>';
-  return head+`<div class="rlist">${list.map(prow).join('')}</div>`}
+  return head+`<div class="rlist">${list.map(prow).join('')}</div>`+sdSearch()}
+function sdSearch(){let ok=false;try{ok=SD.loaded&&SD.items.length&&q}catch(e){}if(!ok)return '';const ws=q.split(/\s+/).filter(Boolean);
+  const hit=it=>{const d=it.data,hay=[d.name,d.title,d.notes,d.clay,d.cone&&'cone '+d.cone,d.atmo,...(d.layers||[]).map(l=>l.name)].join(' ').toLowerCase();return ws.every(w=>hay.includes(w))};
+  const libs=SD.items.filter(x=>isLib(x.kind)&&hit(x)).slice(0,12),cmbs=SD.items.filter(x=>x.kind==='combo'&&hit(x)).slice(0,12);if(!libs.length&&!cmbs.length)return '';
+  return `<h2 class="gh">In your studio <span class="hint" data-noi18n>· ${esc(sdNow().name)}</span></h2><div class="gz-grid">${libs.map(it=>`<button class="gz-card" data-act="sdgo" data-id="${esc(it.id)}">${libTile(it)}<b data-noi18n>${esc(it.data.name)}</b><small>${it.kind==='glaze'?'Studio glaze':'Studio underglaze'}</small></button>`).join('')}${cmbs.map(it=>comboCard(it).replace('data-act="sdopen"','data-act="sdgocombo"')).join('')}</div>`}
 function chipOptions(k){
   if(k==='arch')return ARCHO;if(k==='sort')return SORTO;
   if(k==='stage')return [['','Any'],...stages().map(s=>[s,s])];
@@ -1035,9 +1065,10 @@ function dimTxt(e){const v=[e.w,e.l,e.h].map(num);if(v.every(x=>x==null))return 
 function firingTxt(f){return f?[f.type,f.cone?'Cone '+f.cone:'',f.temp].filter(Boolean).join(' · '):''}
 function dateLabel(d){if(!d)return 'None';const dt=new Date(d+'T12:00');if(isNaN(dt))return esc(d);const s=dt.toLocaleDateString(undefined,{weekday:'short',day:'2-digit',month:'2-digit',year:'2-digit'});return (d===today()?'Today • ':'')+esc(s)}
 const E=()=>ed.log[ed.stage]||(ed.log[ed.stage]={date:today(),location:ed.location||''});
-function openEditor(p){
+function openEditor(p,tpl){
   isNew=!p;removedAssets=[];armed=null;
-  ed=p?clone(p):{id:uid(),title:'',stage:stages()[0],status:'Not for sale',form:'',forming:'',clay:'',location:'',price:'',notes:'',layers:[],photos:[],log:{},created:Date.now()};
+  const last=S.pieces.slice().sort(byNew)[0]||{};
+  ed=p?clone(p):{id:uid(),title:'',stage:stages()[0],status:'Not for sale',form:'',forming:last.forming||'',clay:last.clay||'',location:'',price:'',notes:'',layers:[],photos:[],log:{},created:Date.now(),...(tpl||{})};
   origLog=new Set(Object.keys(ed.log));E();
   openSheet('edit',ed.id);
   $('#sheetBar').innerHTML=`<button class="navb" data-act="canceledit">Cancel</button><input id="sheetTitle" class="tinput" data-f="title" value="${esc(ed.title)}" placeholder="Untitled" aria-label="Piece name" autocomplete="off"><button class="savepill" data-act="savepiece">Save</button>`;
@@ -1203,6 +1234,7 @@ function quick(id){
    ${sheet&&sheet.mode==='detail'?'':`<button data-act="open" data-id="${esc(id)}">Open</button>`}
    <button data-act="edit" data-id="${esc(id)}">Edit</button>
    ${next?`<button data-act="advance" data-id="${esc(id)}">Move to ${esc(next)}</button>`:''}
+   <button data-act="dupe" data-id="${esc(id)}">Make another like this</button>
    <div class="inl"><select id="qaStage" aria-label="Stage">${opts(st,p.stage)}</select><button class="btn" data-act="qastage" data-id="${esc(id)}">Set stage</button></div>
    <button data-act="dup" data-id="${esc(id)}">Duplicate…</button>
    <button data-act="archive" data-id="${esc(id)}">${p.status==='Archived'?'Unarchive':'Archive'}</button>
@@ -1241,8 +1273,10 @@ const A={
   edit:id=>{closeModal();const p=S.pieces.find(x=>x.id===id);if(p)openEditor(p)},
   canceledit:()=>{if(!isNew&&ed&&S.pieces.some(x=>x.id===ed.id)){const id=ed.id;ed=null;sheet={mode:'detail',id};renderDetail();$('#sheet').scrollTop=0}else closeSheet()},
   savepiece:()=>savePiece(),
-  delpiece:async(id,t)=>{if(armed!==t){armed=t;t.textContent='Tap again to delete for good';return}
-    const p=S.pieces.find(x=>x.id===id);try{await delPiece(id);if(cloud&&assets&&p)for(const ph of p.photos)if(ph.aid){try{await assets.delete(ph.aid)}catch(e){}}closeModal();toast('Piece deleted');closeSheet()}catch(e){toast('Could not delete. Try again.')}},
+  delpiece:(id,t)=>{if(armed!==t){armed=t;t.textContent='Tap again to delete for good';return}
+    const p=S.pieces.find(x=>x.id===id);if(!p)return;closeModal();closeSheet();
+    undoable('Piece deleted',{ids:[id],hide:()=>{S.pieces=S.pieces.filter(x=>x.id!==id)},restore:()=>{if(!S.pieces.some(x=>x.id===id))S.pieces=[...S.pieces,p]},
+      commit:async()=>{await delPiece(id);if(cloud&&assets)for(const ph of p.photos)if(ph.aid){try{await assets.delete(ph.aid)}catch(e){}}}})},
   toggle:id=>{collapsed.has(id)?collapsed.delete(id):collapsed.add(id);lsSet('collapsed',[...collapsed]);render()},
   selmode:()=>{selectMode=!selectMode;sel.clear();render()},
   chip:k=>{pickKey=k;const cur=k==='sort'?sortBy:flt[k];const label=k==='arch'?'Show':k==='sort'?'Sort by':FCHIPS.find(x=>x[0]===k)[1];
@@ -1250,6 +1284,9 @@ const A={
   pick:v=>{if(pickKey==='sort')sortBy=v||'new';else flt[pickKey]=v||'';closeModal();render()},
   clearflt:()=>{flt=Object.fromEntries(FKEYS.map(k=>[k,'']));q='';render()},
   advance:id=>advance(id),
+  nextstage:id=>moveNext(id),
+  dupe:id=>{closeModal();const p=S.pieces.find(x=>x.id===id);if(!p)return;if(sheet)closeSheet();
+    openEditor(null,{title:p.title,form:p.form,forming:p.forming,clay:p.clay,notes:'',layers:clone(p.layers)});toast('A copy without photos or dates')},
   advsave:async id=>{const p=S.pieces.find(x=>x.id===id);if(!p)return;const n=clone(p),to=$('#av_s').value,loc=$('#av_l').value.trim();
     n.stage=to;n.log[to]={...(n.log[to]||{}),date:$('#av_d').value||today(),location:loc,weight:inW($('#av_w').value),h:inL($('#av_h').value),w:inL($('#av_x').value)};
     if(loc){n.location=loc;if(!lib('location').some(x=>x.name.toLowerCase()===loc.toLowerCase())){const s=clone(S.settings);s.lib.location.push({id:uid(),name:loc});try{await putSettings(s)}catch(e){}}}
@@ -1310,7 +1347,8 @@ const A={
   newfiring:()=>openFiring(null),
   editfiring:id=>{const f=S.firings.find(x=>x.id===id);if(f)openFiring(f)},
   savefiring:()=>saveFiring(),
-  delfiring:async(id,t)=>{if(armed!==t){armed=t;t.textContent='Tap again to delete';return}try{await delFiring(id);toast('Firing deleted');closeSheet()}catch(e){toast('Could not delete')}},
+  delfiring:(id,t)=>{if(armed!==t){armed=t;t.textContent='Tap again to delete';return}const f=S.firings.find(x=>x.id===id);if(!f)return;closeSheet();
+    undoable('Firing deleted',{ids:[id],hide:()=>{S.firings=S.firings.filter(x=>x.id!==id)},restore:()=>{if(!S.firings.some(x=>x.id===id))S.firings=[...S.firings,f]},commit:()=>delFiring(id)})},
   newmat:()=>matEditor(null),
   editmat:id=>{if(String(id).startsWith('v:')){const n=id.slice(2),u=usage(matCat,n),l=KC[matCat]&&u[0]&&u[0].layers.find(x=>x.name===n);matEditor(null,{name:n,color:l&&l.color})}else matEditor(lib(matCat).find(x=>x.id===id))},
   savemat:()=>saveMat(),
@@ -1432,7 +1470,7 @@ $('#sheet').addEventListener('change',async e=>{const t=e.target;
    Members join with an invite code. Records live in studio_items, photos in the private
    "studio-photos" bucket under the studio's folder, so everyone in the studio sees them. */
 Object.assign(HU,{
-'Import from Notion':'Importálás Notionből','Help':'Súgó','Show the app tour':'Bemutató indítása','Where things are and what they’re for':'Mi hol található és mire jó',
+'Import from Notion':'Importálás Notionből','In your studio':'A műhelyedben','Studio underglaze':'Műhely alámáz','That combination isn’t in your studio':'Ez a kombináció nincs a műhelyedben','Join the studio to see this combination':'Csatlakozz a műhelyhez, hogy lásd ezt a kombinációt','Could not share':'Nem sikerült megosztani','Make another like this':'Még egy ilyet','A copy without photos or dates':'Másolat fotók és dátumok nélkül','Undo':'Visszavonás','Restored':'Visszaállítva','Piece deleted':'Darab törölve','Firing deleted':'Égetés törölve','Deleted':'Törölve','Help':'Súgó','Show the app tour':'Bemutató indítása','Where things are and what they’re for':'Mi hol található és mire jó',
 'Skip tour':'Kihagyás','Show me around':'Mutasd meg','Next':'Tovább','Back':'Vissza','Done':'Kész','Join with a code':'Csatlakozás kóddal',
 'Welcome to Pottery Log':'Üdv a Pottery Logban','Your pottery notebook: every piece from first idea to final firing, your glazes, and your studio’s shared glaze tests. This short tour shows where everything is.':'A kerámia jegyzetfüzeted: minden darabod az első ötlettől a végső égetésig, a mázaid, és a műhelyed közös máztesztjei. Ez a rövid bemutató megmutatja, mi hol van.',
 'My Pieces':'Darabjaim','Everything you make lives here, grouped by stage: idea, formed, trimmed, bisque, glazed and finished. Tap a piece to see its photos, clay, glazes and notes.':'Itt van minden, amit készítesz, szakaszok szerint: ötlet, formázva, esztergálva, zsenge, mázas és kész. Koppints egy darabra a fotóiért, agyagáért, mázaiért és jegyzeteiért.',
@@ -1477,7 +1515,7 @@ Object.assign(HU,{
 'Combination saved':'Kombináció mentve','Goal saved':'Cél mentve','Deleted':'Törölve','Joined':'Csatlakoztál','Studio created':'Műhely létrehozva','You left the studio':'Kiléptél a műhelyből',
 'Everyone in the studio can see and edit these.':'A műhely minden tagja látja és szerkesztheti ezeket.','Loading…':'Betöltés…','e.g. Celadon over Tenmoku':'pl. Celadon Tenmokun',
 'e.g. Glaze test tiles for the spring firing':'pl. Próbalapok a tavaszi égetéshez','e.g. 6':'pl. 6','Invite copied':'Meghívó másolva'});
-HU_RX.push([/^(\d+) studio combinations?$/,(m,a)=>a+' műhely kombináció'],[/^Glazes (\d+) of (\d+)…$/,(m,a,b)=>`Mázak ${a} / ${b}…`],[/^Combinations (\d+) of (\d+)…$/,(m,a,b)=>`Kombinációk ${a} / ${b}…`],[/^(\d+) glazes? · (\d+) combinations?$/,(m,a,b)=>a+' máz · '+b+' kombináció'],[/^(\d+) underglazes?$/,(m,a)=>a+' alámáz'],[/^(\d+) combinations?$/,(m,a)=>a+' kombináció'],[/^(\d+) combinations? · (\d+) members?$/,(m,a,b)=>a+' kombináció · '+b+' tag'],[/^(\d+) open · (\d+) done$/,(m,a,b)=>a+' nyitott · '+b+' kész'],[/^(\d+) coats?$/,(m,a)=>a+' réteg'],[/^Due (.+)$/,(m,d)=>'Határidő: '+d]);
+HU_RX.push([/^Moved to (.+)$/,(m,a)=>'Áthelyezve: '+trText(a)],[/^Move (.+) to (.+)$/,(m,a,b)=>a+' áthelyezése: '+trText(b)],[/^(\d+) studio combinations?$/,(m,a)=>a+' műhely kombináció'],[/^Glazes (\d+) of (\d+)…$/,(m,a,b)=>`Mázak ${a} / ${b}…`],[/^Combinations (\d+) of (\d+)…$/,(m,a,b)=>`Kombinációk ${a} / ${b}…`],[/^(\d+) glazes? · (\d+) combinations?$/,(m,a,b)=>a+' máz · '+b+' kombináció'],[/^(\d+) underglazes?$/,(m,a)=>a+' alámáz'],[/^(\d+) combinations?$/,(m,a)=>a+' kombináció'],[/^(\d+) combinations? · (\d+) members?$/,(m,a,b)=>a+' kombináció · '+b+' tag'],[/^(\d+) open · (\d+) done$/,(m,a,b)=>a+' nyitott · '+b+' kész'],[/^(\d+) coats?$/,(m,a)=>a+' réteg'],[/^Due (.+)$/,(m,d)=>'Határidő: '+d]);
 
 const SD_TABS=[['glaze','Glazes'],['underglaze','Underglazes'],['combo','Combinations'],['goal','Goals'],['policy','House rules']];
 let SD={loaded:false,err:'',list:[],cur:lsGet('studio',null),members:[],items:[],tab:SD_TABS.some(t=>t[0]===lsGet('studioTab',''))?lsGet('studioTab',''):'glaze',q:''};
@@ -1516,7 +1554,7 @@ async function sdLoad(){
     if(SD.cur){const [m,it]=await Promise.all([sb.from('studio_members').select('user_id,role,name,joined_at').eq('studio_id',SD.cur).order('joined_at'),
         sb.from('studio_items').select('id,kind,data,created_by,updated_by,updated_at').eq('studio_id',SD.cur)]);
       if(m.error)throw m.error;if(it.error)throw it.error;
-      SD.members=m.data||[];SD.items=(it.data||[]).map(sdRow);await sdSign(SD.items.flatMap(x=>x.data.photos||[]))}
+      SD.members=m.data||[];SD.items=(it.data||[]).map(sdRow).filter(x=>!pendingIds.has(x.id));sdMarkNew();await sdSign(SD.items.flatMap(x=>x.data.photos||[]))}
     else{SD.members=[];SD.items=[]}
     SD.err=''}
   catch(e){SD.err='Could not load your studio. Check your connection and reload.'}
@@ -1547,7 +1585,7 @@ function sdMatch(it){if(!SD.q)return true;const d=it.data;
 const snip=t=>{t=String(t||'').replace(/\s+/g,' ').trim();return t.length>70?t.slice(0,68)+'…':t};
 function libTile(it,hero){const d=it.data;let ph=d.photos.find(p=>safeSrc(p.src));if(!ph)for(const c of sdCombosFor(it)){ph=c.data.photos.find(p=>safeSrc(p.src));if(ph)break}
   return `<div class="gz-tile${hero?' gz-hero':''}">${ph?`<img src="${esc(safeSrc(ph.src))}" alt="${esc(d.name)}" loading="lazy">`:`<i style="background:${d.color}"></i>`}</div>`}
-function comboCard(it){const d=it.data;return `<button class="gz-card" data-act="sdopen" data-id="${esc(it.id)}">${sdTile(d)}<b data-noi18n>${esc(comboTitle(d))}</b>${strip(d.layers)}<small>${d.notes?`<span data-noi18n>${esc(snip(d.notes))}</span>`:esc([d.clay,d.cone?'Cone '+d.cone:'',d.atmo].filter(Boolean).join(' · ')||sdName(it.by))}</small></button>`}
+function comboCard(it){const d=it.data;return `<button class="gz-card" data-act="sdopen" data-id="${esc(it.id)}">${sdNew(it)}${sdTile(d)}<b data-noi18n>${esc(comboTitle(d))}</b>${strip(d.layers)}<small>${d.notes?`<span data-noi18n>${esc(snip(d.notes))}</span>`:esc([d.clay,d.cone?'Cone '+d.cone:'',d.atmo].filter(Boolean).join(' · ')||sdName(it.by))}</small></button>`}
 function sdCombos(){const list=SD.items.filter(x=>x.kind==='combo').sort((a,b)=>(b.data.created||0)-(a.data.created||0));const shown=list.filter(sdMatch);
   if(!list.length)return '<div class="empty"><p>No combinations yet. Tap New to add the first one.</p></div>';
   if(!shown.length)return '<div class="empty"><p>No combinations match.</p></div>';
@@ -1555,13 +1593,13 @@ function sdCombos(){const list=SD.items.filter(x=>x.kind==='combo').sort((a,b)=>
 function sdLibList(kind){const list=sdLib(kind),shown=list.filter(sdMatch);
   if(!list.length)return `<div class="empty"><p>${kind==='glaze'?'No glazes yet. Tap New to add the studio’s first glaze.':'No underglazes yet. Tap New to add one.'}</p>${sdOwner()?'<button class="btn" data-act="sdimport">Import from Notion</button>':''}</div>`;
   if(!shown.length)return '<div class="empty"><p>Nothing matches.</p></div>';
-  return `<div class="gz-grid">${shown.map(it=>{const n=sdCombosFor(it).length;return `<button class="gz-card" data-act="sdlib" data-id="${esc(it.id)}">${libTile(it)}<b data-noi18n>${esc(it.data.name)}</b><small>${n?`${n} combination${n===1?'':'s'}`:'No combinations yet'}</small></button>`}).join('')}</div>`}
+  return `<div class="gz-grid">${shown.map(it=>{const n=sdCombosFor(it).length;return `<button class="gz-card" data-act="sdlib" data-id="${esc(it.id)}">${sdNew(it)}${libTile(it)}<b data-noi18n>${esc(it.data.name)}</b><small>${n?`${n} combination${n===1?'':'s'}`:'No combinations yet'}</small></button>`}).join('')}</div>`}
 const sdRes=()=>SD.tab==='combo'?sdCombos():sdLibList(SD.tab);
 function sdRules(){const it=SD.items.find(x=>x.kind==='policy'),t=it&&it.data.text.trim();
   return `<div style="padding:12px 16px 0;display:grid;gap:12px">${t?`<div class="panel"><div style="white-space:pre-wrap" data-noi18n>${esc(t)}</div></div>`:`<div class="empty" style="padding-top:20px"><p>No house rules yet.</p></div>`}
    ${sdOwner()?`<button class="btn" style="justify-self:start" data-act="sdrules">${t?'Edit house rules':'Write house rules'}</button>`:''}</div>`}
 function sdGoalRow(it){const g=it.data;return `<div class="sd-goal${g.done?' done':''}"><button class="sd-chk" data-act="sdtick" data-id="${esc(it.id)}" aria-pressed="${g.done}" aria-label="${g.done?'Mark as open':'Mark as done'}">${g.done?'✓':''}</button>
-  <button class="grow" data-act="sdgoal" data-id="${esc(it.id)}"><span class="gt"><span data-noi18n>${esc(g.title)}</span><small>${esc([g.due?'Due '+fmtDate(g.due):'',sdName(it.by)].filter(Boolean).join(' · '))}</small></span>${CHEV}</button></div>`}
+  <button class="grow" data-act="sdgoal" data-id="${esc(it.id)}"><span class="gt"><span data-noi18n>${esc(g.title)}</span>${sdNew(it)}<small>${esc([g.due?'Due '+fmtDate(g.due):'',sdName(it.by)].filter(Boolean).join(' · '))}</small></span>${CHEV}</button></div>`}
 function sdGoals(){const list=SD.items.filter(x=>x.kind==='goal'),open=list.filter(x=>!x.data.done).sort((a,b)=>(a.data.due||'9999').localeCompare(b.data.due||'9999')||a.data.created-b.data.created),done=list.filter(x=>x.data.done).sort((a,b)=>String(b.at).localeCompare(String(a.at)));
   if(!list.length)return '<div class="empty"><p>No goals yet. Tap New to add one.</p></div>';
   return (open.length?`<div class="group" style="margin-top:8px">${open.map(sdGoalRow).join('')}</div>`:'')+(done.length?`<h2 class="gh" style="font-size:15px;color:var(--mute);font-weight:600">Done</h2><div class="group">${done.map(sdGoalRow).join('')}</div>`:'')}
@@ -1589,7 +1627,7 @@ function vLibPage(){const it=SD.items.find(x=>x.id===page.id);if(!it)return nav(
    ${(()=>{const mine=S.pieces.filter(p=>p.layers.some(l=>{const g=studioGlaze(l);return g&&g.id===it.id})).sort(byNew);if(!mine.length)return '';
      return `<h2 class="gh">Your pieces</h2><p class="intro hint" style="margin-top:-4px">Only you see this list.</p><div class="rlist">${mine.map(prow).join('')}</div>`})()}`}
 function vComboPage(){const it=SD.items.find(x=>x.id===page.id);if(!it)return nav('Studio')+'<div class="empty"><p>Deleted</p></div>';const d=it.data,ph=d.photos.filter(p=>safeSrc(p.src));
-  return nav('Studio','<button class="navb r" data-act="sdedit" data-id="'+esc(it.id)+'">Edit</button>')+
+  return nav('Studio','<span style="display:inline-flex;align-items:center;gap:2px;justify-self:end"><button class="navb" data-act="sdshare" data-id="'+esc(it.id)+'" aria-label="Share">'+SHARE_IC+'</button><button class="navb r" data-act="sdedit" data-id="'+esc(it.id)+'">Edit</button></span>')+
    (ph.length?`<div class="sd-ph">${ph.map((p,i)=>`<button data-act="sdview" data-id="${i}"><img src="${esc(safeSrc(p.src))}" alt="Photo ${i+1}"></button>`).join('')}</div>`:sdTile(d,true))+
    `<div class="lt" style="padding-top:16px"><h1 style="font-size:30px" data-noi18n>${esc(comboTitle(d))}</h1></div>
    <div style="display:grid;gap:16px"><div class="panel"><dl class="facts">${[['Clay body',d.clay],['Cone',d.cone],['Atmosphere',d.atmo],['Test date',d.date&&fmtDate(d.date)],['Added by',sdName(it.by)],['Last edited by',it.upBy&&it.upBy!==it.by?sdName(it.upBy):'']].filter(x=>x[1]).map(([k,v])=>`<div><dt>${k}</dt><dd>${esc(v)}</dd></div>`).join('')}</dl></div>
@@ -1687,6 +1725,10 @@ Object.assign(A,{
   sdgo:id=>{if(!SD.items.some(x=>x.id===id))return;if(sheet)closeSheet();closeModal();view='studio';lsSet('view',view);page={k:'sdlib',id};render();window.scrollTo(0,0)},
   sdlib:id=>{page={k:'sdlib',id,from:page&&page.k==='sdcombo'?page:null};render();window.scrollTo(0,0)},
   sdrules:()=>openRules(),
+  sdshare:async id=>{const it=SD.items.find(x=>x.id===id);if(!it)return;const d=it.data,url=location.origin+location.pathname+'?combo='+encodeURIComponent(id);
+    const lines=[comboTitle(d),d.layers.length?(LANG==='hu'?'Rétegek: ':'Layers: ')+d.layers.map(l=>l.name||KC[l.kind][1]).join(' → '):'',[d.clay,d.cone?(LANG==='hu'?'kúp ':'cone ')+d.cone:'',d.atmo].filter(Boolean).join(' · '),d.notes?snip(d.notes):''].filter(Boolean);
+    try{if(navigator.share)await navigator.share({title:comboTitle(d),text:lines.join('\n'),url});else{await navigator.clipboard.writeText(lines.join('\n')+'\n'+url);toast('Link copied')}}catch(e){if(e&&e.name!=='AbortError')toast('Could not share')}},
+  sdgocombo:id=>{if(sheet)closeSheet();view='studio';lsSet('view',view);page={k:'sdcombo',id};render();window.scrollTo(0,0)},
   sdopen:id=>{page={k:'sdcombo',id,from:page&&page.k==='sdlib'?page:null};render();window.scrollTo(0,0)},
   sdedit:id=>{const it=SD.items.find(x=>x.id===id);if(it)(isLib(it.kind)?openLib(it):openCombo(it))},
   sdview:i=>{const it=page&&SD.items.find(x=>x.id===page.id);if(it)openViewer(it.data.photos.filter(p=>safeSrc(p.src)),i,false)},
@@ -1697,8 +1739,11 @@ Object.assign(A,{
   celrm:i=>{ce.d.layers.splice(+i,1);ceLayers()},
   cephrm:i=>{const [p]=ce.d.photos.splice(+i,1);if(p){if(ce.added.includes(p.aid)){ce.added=ce.added.filter(a=>a!==p.aid);sdRemove([p.aid])}else ce.removed.push(p.aid)}cePhotos()},
   cesave:()=>ceSave(),
-  cedel:async(id,t)=>{if(armed!==t){armed=t;t.textContent='Tap again to delete';return}const c=ce;
-    try{await sdDel(c.id);if(c.added)sdRemove(c.added);ce=null;closeModal();if(page&&(page.k==='sdcombo'||page.k==='sdlib')&&page.id===c.id)page=page.from||null;toast('Deleted');render()}catch(e){sdErr(e)}},
+  cedel:(id,t)=>{if(armed!==t){armed=t;t.textContent='Tap again to delete';return}const c=ce,it=SD.items.find(x=>x.id===c.id);
+    if(c.added)sdRemove(c.added);ce=null;closeModal();if(!it)return render();if(page&&(page.k==='sdcombo'||page.k==='sdlib')&&page.id===c.id)page=page.from||null;
+    undoable('Deleted',{ids:[c.id],hide:()=>{SD.items=SD.items.filter(x=>x.id!==c.id)},restore:()=>{if(!SD.items.some(x=>x.id===c.id))SD.items=[...SD.items,it]},
+      commit:async()=>{SD.items=[...SD.items.filter(x=>x.id!==c.id),it];try{await sdDel(c.id)}catch(e){SD.items=SD.items.filter(x=>x.id!==c.id);throw e}}})},
+  undo:()=>{if(undoFn){const f=undoFn;undoFn=null;f();return}const pd=pendingDel;if(!pd)return;pendingDel=null;clearTimeout(pd.t);pd.ids.forEach(i=>pendingIds.delete(i));pd.restore();render();toast('Restored')},
   sdinvite:async()=>{const s=sdNow();if(!s)return;const link=location.origin+location.pathname+'?join='+s.invite_code;
     const txt=(LANG==='hu'?'Csatlakozz a(z) „'+s.name+'” műhelyhez a Pottery Logban: ':'Join "'+s.name+'" on Pottery Log: ')+link+(LANG==='hu'?' (kód: ':' (code: ')+s.invite_code+')';
     try{if(navigator.share)await navigator.share({text:txt});else{await navigator.clipboard.writeText(txt);toast('Invite copied')}}catch(e){if(e&&e.name!=='AbortError')toast(s.invite_code)}},
@@ -1943,7 +1988,20 @@ function tourMaybe(){if(tourChecked)return;tourChecked=true;
   if(S.pieces.length||lsGet('tourDone',0)||TOUR_JOINING)return;
   setTimeout(()=>{if(!tour&&!sheet&&!$('#modal').classList.contains('open'))tourStart()},700)}
 Object.assign(A,{tour:()=>tourStart()});
-function sdInit(){refreshers.push(sdLoad);sdLoad();
+/* new since your last visit: dots on cards (this visit), a count on the Studio tab (until you open it) */
+const sdTime=it=>+it.data.created||Date.parse(it.at)||0;
+function sdMarkNew(){if(!SD.cur)return;const key='sdSeen:'+SD.cur;let last=+lsGet(key,0);if(!last){last=Date.now();lsSet(key,last)}
+  if(SD.seenFor!==SD.cur){SD.seenFor=SD.cur;SD.seenRef=last}
+  SD.newIds=new Set(SD.items.filter(x=>x.by!==me.id&&sdTime(x)>SD.seenRef).map(x=>x.id));
+  const fresh=view==='studio'?0:SD.items.filter(x=>x.by!==me.id&&sdTime(x)>last).length;sdTabBadge(fresh)}
+function sdTabBadge(n){const t=$('.tab[data-id=studio]');if(!t)return;let b=t.querySelector('.tbadge');
+  if(!n){if(b)b.remove();return}if(!b){b=document.createElement('span');b.className='tbadge';t.appendChild(b)}b.textContent=n>9?'9+':n;b.setAttribute('aria-label',n+' new')}
+function sdSeenNow(){if(!SD.cur||!SD.loaded)return;lsSet('sdSeen:'+SD.cur,Date.now());sdTabBadge(0)}
+const sdNew=it=>SD.newIds&&SD.newIds.has(it.id)?'<span class="newdot">New</span>':'';
+function sdInit(){refreshers.push(sdLoad);
+  const cmb=new URLSearchParams(location.search).get('combo');
+  if(cmb){try{history.replaceState(null,'',location.pathname+location.hash)}catch(e){}}
+  sdLoad().then(()=>{if(!cmb)return;if(SD.items.some(x=>x.id===cmb))A.sdgocombo(cmb);else toast(SD.list.length?'That combination isn’t in your studio':'Join the studio to see this combination')});
   const code=new URLSearchParams(location.search).get('join');
   if(code){try{history.replaceState(null,'',location.pathname+location.hash)}catch(e){}view='studio';page=null;render();sdForm('join',code)}}
 
@@ -2108,9 +2166,9 @@ function startApp(user){
   const busyUI=()=>sheet&&sheet.mode!=='detail';
   const fixF=d=>({...d.data(),id:d.id,pieceIds:Array.isArray(d.data().pieceIds)?d.data().pieceIds:[]});
   db.doc('meta/settings').onSnapshot(d=>{if(d.exists){S.settings=fixSettings(d.data());S.pieces=S.pieces.map(normPiece)}if(!busyUI())render()},()=>{});
-  db.collection('firings').onSnapshot(snap=>{S.firings=snap.docs.map(fixF);if(!busyUI())render()},()=>{});
+  db.collection('firings').onSnapshot(snap=>{S.firings=snap.docs.map(fixF).filter(f=>!pendingIds.has(f.id));if(!busyUI())render()},()=>{});
   db.collection('pieces').onSnapshot(snap=>{clearTimeout(timer);
-    S.pieces=snap.docs.map(d=>normPiece({...d.data(),id:d.id}));
+    S.pieces=snap.docs.map(d=>normPiece({...d.data(),id:d.id})).filter(p=>!pendingIds.has(p.id));
     if(snap.metadata.fromCache)setStatus(false,'Offline: showing your log from the last time you were online. Changes can’t be saved until you’re back online.');
     else{setStatus(true,'Synced to your account');tourMaybe()}if(!busyUI())render()},
     ()=>{clearTimeout(timer);setStatus(false,'Could not load your log. Check your connection and reload.')});
