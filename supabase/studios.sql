@@ -55,10 +55,11 @@ create table if not exists public.studio_items (
   updated_at timestamptz not null default now()
 );
 create index if not exists studio_items_studio on public.studio_items (studio_id, kind);
--- glaze and underglaze library, combinations, goals, and one house-rules page per studio
+-- glaze and underglaze library, combinations, goals, one house-rules page, one home page
+-- (welcome text, links, clay prices) and a technique gallery per studio
 alter table public.studio_items drop constraint if exists studio_items_kind_check;
 alter table public.studio_items add constraint studio_items_kind_check
-  check (kind in ('glaze','underglaze','combo','goal','policy'));
+  check (kind in ('glaze','underglaze','combo','goal','policy','home','gallery'));
 
 -- ---------- who is in which studio ----------
 create or replace function public.is_studio_member(sid uuid)
@@ -117,15 +118,19 @@ create trigger studio_members_guard before update on public.studio_members
 drop policy if exists "members read items" on public.studio_items;
 create policy "members read items" on public.studio_items for select to authenticated
   using (public.is_studio_member(studio_id));
+-- home page, house rules and gallery are the owners' pages: members read them, only owners change them
 drop policy if exists "members add items" on public.studio_items;
 create policy "members add items" on public.studio_items for insert to authenticated
-  with check (public.is_studio_member(studio_id) and created_by = auth.uid());
+  with check (public.is_studio_member(studio_id) and created_by = auth.uid()
+    and (kind not in ('home','policy','gallery') or public.is_studio_owner(studio_id)));
 drop policy if exists "members edit items" on public.studio_items;
 create policy "members edit items" on public.studio_items for update to authenticated
-  using (public.is_studio_member(studio_id)) with check (public.is_studio_member(studio_id));
+  using (public.is_studio_member(studio_id) and (kind not in ('home','policy','gallery') or public.is_studio_owner(studio_id)))
+  with check (public.is_studio_member(studio_id) and (kind not in ('home','policy','gallery') or public.is_studio_owner(studio_id)));
 drop policy if exists "author or owner deletes" on public.studio_items;
 create policy "author or owner deletes" on public.studio_items for delete to authenticated
-  using (created_by = auth.uid() or public.is_studio_owner(studio_id));
+  using (public.is_studio_owner(studio_id)
+    or (created_by = auth.uid() and kind not in ('home','policy','gallery')));
 
 -- keep author and edit stamps honest
 create or replace function public.studio_items_stamp()
@@ -134,8 +139,8 @@ begin
   if tg_op = 'UPDATE' then
     new.created_by := old.created_by; new.studio_id := old.studio_id; new.kind := old.kind;
   end if;
-  if new.kind = 'policy' and not public.is_studio_owner(new.studio_id) then
-    raise exception 'only the owner edits house rules';
+  if new.kind in ('policy','home','gallery') and not public.is_studio_owner(new.studio_id) then
+    raise exception 'only studio owners can change this page';
   end if;
   new.updated_by := auth.uid(); new.updated_at := now();
   return new;
