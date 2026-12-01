@@ -8,7 +8,7 @@ The standard checklist assumes `package.json`, a Tailwind config, `globals.css` 
 
 - **No build step, no framework.** `index.html` (~310 KB) is the whole app: one inline `<style>` (lines ~18–434) plus vanilla JS that builds HTML strings. `designer.html` is the Vase Designer and has its own `<style>`. `privacy.html` and `terms.html` are static pages. `sw.js` is the offline cache.
 - **No Tailwind, no shadcn/ui, no React.** Don't add them. The "primitives" are the CSS classes and JS helpers listed in §5. Reuse those and don't hand-roll new ones.
-- **The stylesheet has two layers.** The original iOS-settings base sits at the top. The *"Glass theme (Pottery Log 2)"* block (line ~273) overrides it: a warm clay background, frosted cards and a terracotta accent. **The glass theme is the look the owner likes. It's the soul to keep and sharpen, not to replace.** Four from-scratch redirections (lab sheet, kiln-dark, colour-block zine, Habán folk) were rejected as "AI-looking, no soul". Evolve what's here; don't reinvent it.
+- **The stylesheet has three layers.** The newest, *"Pottery Log 3: DESIGN.md rules"* (just before `</style>`), applies this file's tokens on top of everything else; put new token-level rules there. Under it, the original iOS-settings base sits at the top. The *"Glass theme (Pottery Log 2)"* block (line ~273) overrides it: a warm clay background, frosted cards and a terracotta accent. **The glass theme is the look the owner likes. It's the soul to keep and sharpen, not to replace.** Four from-scratch redirections (lab sheet, kiln-dark, colour-block zine, Habán folk) were rejected as "AI-looking, no soul". Evolve what's here; don't reinvent it.
 - **Some current values break the rules below.** Fix them as you touch each area (see §7):
   - The system/Inter/Roboto font stack.
   - The three-colour radial "ground" (terracotta, teal and amber blobs).
@@ -24,7 +24,8 @@ The standard checklist assumes `package.json`, a Tailwind config, `globals.css` 
 | Body | **Figtree** | 400, 600 | Everything else: lists, forms, buttons |
 | Mono | **JetBrains Mono** | 400, 600 | Cone numbers, temperatures, invite codes, measurements |
 
-- All three cover Hungarian (ő, ű). Load them from Google Fonts with `&subset=latin-ext` / `display=swap`, and add the font files to the `sw.js` shell cache so the app still works offline.
+- All three cover Hungarian (ő, ű). They are **self-hosted** in `fonts/` (woff2, latin + latin-ext, OFL licences alongside), declared with `@font-face` at the top of the *Pottery Log 3* block in `index.html`, and listed in the `sw.js` shell cache so the app works offline. Don't load them from Google Fonts.
+- Fraunces axis settings for titles: `"opsz" 144, "SOFT" 50, "WONK" 0`.
 - Fallbacks: `Fraunces, Georgia, serif` · `Figtree, "Helvetica Neue", sans-serif` · `"JetBrains Mono", ui-monospace, monospace`.
 - **Never use:** Inter, Roboto, Open Sans, Arial, system-ui, `-apple-system`/SF Pro as the named face, Segoe UI, Space Grotesk, Poppins, Montserrat.
 - Text the user types (piece names, glaze names, notes) keeps `data-noi18n` and is set in the body font. Only fixed headings use the display face, except glaze names on glaze pages, which are display-set.
@@ -70,8 +71,9 @@ Hierarchy comes from **weight extremes and 3× size jumps**, not from many sizes
 | `--t-hero` | 48 / 1.0 | Fraunces 800, opsz 144, SOFT 100 | Page title (Darabok, Mázak, Műhely…), glaze name on its page |
 | `--t-num` | 48 / 1.0 | Fraunces 200 | Stat numbers and counts in a big context (a light numeral next to a heavy title) |
 | `--t-body` | 16 / 1.45 | Figtree 400; 600 for row titles | Everything readable |
-| `--t-meta` | 13 / 1.3 | Figtree 600 or Mono 400 | Meta lines, labels, tab labels |
+| `--t-meta` | 13 / 1.3 | Figtree 600 or Mono 400 | Meta lines, labels |
 
+- One exception: tab bar labels are 11px Figtree 600, because six Hungarian labels (Beállítások…) must fit across a 390px phone.
 - That is the whole scale: 48 is 3× 16, and 13 is a sub-size of body, not a separate level. Don't add 17, 19, 20, 22, 26 or 34; current uses of those collapse into the four tokens above.
 - Section headings inside a page are body 600 in small caps or Mono 13 uppercase with letter-spacing .08em. They are **not** a mid-size heading.
 - Pair 800 with 200 deliberately: a heavy title next to a light count, e.g. **Darabok** 14.

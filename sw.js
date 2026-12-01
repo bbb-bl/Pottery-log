@@ -3,10 +3,12 @@
    - The login/database library: saved copy used, refreshed in the background.
    - Photos: saved after first view, so they show offline too.
    - Everything else (saving, logging in, Google) always goes to the network. */
-const SHELL_CACHE = 'pl-shell-v13';
+const SHELL_CACHE = 'pl-shell-v14';
 const PHOTO_CACHE = 'pl-photos-v1';
 const LIB = 'https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2/dist/umd/supabase.js';
-const SHELL = ['./', './index.html', './privacy.html', './terms.html', './designer.html', './manifest.webmanifest', './icon-180.png', './icon-512.png', './share-qr.svg'];
+const SHELL = ['./', './index.html', './privacy.html', './terms.html', './designer.html', './manifest.webmanifest', './icon-180.png', './icon-512.png', './share-qr.svg',
+  './fonts/fraunces-latin-full-normal.woff2', './fonts/fraunces-latin-ext-full-normal.woff2', './fonts/figtree-latin-400-normal.woff2', './fonts/figtree-latin-ext-400-normal.woff2',
+  './fonts/figtree-latin-600-normal.woff2', './fonts/figtree-latin-ext-600-normal.woff2', './fonts/jetbrains-mono-latin-400-normal.woff2', './fonts/jetbrains-mono-latin-ext-400-normal.woff2'];
 const MAX_PHOTOS = 400;
 
 self.addEventListener('install', (e) => {
