@@ -20,13 +20,14 @@ The standard checklist assumes `package.json`, a Tailwind config, `globals.css` 
 
 | Role | Family | Weights | Use |
 |---|---|---|---|
-| Display | **Fraunces** (variable, opsz + SOFT axis) | 200 and 800 only | Page titles, glaze names, stat numbers |
-| Body | **Figtree** | 400, 600 | Everything else: lists, forms, buttons |
-| Mono | **JetBrains Mono** | 400, 600 | Cone numbers, temperatures, invite codes, measurements |
+| Display | **Vollkorn** | 900 and 400 only | Page titles, glaze names (900); counts and stat numbers (400) |
+| Body | **Ysabeau Office** | 400, 600 | Everything else: lists, forms, buttons |
+| Label | **Ysabeau Office**, uppercase, letter-spacing .12em, tabular lining figures | 600 | Section labels, cone numbers, temperatures, invite codes (no separate mono face) |
 
 - All three cover Hungarian (ő, ű). They are **self-hosted** in `fonts/` (woff2, latin + latin-ext, OFL licences alongside), declared with `@font-face` at the top of the *Pottery Log 3* block in `index.html`, and listed in the `sw.js` shell cache so the app works offline. Don't load them from Google Fonts.
-- Fraunces axis settings for titles: `"opsz" 144, "SOFT" 50, "WONK" 0`.
-- Fallbacks: `Fraunces, Georgia, serif` · `Figtree, "Helvetica Neue", sans-serif` · `"JetBrains Mono", ui-monospace, monospace`.
+- Chosen 2026-12-01 from five pairings (Gloock + Hanken, Vollkorn + Ysabeau, Alegreya, Besley + Schibsted, Familjen + Fragment Mono): earthy and bookish, like a studio notebook. Fraunces and Figtree were tried first and rejected.
+- Ysabeau Office has a small x-height, so body text carries `font-size-adjust: ex-height .5` (it reads like a normal 16px sans); Vollkorn titles turn it off.
+- Fallbacks: `Vollkorn, Georgia, serif` · `"Ysabeau Office", "Gill Sans", sans-serif`.
 - **Never use:** Inter, Roboto, Open Sans, Arial, system-ui, `-apple-system`/SF Pro as the named face, Segoe UI, Space Grotesk, Poppins, Montserrat.
 - Text the user types (piece names, glaze names, notes) keeps `data-noi18n` and is set in the body font. Only fixed headings use the display face, except glaze names on glaze pages, which are display-set.
 
@@ -68,15 +69,15 @@ Hierarchy comes from **weight extremes and 3× size jumps**, not from many sizes
 
 | Token | Size / line | Font and weight | Where |
 |---|---|---|---|
-| `--t-hero` | 48 / 1.0 | Fraunces 800, opsz 144, SOFT 100 | Page title (Darabok, Mázak, Műhely…), glaze name on its page |
-| `--t-num` | 48 / 1.0 | Fraunces 200 | Stat numbers and counts in a big context (a light numeral next to a heavy title) |
-| `--t-body` | 16 / 1.45 | Figtree 400; 600 for row titles | Everything readable |
-| `--t-meta` | 13 / 1.3 | Figtree 600 or Mono 400 | Meta lines, labels |
+| `--t-hero` | 48 / 1.0 | Vollkorn 900 | Page title (Darabok, Mázak, Műhely…), glaze name on its page |
+| `--t-num` | 48 / 1.0 | Vollkorn 400, lining figures, `--mute` colour | Stat numbers and counts in a big context (a light numeral next to a heavy title) |
+| `--t-body` | 16 / 1.45 | Ysabeau Office 400; 600 for row titles | Everything readable |
+| `--t-meta` | 13 / 1.3 | Ysabeau Office 400, or 600 uppercase as a label | Meta lines, labels |
 
-- One exception: tab bar labels are 11px Figtree 600, because six Hungarian labels (Beállítások…) must fit across a 390px phone.
+- One exception: tab bar labels are 11px Ysabeau Office 600, because six Hungarian labels (Beállítások…) must fit across a 390px phone.
 - That is the whole scale: 48 is 3× 16, and 13 is a sub-size of body, not a separate level. Don't add 17, 19, 20, 22, 26 or 34; current uses of those collapse into the four tokens above.
-- Section headings inside a page are body 600 in small caps or Mono 13 uppercase with letter-spacing .08em. They are **not** a mid-size heading.
-- Pair 800 with 200 deliberately: a heavy title next to a light count, e.g. **Darabok** 14.
+- Section headings inside a page are Ysabeau Office 600, 13px, uppercase, letter-spacing .12em. They are **not** a mid-size heading.
+- Pair 900 with 400 deliberately: a heavy title next to a light count, e.g. **Darabok** 14.
 
 ## 5. Components — reuse these, don't hand-roll
 
@@ -123,14 +124,14 @@ If something new is needed, first try to compose it from the above. Only if that
 2. **The glaze layer strip and the cross-section** are ours. Show them wherever layers exist.
 3. **The warm clay ground and frosted glass** make it feel like a studio shelf in daylight. Keep it, with one hue.
 4. **The Hungarian studio voice:** stage names and short notes in the potter's own words.
-5. **A heavy Fraunces title beside a light number**, e.g. **Darabok** 14: one strong typographic gesture per screen, not many weak ones.
+5. **A heavy Vollkorn title beside a light number**, e.g. **Darabok** 14: one strong typographic gesture per screen, not many weak ones.
 
 ## 8. Checklist before any UI change ships
 
 - [ ] Reused a helper or class from §5, or added one and listed it here
 - [ ] Only `--dom`, `--acc`, `--ink` (and derived values) used; accent only on action or current state
 - [ ] Spacing and radii on the 8px / 8-16-24-pill scales
-- [ ] Only the four type tokens; display uses 200 or 800
+- [ ] Only the four type tokens; display uses 900 or 400
 - [ ] No item from §6
 - [ ] Checked in light and dark, English and Hungarian, at 390px wide
 - [ ] User text escaped with `esc()` and marked `data-noi18n`
