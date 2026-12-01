@@ -172,7 +172,7 @@ dialog.rp{box-sizing:border-box;margin:auto;max-width:440px;width:calc(100% - 24
 .rp-top{position:absolute;right:6px;top:6px;border:1px solid var(--line);background:var(--surface);color:var(--ink);border-radius:999px;font:inherit;font-size:12.5px;padding:4px 10px;min-height:32px}
 .rp-legend{font-size:12px!important;color:var(--muted);text-align:center;margin:0 0 6px!important}
 .rp-legend i{display:inline-block;width:14px;height:8px;margin:0 4px 0 10px;vertical-align:middle;border-radius:2px}
-.lg-rib{background:#c0602a;height:3px!important}.lg-p{background:var(--ink);height:2.5px!important}
+.lg-rib{background:#c0602a;height:3px!important}.lg-e{border-top:2px dashed #f2c14e;height:0!important}.lg-p{background:var(--ink);height:2.5px!important}
 .rp-list{display:grid;gap:6px;margin:6px 0}
 .rpl{display:grid;grid-template-columns:24px auto minmax(0,1fr);align-items:center;gap:8px;font-size:14px}.rpa{display:inline-flex;align-items:center;gap:2px}
 .rpl b{display:grid;place-items:center;width:24px;height:24px;border-radius:50%;background:var(--accent);color:#fff;font-size:12px}
@@ -331,7 +331,7 @@ dialog.ai h3{margin:0 0 8px;font:700 19px var(--f-display)}dialog.ai p{margin:0 
 <p class="rp-hint">Drag down on the vase to tilt the view, sideways to turn it. Drag a numbered dot to move a rib. Ribs facing each other join on top in a straight line.</p>
 <div class="rp-row"><span>Number of ribs</span><span class="rp-step"><button type="button" id="tplMinus" aria-label="Fewer ribs">−</button><b id="tplN">2</b><button type="button" id="tplPlus" aria-label="More ribs">+</button></span></div>
 <div class="rp-view"><canvas id="tplCv" aria-label="3D view of the vase with the ribs. Use the angle boxes below to place the ribs."></canvas><button type="button" class="rp-top" id="tplTopBtn">Top view</button></div>
-<p class="rp-legend"><i class="lg-rib"></i>rib <i class="lg-p"></i>joined on top</p>
+<p class="rp-legend"><i class="lg-rib"></i>rib <i class="lg-p"></i>joined on top <i class="lg-e"></i>edge</p>
 <div id="tplList" class="rp-list"></div>
 <div class="rp-row"><button type="button" class="btn" id="tplEven">Space evenly</button><button type="button" class="btn" id="tplSuggest">Suggested</button></div>
 <p class="rp-sum" id="tplSum"></p>
@@ -884,6 +884,7 @@ dialog.ai h3{margin:0 0 8px;font:700 19px var(--f-display)}dialog.ai p{margin:0 
       D.angNote = why === 'round' ? '' : D.nums.map(function (n, i) { return n + ' → ' + Math.round(D.degs[i]) + '°'; }).join(', ');
       D.label = (why === 'round' && angles.length <= 2 ? T('Rib · all round', 'Profil · körben') : T('Rib ', 'Profil ') + D.nums.join(T(' & ', ' és ')) + ' · ' + D.what) + (D.cut > 1 ? ' · ' + T('cut ', 'vágj ') + D.cut + T('', ' darabot') : '');
     });
+    list.push({ kind: 'disc', angles: angles, why: why, nf: fk.nf, label: T('Placement disc · where each rib goes', 'Elhelyező korong · hová kerül a profil') });
     return { mw: mw, list: list, why: why, angles: angles, pairs: pairs };
   }
   var HATCH = '<defs><pattern id="ovl" width="3" height="3" patternUnits="userSpaceOnUse" patternTransform="rotate(45)"><line x1="0" y1="0" x2="0" y2="3" stroke="#000" stroke-width="0.25"/></pattern></defs>';
@@ -933,6 +934,32 @@ dialog.ai h3{margin:0 0 8px;font:700 19px var(--f-display)}dialog.ai p{margin:0 
         cs = ch; lines.forEach(function (l, i) { parts.push('<text x="' + side + '" y="' + f2(top + ch + 30 + i * 4.4) + '" font-size="3" xml:space="preserve">' + l + '</text>'); });
         ch += 20 + lines.length * 4.4; w = Math.max(w, 150);
       }
+    } else if (t.kind === 'disc') {
+      // true-size paper to stand the pot on: the foot outline, 0° and a numbered line for every rib
+      var fr = 0, fpts = [];
+      for (var dd = 0; dd < 360; dd += 3) { var th0 = dd * Math.PI / 180, rr0 = mw.r(0, th0); fr = Math.max(fr, rr0); fpts.push([dd, rr0]); }
+      var R = Math.max(45, fr + 12), cx = side + R + 2, cy = top + R + 10, XY = function (deg, r) { var a = deg * Math.PI / 180; return [cx + r * Math.sin(a), cy - r * Math.cos(a)]; };
+      parts.push('<circle cx="' + f2(cx) + '" cy="' + f2(cy) + '" r="' + f2(R) + '" fill="none" stroke="#000" stroke-width="0.3"/>');
+      for (var tk = 0; tk < 360; tk += 15) { var q1 = XY(tk, R - (tk % 90 ? 2.5 : 5)), q2 = XY(tk, R); parts.push('<line x1="' + f2(q1[0]) + '" y1="' + f2(q1[1]) + '" x2="' + f2(q2[0]) + '" y2="' + f2(q2[1]) + '" stroke="#000" stroke-width="' + (tk % 90 ? 0.25 : 0.5) + '"/>'); }
+      parts.push('<polygon points="' + fpts.map(function (q) { var p = XY(q[0], q[1]); return f2(p[0]) + ',' + f2(p[1]); }).join(' ') + '" fill="#f1ebe3" stroke="#000" stroke-width="0.8"/>');
+      parts.push('<text x="' + f2(cx) + '" y="' + f2(cy + 1.2) + '" font-size="3.2" text-anchor="middle">' + T('stand the foot here', 'ide áll a talp') + '</text>');
+      var lab0 = t.why === 'tilt' ? T('0° · high side', '0° · magas oldal') : t.why === 'facet' ? T('0° · a corner', '0° · egy sarok') : '0°', p0 = XY(0, R + 3.5);
+      parts.push('<text x="' + f2(p0[0]) + '" y="' + f2(p0[1]) + '" font-size="3.6" font-weight="bold" text-anchor="middle">' + lab0 + '</text>');
+      var ar = R - 6.5, ar1 = XY(16, ar), ar2 = XY(40, ar);   // clockwise arrow, in the ring between the foot and the edge
+      parts.push('<path d="M' + f2(ar1[0]) + ' ' + f2(ar1[1]) + ' A' + f2(ar) + ' ' + f2(ar) + ' 0 0 1 ' + f2(ar2[0]) + ' ' + f2(ar2[1]) + '" fill="none" stroke="#000" stroke-width="0.5" marker-end="url(#arr)"/>');
+      t.angles.forEach(function (deg, i) {
+        var a1 = XY(deg, mw.r(0, deg * Math.PI / 180)), a2 = XY(deg, R), nb = XY(deg, R - 5.5);
+        parts.push('<line x1="' + f2(a1[0]) + '" y1="' + f2(a1[1]) + '" x2="' + f2(a2[0]) + '" y2="' + f2(a2[1]) + '" stroke="#000" stroke-width="0.7"/>');
+        parts.push('<circle cx="' + f2(nb[0]) + '" cy="' + f2(nb[1]) + '" r="4.6" fill="#fff" stroke="#000" stroke-width="0.5"/><text x="' + f2(nb[0]) + '" y="' + f2(nb[1] + 1.6) + '" font-size="4.4" font-weight="bold" text-anchor="middle">' + (i + 1) + '</text>');
+        if (deg % 360) { var ad = XY(deg, R + 4); parts.push('<text x="' + f2(ad[0]) + '" y="' + f2(ad[1] + 1) + '" font-size="2.8" text-anchor="middle">' + Math.round(deg) + '°</text>'); }
+      });
+      var steps = [T('Put this sheet on the board and stand the pot on the foot outline.', 'Tedd ezt a lapot a deszkára, és állítsd a darabot a talp körvonalára.'),
+        t.why === 'tilt' ? T('Turn the pot until the high side of its edge is at 0°.', 'Fordítsd a darabot, amíg az éle magas oldala a 0°-hoz kerül.') : t.why === 'facet' ? T('Turn the pot until a corner is at 0°.', 'Fordítsd a darabot, amíg egy sarka a 0°-hoz kerül.') : T('Any side can be 0° on a round pot.', 'Kerek darabnál bármelyik oldal lehet 0°.'),
+        T('Each rib goes where its numbered line meets the pot. Mark those spots on the clay with a needle tool to find them again later.', 'Minden profil oda kerül, ahol a számozott vonala eléri a darabot. Jelöld meg ezeket a helyeket tűvel az agyagon, hogy később is megtaláld.')];
+      var dl = []; steps.forEach(function (l) { var cur = ''; l.split(' ').forEach(function (wd) { if ((cur + ' ' + wd).length > 92) { dl.push(cur); cur = '   ' + wd; } else cur = cur ? cur + ' ' + wd : wd; }); dl.push(cur); });
+      var ty = top + 2 * R + 24; dl.forEach(function (l, i) { parts.push('<text x="' + side + '" y="' + f2(ty + i * 4.4) + '" font-size="3" xml:space="preserve">' + l + '</text>'); });
+      parts.unshift('<defs><marker id="arr" viewBox="0 0 6 6" refX="5" refY="3" markerWidth="5" markerHeight="5" orient="auto"><path d="M0 0L6 3L0 6z"/></marker></defs>');
+      ch = 2 * R + 14; cs = ch + dl.length * 4.4 + 6; w = 2 * R + 2 * side + 4;
     } else {
       var Rr = profileAt(mw, 0), Lr = profileAt(mw, Math.PI), mx = 0; Rr.concat(Lr).forEach(function (p) { mx = Math.max(mx, p[0]); });
       var symm = Rr.length === Lr.length && Rr.every(function (p, i) { return Math.abs(p[0] - Lr[i][0]) < 0.5; });
@@ -997,7 +1024,7 @@ dialog.ai h3{margin:0 0 8px;font:700 19px var(--f-display)}dialog.ai p{margin:0 
   function tplInfo() {
     var set = templateSet(), n = set.list.length, pages = 0;
     set.list.forEach(function (t, i) { var tp = tplParts(t, i + 1, n, set.mw); pages += (tp.w <= 190 ? 1 : Math.ceil((tp.w - 14) / 176)) * (tp.h <= 269 ? 1 : Math.ceil((tp.h - 14) / 255)); });
-    var ribs = 0; set.list.forEach(function (t) { ribs += t.cut || 1; });
+    var ribs = 0; set.list.forEach(function (t) { if (t.kind === 'rib') ribs += t.cut; });
     var el = $('#tplInfo'); if (el) el.textContent = ribs + T(' ribs', ' profil') + ' · ' + pages + (pages === 1 ? T(' A4 page', ' A4 oldal') : T(' A4 pages', ' A4 oldal'));
   }
   $('#printTplBtn').addEventListener('click', openRibPicker);
@@ -1034,6 +1061,13 @@ dialog.ai h3{margin:0 0 8px;font:700 19px var(--f-display)}dialog.ai p{margin:0 
       var f = P3(ringR, th, 0), b = P3(m.r(0, th), th, 0); x.beginPath(); x.moveTo(b[0], b[1]); x.lineTo(f[0], f[1]); x.strokeStyle = mut; x.lineWidth = 1 * u; x.globalAlpha = front ? 0.9 : 0.35; x.stroke(); x.globalAlpha = 1;
     };
     x.save(); x.globalCompositeOperation = 'destination-over'; ang.forEach(function (d, i) { ribLine(d, i, false); }); x.restore();
+    // the edge (where the form changes direction), on the side of the vase facing you
+    var ze0 = m.zEdge(0);
+    if (ze0 > 2 && ze0 < m.H - 2) { x.beginPath(); var on = false, lab = null;
+      for (var e = 0; e <= 360; e += 3) { var the = e * Math.PI / 180, zq = m.zEdge(the), qe = P3(m.r(zq, the) + 0.8, the, zq);
+        if (behind(the)) { on = false; continue; } if (on) x.lineTo(qe[0], qe[1]); else x.moveTo(qe[0], qe[1]); on = true; if (!lab || qe[2] > lab[2]) lab = qe; }
+      x.strokeStyle = '#f2c14e'; x.lineWidth = 2 * u; x.setLineDash([5 * u, 3 * u]); x.stroke(); x.setLineDash([]);
+      if (lab && pr.cp > 0.3) { x.font = '600 ' + 10.5 * u + 'px system-ui, sans-serif'; x.fillStyle = '#f2c14e'; x.textAlign = 'left'; x.fillText(T('edge', 'él'), lab[0] + 8 * u, lab[1] - 6 * u); x.textAlign = 'center'; } }
     ang.forEach(function (d, i) { ribLine(d, i, true); });
     // pairs: one straight line across the top
     ang.forEach(function (d, i) { var j = partner[i]; if (j < i) return; var A = P3(m.r(m.H, d * Math.PI / 180) + 1.5, d * Math.PI / 180, m.H), B = P3(m.r(m.H, ang[j] * Math.PI / 180) + 1.5, ang[j] * Math.PI / 180, m.H);
@@ -1058,7 +1092,7 @@ dialog.ai h3{margin:0 0 8px;font:700 19px var(--f-display)}dialog.ai p{margin:0 
     $('#tplTopBtn').hidden = RPV.pitch > 1.55;
     $('#tplN').textContent = ang.length;
     $('#tplList').innerHTML = ang.map(function (d, i) { return '<label class="rpl"><b>' + (i + 1) + '</b><span class="rpa"><input type="number" min="0" max="359" step="5" inputmode="numeric" data-i="' + i + '" value="' + Math.round(d) + '" aria-label="' + T('Angle of rib ', 'Profil szöge: ') + (i + 1) + '">°</span><small>' + whereAt(d) + (partner[i] >= 0 ? ' · ' + T('pairs with ', 'párja: ') + (partner[i] + 1) : ' · ' + T('no partner', 'nincs párja')) + '</small></label>'; }).join('');
-    var set = templateSet(ang), pages = tplPages(set), cut = 0; set.list.forEach(function (t) { cut += t.cut; });
+    var set = templateSet(ang), pages = tplPages(set), cut = 0; set.list.forEach(function (t) { if (t.kind === 'rib') cut += t.cut; });
     $('#tplSum').textContent = cut + T(' ribs to cut', ' kivágandó profil') + ' · ' + set.pairs.length + (set.pairs.length === 1 ? T(' pair', ' pár') : T(' pairs', ' pár')) + ' · ' + pages + (pages === 1 ? T(' A4 page', ' A4 oldal') : T(' A4 pages', ' A4 oldal'));
     $('#tplMinus').disabled = ang.length <= 1; $('#tplPlus').disabled = ang.length >= 8;
   }
@@ -1446,7 +1480,7 @@ const LANG_KEY='pottery-log.lang';
 let LANG=(()=>{try{const v=localStorage.getItem(LANG_KEY);if(v==='hu'||v==='en')return v}catch(e){}return /^hu/i.test(navigator.language||'')?'hu':'en'})();
 const HU={
 'Drag down on the vase to tilt the view, sideways to turn it. Drag a numbered dot to move a rib. Ribs facing each other join on top in a straight line.':'Húzd lefelé a vázát a nézet döntéséhez, oldalra a forgatáshoz. A számozott pöttyöt húzva mozgatod a profilt. Az egymással szemközti profilok a tetejükön egyenes vonalban összeérnek.',
-'Top view':'Felülnézet','high side':'magas oldal','rib':'profil','joined on top':'tetején összeillesztve','3D view of the vase with the ribs. Use the angle boxes below to place the ribs.':'A váza 3D nézete a profilokkal. A profilokat a lenti szögmezőkkel helyezheted el.',
+'Top view':'Felülnézet','edge':'él','high side':'magas oldal','rib':'profil','joined on top':'tetején összeillesztve','3D view of the vase with the ribs. Use the angle boxes below to place the ribs.':'A váza 3D nézete a profilokkal. A profilokat a lenti szögmezőkkel helyezheted el.',
 'Number of ribs':'Profilok száma','Fewer ribs':'Kevesebb profil','More ribs':'Több profil','Top view of the vase with the ribs':'A váza felülnézete a profilokkal',
 'widest outline':'legszélesebb körvonal','rim':'perem','joined pair':'összeillesztett pár','Space evenly':'Egyenletes elosztás','Suggested':'Javasolt','Print':'Nyomtatás',
 /* tabs, headings */
