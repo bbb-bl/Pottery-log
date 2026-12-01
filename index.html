@@ -405,6 +405,12 @@ html.pvopen,html.pvopen body{overflow:hidden}
 .tour-step{font-size:12.5px;font-weight:600;color:var(--acc)}
 .tour-btns{display:flex;align-items:center;justify-content:space-between;gap:8px;flex-wrap:wrap}.tour-btns>span{display:flex;gap:8px;margin-left:auto;flex-wrap:wrap;justify-content:flex-end}
 .tour-skip{border:0;background:none;color:var(--mute);font:inherit;font-size:14px;padding:8px 4px;min-height:44px}
+.sd-wait{display:grid;gap:6px;margin:4px 16px 8px;padding:14px 16px;border-radius:18px;background:color-mix(in srgb,#c9a227 16%,var(--card))}
+.sd-wait.no{background:color-mix(in srgb,var(--danger,#c0392b) 12%,var(--card))}.sd-wait span{font-size:14px;line-height:1.4}.sd-wait .btn{justify-self:start}
+.qa button.on{outline:2px solid var(--acc);outline-offset:-2px}.qa button small{display:block;font-weight:400;color:var(--mute);font-size:13px;line-height:1.35;margin-top:3px;white-space:normal}.qa button b{display:block}
+.adm .adm-h{display:flex;justify-content:space-between;align-items:center;gap:10px;margin-bottom:6px}.adm-st{font-size:12px;font-weight:700;border-radius:999px;padding:3px 9px;background:var(--fill)}
+.adm-st.pending{background:color-mix(in srgb,#c9a227 25%,var(--card))}.adm-st.approved{background:color-mix(in srgb,#2e8b57 22%,var(--card))}.adm-st.rejected{background:color-mix(in srgb,var(--danger,#c0392b) 18%,var(--card))}
+.adm a{color:var(--acc);word-break:break-all}
 .sd-note{background:color-mix(in srgb,#c9a227 18%,var(--card))!important}
 .sd-goal{display:flex;align-items:center}.sd-goal+.sd-goal{border-top:1px solid var(--line)}.sd-goal .grow{flex:1;min-width:0}
 .sd-goal.done .gt{color:var(--mute);text-decoration:line-through}
@@ -972,6 +978,7 @@ function vSettings(){
   return `<div class="lt"><h1>Settings</h1></div><div class="status"><span class="dot ${S.on?'on':''}" id="stDot"></span><span id="stTxt">${esc(statusTxt)}</span></div>${banner()}
   <h2 class="gh">Language</h2><div class="group">${grow('lang','','Language',`<span class="val" data-noi18n>${LANG==='hu'?'Magyar':'English'}</span>`)}</div>
   <h2 class="gh">Help</h2><div class="group">${grow('tour','','Show the app tour','','Where things are and what they’re for')}</div>
+  ${ADM.is?`<h2 class="gh">Admin</h2><div class="group">${grow('admopen','','Studio requests',ADM.pending?`<span class="cnt">${ADM.pending}</span>`:'')}</div>`:''}
   <h2 class="gh">Account</h2><div class="group">${grow('acct','','Signed in as',`<span class="val">${esc(userEmail)}</span>`)}${grow('logout','','Log out')}${grow('delacct','','<span style="color:var(--danger)">Delete my account</span>')}</div>${driveGroup()}
   <h2 class="gh">Backup</h2><div class="group">${grow('page','backup','Export Backup','','Copy all your data as text')}${grow('page','restore','Import Backup','','Restore data from a previous backup')}</div>
   <h2 class="gh">Studio</h2><div class="group"><a class="grow" href="designer.html" style="text-decoration:none;color:inherit"><span class="gt">Vase Designer<small>Plan a form in 3D, get wet sizes and a coil sheet</small></span>${CHEV}</a>${grow('page','firings','Firing Log',c(S.firings.length))}${grow('page','shrink','Shrinkage Calculator')}</div>
@@ -986,6 +993,8 @@ function vPage(){
   if(k==='sdcombo')return vComboPage();
   if(k==='sdlib')return vLibPage();
   if(k==='sdmembers')return vMembersPage();
+  if(k==='sdadmin')return vAdminPage();
+  if(k==='sdx')return vLibItem();
   if(k==='archived'){const ps=S.pieces.filter(p=>p.status==='Archived').sort(byNew);return nav('Archived')+(ps.length?`<p class="intro hint">Pieces that didn't work out, or that you want out of the way. Open one and use ⋯ to unarchive.</p><div class="rlist" style="margin-top:12px">${ps.map(prow).join('')}</div>`:'<div class="empty"><p>No archived pieces. Long-press a piece and choose Archive to move it here.</p></div>')}
   if(k==='cat'){matCat=page.c;const items=[...lib(matCat)].sort((a,b)=>a.name.localeCompare(b.name));
     const used=usedNotInLib(matCat);const vis=items.filter(x=>!x.hidden),hid=items.filter(x=>x.hidden);
@@ -1470,7 +1479,27 @@ $('#sheet').addEventListener('change',async e=>{const t=e.target;
    Members join with an invite code. Records live in studio_items, photos in the private
    "studio-photos" bucket under the studio's folder, so everyone in the studio sees them. */
 Object.assign(HU,{
-'Import from Notion':'Importálás Notionből','In your studio':'A műhelyedben','Studio underglaze':'Műhely alámáz','That combination isn’t in your studio':'Ez a kombináció nincs a műhelyedben','Join the studio to see this combination':'Csatlakozz a műhelyhez, hogy lásd ezt a kombinációt','Could not share':'Nem sikerült megosztani','Make another like this':'Még egy ilyet','A copy without photos or dates':'Másolat fotók és dátumok nélkül','Undo':'Visszavonás','Restored':'Visszaállítva','Piece deleted':'Darab törölve','Firing deleted':'Égetés törölve','Deleted':'Törölve','Help':'Súgó','Show the app tour':'Bemutató indítása','Where things are and what they’re for':'Mi hol található és mire jó',
+'Import from Notion':'Importálás Notionből',
+'Request a studio':'Műhely igénylése','Request a new studio':'Új műhely igénylése','Send request':'Igénylés küldése','Request sent':'Igénylés elküldve',
+'New studios are checked by hand before members can join, so every studio in Pottery Log is real. It usually takes a day or two.':'Az új műhelyeket kézzel ellenőrizzük, mielőtt tagok csatlakozhatnak, így minden műhely valódi a Pottery Logban. Általában egy-két napig tart.',
+'Website, Instagram or Facebook':'Weboldal, Instagram vagy Facebook','e.g. instagram.com/yourstudio or @yourstudio':'pl. instagram.com/muhelyed vagy @muhelyed','City':'Város','e.g. Budapest':'pl. Budapest',
+'Anything we should know? (optional)':'Van, amit tudnunk kell? (nem kötelező)','e.g. open studio in District XIII, about 15 members':'pl. nyitott műhely a XIII. kerületben, kb. 15 taggal',
+'Waiting for approval':'Jóváhagyásra vár','We check every new studio by hand, usually within a day or two. You can already add glazes and combinations. Members can join once it’s approved.':'Minden új műhelyt kézzel ellenőrzünk, általában egy-két napon belül. Mázakat és kombinációkat már most hozzáadhatsz. Tagok a jóváhagyás után csatlakozhatnak.',
+'Not approved yet':'Még nincs jóváhagyva','Update the studio’s details and it goes back for review.':'Frissítsd a műhely adatait, és újra ellenőrzésre kerül.','Edit studio details':'Műhely adatainak szerkesztése','Studio details':'Műhely adatai',
+'The invite code appears here once the studio is approved.':'A meghívókód a műhely jóváhagyása után jelenik meg itt.','The invite code appears here once the studio is approved. Update the studio’s details to send it for review again.':'A meghívókód a műhely jóváhagyása után jelenik meg itt. Frissítsd a műhely adatait, hogy újra ellenőrzésre kerüljön.',
+'Public library':'Nyilvános könyvtár','Who sees our combinations':'Ki látja a kombinációinkat','Library':'Könyvtár','Only us':'Csak mi','Show our name in the library':'Nevünk megjelenítése a könyvtárban','City only':'Csak a város','Anonymous':'Névtelen',
+'Shared with the public library':'Megosztva a nyilvános könyvtárban','Only for our members':'Csak a tagjainknak','The owner decides this':'Ezt a tulajdonos dönti el',
+'Only our members':'Csak a tagjaink','Glazes, combinations and photos stay inside the studio.':'A mázak, kombinációk és fotók a műhelyen belül maradnak.','Also the public library':'A nyilvános könyvtár is',
+'Members of other approved studios can see your combinations, the glazes they use and their photos. Member names, goals and house rules are never shared. You can switch this off any time.':'Más jóváhagyott műhelyek tagjai láthatják a kombinációitokat, a bennük használt mázakat és a fotókat. A tagok neve, a célok és a házirend soha nincs megosztva. Bármikor kikapcsolhatod.',
+'Shared with the library':'Megosztva a könyvtárral','Only your members see it now':'Most már csak a tagjaitok látják','Show our name and link':'Nevünk és linkünk megjelenítése','Only our city':'Csak a városunk',
+'Combinations other studios have chosen to share. Search by glaze, clay or cone.':'Más műhelyek által megosztott kombinációk. Keress máz, agyag vagy kúp szerint.','Search the library':'Keresés a könyvtárban',
+'Nothing in the library matches.':'A könyvtárban nincs találat.','No studio has shared its combinations yet. Yours can be the first: Members → Who sees our combinations.':'Még egy műhely sem osztotta meg a kombinációit. Lehettek az elsők: Tagok → Ki látja a kombinációinkat.',
+'The library could not be loaded. Check your connection.':'A könyvtár nem tölthető be. Ellenőrizd a kapcsolatot.','No longer shared.':'Már nincs megosztva.',
+'This studio is still waiting for approval. Try again once it’s approved.':'Ez a műhely még jóváhagyásra vár. Próbáld újra a jóváhagyás után.','Add the studio’s website, Instagram or Facebook link.':'Add meg a műhely weboldalát, Instagram- vagy Facebook-linkjét.','You already have 2 studio requests waiting.':'Már 2 műhelyigénylésed vár.',
+'Admin':'Admin','Studio requests':'Műhelyigénylések','Open the link and check it’s a real studio before approving. Approved studios can invite members and use the public library.':'Nyisd meg a linket, és ellenőrizd, hogy valódi műhely-e, mielőtt jóváhagyod. A jóváhagyott műhelyek tagokat hívhatnak meg és használhatják a nyilvános könyvtárat.',
+'Waiting':'Várakozik','Approved':'Jóváhagyva','Not approved':'Nincs jóváhagyva','All':'Mind','Approve':'Jóváhagyás','Reject':'Elutasítás','Withdraw approval':'Jóváhagyás visszavonása','Withdraw':'Visszavonás',
+'Link':'Link','Owner':'Tulajdonos','Members':'Tagok','Requested':'Igényelve','Note':'Megjegyzés','Reason given':'Indoklás','Reason the owner will see':'Indoklás, amit a tulajdonos lát',
+'e.g. Please add a link to the studio’s website or Instagram page':'pl. Kérlek, add meg a műhely weboldalának vagy Instagram-oldalának linkjét','No studios are waiting.':'Egy műhely sem vár.','Nothing here.':'Itt nincs semmi.','In your studio':'A műhelyedben','Studio underglaze':'Műhely alámáz','That combination isn’t in your studio':'Ez a kombináció nincs a műhelyedben','Join the studio to see this combination':'Csatlakozz a műhelyhez, hogy lásd ezt a kombinációt','Could not share':'Nem sikerült megosztani','Make another like this':'Még egy ilyet','A copy without photos or dates':'Másolat fotók és dátumok nélkül','Undo':'Visszavonás','Restored':'Visszaállítva','Piece deleted':'Darab törölve','Firing deleted':'Égetés törölve','Deleted':'Törölve','Help':'Súgó','Show the app tour':'Bemutató indítása','Where things are and what they’re for':'Mi hol található és mire jó',
 'Skip tour':'Kihagyás','Show me around':'Mutasd meg','Next':'Tovább','Back':'Vissza','Done':'Kész','Join with a code':'Csatlakozás kóddal',
 'Welcome to Pottery Log':'Üdv a Pottery Logban','Your pottery notebook: every piece from first idea to final firing, your glazes, and your studio’s shared glaze tests. This short tour shows where everything is.':'A kerámia jegyzetfüzeted: minden darabod az első ötlettől a végső égetésig, a mázaid, és a műhelyed közös máztesztjei. Ez a rövid bemutató megmutatja, mi hol van.',
 'My Pieces':'Darabjaim','Everything you make lives here, grouped by stage: idea, formed, trimmed, bisque, glazed and finished. Tap a piece to see its photos, clay, glazes and notes.':'Itt van minden, amit készítesz, szakaszok szerint: ötlet, formázva, esztergálva, zsenge, mázas és kész. Koppints egy darabra a fotóiért, agyagáért, mázaiért és jegyzeteiért.',
@@ -1517,7 +1546,7 @@ Object.assign(HU,{
 'e.g. Glaze test tiles for the spring firing':'pl. Próbalapok a tavaszi égetéshez','e.g. 6':'pl. 6','Invite copied':'Meghívó másolva'});
 HU_RX.push([/^Moved to (.+)$/,(m,a)=>'Áthelyezve: '+trText(a)],[/^Move (.+) to (.+)$/,(m,a,b)=>a+' áthelyezése: '+trText(b)],[/^(\d+) studio combinations?$/,(m,a)=>a+' műhely kombináció'],[/^Glazes (\d+) of (\d+)…$/,(m,a,b)=>`Mázak ${a} / ${b}…`],[/^Combinations (\d+) of (\d+)…$/,(m,a,b)=>`Kombinációk ${a} / ${b}…`],[/^(\d+) glazes? · (\d+) combinations?$/,(m,a,b)=>a+' máz · '+b+' kombináció'],[/^(\d+) underglazes?$/,(m,a)=>a+' alámáz'],[/^(\d+) combinations?$/,(m,a)=>a+' kombináció'],[/^(\d+) combinations? · (\d+) members?$/,(m,a,b)=>a+' kombináció · '+b+' tag'],[/^(\d+) open · (\d+) done$/,(m,a,b)=>a+' nyitott · '+b+' kész'],[/^(\d+) coats?$/,(m,a)=>a+' réteg'],[/^Due (.+)$/,(m,d)=>'Határidő: '+d]);
 
-const SD_TABS=[['glaze','Glazes'],['underglaze','Underglazes'],['combo','Combinations'],['goal','Goals'],['policy','House rules']];
+const SD_TABS=[['glaze','Glazes'],['underglaze','Underglazes'],['combo','Combinations'],['library','Library'],['goal','Goals'],['policy','House rules']];
 let SD={loaded:false,err:'',list:[],cur:lsGet('studio',null),members:[],items:[],tab:SD_TABS.some(t=>t[0]===lsGet('studioTab',''))?lsGet('studioTab',''):'glaze',q:''};
 let ce=null;
 const sdNow=()=>SD.list.find(s=>s.id===SD.cur)||null;
@@ -1548,7 +1577,7 @@ async function sdSign(list){const paths=[...new Set(list.map(p=>p.aid).filter(Bo
     if(!error&&data)data.forEach(d=>{if(d&&d.signedUrl&&d.path)map[d.path]=d.signedUrl})}
   list.forEach(p=>{if(map[p.aid])p.src=map[p.aid]})}
 async function sdLoad(){
-  try{const r=await sb.from('studio_members').select('role,studios(id,name,invite_code)').eq('user_id',me.id);if(r.error)throw r.error;
+  try{const r=await sb.from('studio_members').select('role,studios(id,name,invite_code,status,link,city,note,review_note,share_public,show_name)').eq('user_id',me.id);if(r.error)throw r.error;
     SD.list=(r.data||[]).filter(x=>x.studios).map(x=>({...x.studios,role:x.role})).sort((a,b)=>a.name.localeCompare(b.name));
     if(!SD.list.some(s=>s.id===SD.cur))SD.cur=SD.list.length?SD.list[0].id:null;lsSet('studio',SD.cur);
     if(SD.cur){const [m,it]=await Promise.all([sb.from('studio_members').select('user_id,role,name,joined_at').eq('studio_id',SD.cur).order('joined_at'),
@@ -1572,7 +1601,7 @@ async function sdPut(kind,id,data){
 async function sdDel(id){const it=SD.items.find(x=>x.id===id);if(!it)return;
   const {error}=await sb.from('studio_items').delete().eq('id',id);if(error)throw sbErr(error);
   SD.items=SD.items.filter(x=>x.id!==id);if(it.data.photos)await sdRemove(it.data.photos.map(p=>p.aid))}
-const sdErr=e=>{const m=e&&e.message||'';toast(/bad code/.test(m)?'That code didn’t match a studio. Check it and try again.':/too many/.test(m)?'You can make up to 5 studios.':e&&e.code==='offline'?'You’re offline. This change was not saved.':'Could not save. Try again.')};
+const sdErr=e=>{const m=e&&e.message||'';toast(/bad code/.test(m)?'That code didn’t match a studio. Check it and try again.':/not approved/.test(m)?'This studio is still waiting for approval. Try again once it’s approved.':/bad link/.test(m)?'Add the studio’s website, Instagram or Facebook link.':/too many requests/.test(m)?'You already have 2 studio requests waiting.':/too many/.test(m)?'You can make up to 5 studios.':e&&e.code==='offline'?'You’re offline. This change was not saved.':'Could not save. Try again.')};
 
 /* --- names and pictures for a combination --- */
 const overName=L=>[...L].reverse().map(l=>l.name).filter(Boolean).join(' over ');
@@ -1608,15 +1637,40 @@ function vStudio(){
   if(!SD.loaded)return top()+'<div class="status"><span>Loading…</span></div>';
   if(SD.err)return top()+`<div class="empty"><p>${esc(SD.err)}</p></div>`;
   const s=sdNow();
-  if(!s)return top()+`<div class="empty">${pot(56)}<h2>Work together with your studio</h2><p>Share the studio’s glazes, the combinations you try with them, and goals with everyone in your studio. Photos go into the studio’s shared folder, so everyone sees them.</p><button class="bigbtn" data-act="sdjoin">Join with a code</button><button class="btn" data-act="sdcreate">Create a studio</button></div>`;
+  if(!s)return top()+`<div class="empty">${pot(56)}<h2>Work together with your studio</h2><p>Share the studio’s glazes, the combinations you try with them, and goals with everyone in your studio. Photos go into the studio’s shared folder, so everyone sees them.</p><button class="bigbtn" data-act="sdjoin">Join with a code</button><button class="btn" data-act="sdcreate">Request a new studio</button></div>`;
   const gl=SD.items.filter(x=>x.kind==='goal'),nd=gl.filter(x=>x.data.done).length,cnt=k=>SD.items.filter(x=>x.kind===k).length;
-  const stat=SD.tab==='goal'?`${gl.length-nd} open · ${nd} done`:SD.tab==='glaze'?`${cnt('glaze')} glaze${cnt('glaze')===1?'':'s'} · ${cnt('combo')} combination${cnt('combo')===1?'':'s'}`:SD.tab==='underglaze'?`${cnt('underglaze')} underglaze${cnt('underglaze')===1?'':'s'}`:SD.tab==='combo'?`${cnt('combo')} combination${cnt('combo')===1?'':'s'} · ${SD.members.length} member${SD.members.length===1?'':'s'}`:'';
+  const stat=SD.tab==='library'?'':SD.tab==='goal'?`${gl.length-nd} open · ${nd} done`:SD.tab==='glaze'?`${cnt('glaze')} glaze${cnt('glaze')===1?'':'s'} · ${cnt('combo')} combination${cnt('combo')===1?'':'s'}`:SD.tab==='underglaze'?`${cnt('underglaze')} underglaze${cnt('underglaze')===1?'':'s'}`:SD.tab==='combo'?`${cnt('combo')} combination${cnt('combo')===1?'':'s'} · ${SD.members.length} member${SD.members.length===1?'':'s'}`:'';
   const ph={glaze:'Search glazes',underglaze:'Search underglazes',combo:'Search combinations'}[SD.tab];
-  return top(SD.tab!=='policy'?`<button class="pill pri" data-act="sdnew">New <span class="plus">+</span></button>`:'',s.name)+
+  const wait=s.status==='pending'?`<div class="banner sd-wait"><b>Waiting for approval</b><span>We check every new studio by hand, usually within a day or two. You can already add glazes and combinations. Members can join once it’s approved.</span></div>`
+    :s.status==='rejected'?`<div class="banner sd-wait no"><b>Not approved yet</b>${s.review_note?`<span data-noi18n>${esc(s.review_note)}</span>`:''}<span>Update the studio’s details and it goes back for review.</span>${sdOwner()?'<button class="btn" data-act="sdrename">Edit studio details</button>':''}</div>`:'';
+  if(SD.tab==='library'&&s.status!=='approved')SD.tab='glaze';
+  return top(SD.tab!=='policy'&&SD.tab!=='library'?`<button class="pill pri" data-act="sdnew">New <span class="plus">+</span></button>`:'',s.name)+wait+
    (SD.list.length>1?`<div class="fchips" style="margin-top:0;padding-bottom:8px">${SD.list.map(x=>`<button class="fchip ${x.id===s.id?'on':''}" data-act="sdswitch" data-id="${esc(x.id)}" data-noi18n>${esc(x.name)}</button>`).join('')}</div>`:'')+
    (stat?`<div class="status"><span>${stat}</span></div>`:'')+
-   `<div class="gz-kinds" role="toolbar" aria-label="Section">${SD_TABS.map(([k,l])=>`<button class="fchip ${SD.tab===k?'on':''}" data-act="sdtab" data-id="${k}">${l}</button>`).join('')}</div>`+
-   (ph?`<div style="padding:12px 16px 0"><input type="search" id="sdq" placeholder="${ph}" value="${esc(SD.q)}" aria-label="${ph}" autocomplete="off"></div><div id="sdRes">${sdRes()}</div>`:SD.tab==='goal'?sdGoals():sdRules())}
+   `<div class="gz-kinds" role="toolbar" aria-label="Section">${SD_TABS.filter(([k])=>k!=='library'||s.status==='approved').map(([k,l])=>`<button class="fchip ${SD.tab===k?'on':''}" data-act="sdtab" data-id="${k}">${l}</button>`).join('')}</div>`+
+   (SD.tab==='library'?vLibrary():ph?`<div style="padding:12px 16px 0"><input type="search" id="sdq" placeholder="${ph}" value="${esc(SD.q)}" aria-label="${ph}" autocomplete="off"></div><div id="sdRes">${sdRes()}</div>`:SD.tab==='goal'?sdGoals():sdRules())}
+/* --- public library: other approved studios' shared combinations --- */
+const LIB={q:'',items:[],loaded:false,busy:false,err:''};
+const libLabel=r=>r.label?r.label:r.city?(LANG==='hu'?'Egy műhely: '+r.city:'A studio in '+r.city):(LANG==='hu'?'Egy műhely':'A studio');
+async function libLoad(){if(LIB.busy)return;LIB.busy=true;const q0=LIB.q;
+  try{const {data,error}=await sb.rpc('library_items',{p_query:LIB.q,p_limit:150});if(error)throw error;
+    LIB.items=(data||[]).filter(r=>r.kind==='combo').map(r=>({id:r.id,data:sdNormCombo(r.data),label:r.studio_label,link:r.studio_link,city:r.city,at:r.updated_at}));
+    await sdSign(LIB.items.flatMap(x=>x.data.photos));LIB.err=''}catch(e){LIB.err='The library could not be loaded. Check your connection.'}
+  LIB.loaded=true;LIB.busy=false;if(q0!==LIB.q)return libLoad();
+  if(view==='studio'&&SD.tab==='library'&&!page){const r=$('#libRes');if(r)r.innerHTML=libList();else render()}else if(page&&page.k==='sdx')render()}
+function libCard(r){const d=r.data;return `<button class="gz-card" data-act="libopen" data-id="${esc(r.id)}">${sdTile(d)}<b data-noi18n>${esc(comboTitle(d))}</b>${strip(d.layers)}<small><span data-noi18n>${esc(libLabel(r))}</span>${[d.clay,d.cone?'Cone '+d.cone:''].filter(Boolean).length?' · '+esc([d.clay,d.cone?'Cone '+d.cone:''].filter(Boolean).join(' · ')):''}</small></button>`}
+function libList(){if(!LIB.loaded)return '<div class="status"><span>Loading…</span></div>';if(LIB.err)return `<div class="empty"><p>${esc(LIB.err)}</p></div>`;
+  if(!LIB.items.length)return `<div class="empty"><p>${LIB.q?'Nothing in the library matches.':'No studio has shared its combinations yet. Yours can be the first: Members → Who sees our combinations.'}</p></div>`;
+  return `<div class="gz-grid">${LIB.items.map(libCard).join('')}</div>`}
+function vLibrary(){if(!LIB.loaded&&!LIB.busy)setTimeout(libLoad,0);
+  return `<p class="intro hint" style="margin-top:10px">Combinations other studios have chosen to share. Search by glaze, clay or cone.</p>
+   <div style="padding:4px 16px 0"><input type="search" id="libq" placeholder="Search the library" value="${esc(LIB.q)}" aria-label="Search the library" autocomplete="off"></div><div id="libRes">${libList()}</div>`}
+function vLibItem(){const r=LIB.items.find(x=>x.id===page.id);if(!r)return nav('Library')+'<div class="empty"><p>No longer shared.</p></div>';const d=r.data,ph=d.photos.filter(x=>safeSrc(x.src));
+  return nav('Library')+(ph.length?`<div class="sd-ph">${ph.map((x,i)=>`<button data-act="libview" data-id="${i}"><img src="${esc(safeSrc(x.src))}" alt="Photo ${i+1}"></button>`).join('')}</div>`:sdTile(d,true))+
+   `<div class="lt" style="padding-top:16px"><div class="hint" style="margin:0 0 2px"><span data-noi18n>${esc(libLabel(r))}</span>${r.link?' · '+extLink(r.link):''}</div><h1 style="font-size:30px" data-noi18n>${esc(comboTitle(d))}</h1></div>
+   <div style="display:grid;gap:16px"><div class="panel"><dl class="facts">${[['Clay body',d.clay],['Cone',d.cone],['Atmosphere',d.atmo],['Test date',d.date&&fmtDate(d.date)]].filter(x=>x[1]).map(([k,v])=>`<div><dt>${k}</dt><dd>${esc(v)}</dd></div>`).join('')}</dl></div>
+   ${d.layers.length?`<div class="panel"><h3>Layers, in the order they go on</h3><div data-noi18n>${xsecSvg(d.layers,d.clay)}</div><div class="group" style="margin:0">${d.layers.map((l,i)=>`<div class="grow"><span class="num">${i+1}</span><span class="sw" style="background:${l.color}"></span><span class="gt">${l.name?`<span data-noi18n>${esc(l.name)}</span>`:KC[l.kind][1]}<small>${esc([KC[l.kind][1],l.coats+' coat'+(l.coats===1?'':'s'),l.method].filter(Boolean).join(' · '))}</small></span></div>`).join('')}</div></div>`:''}
+   ${d.notes?`<div class="panel"><h3>Result and notes</h3><div style="white-space:pre-wrap" data-noi18n>${esc(d.notes)}</div></div>`:''}</div>`}
 function vLibPage(){const it=SD.items.find(x=>x.id===page.id);if(!it)return nav('Studio')+'<div class="empty"><p>Deleted</p></div>';const d=it.data,ph=d.photos.filter(p=>safeSrc(p.src)),combos=sdCombosFor(it);
   return nav('Studio','<button class="navb r" data-act="sdedit" data-id="'+esc(it.id)+'">Edit</button>')+
    (ph.length?`<div class="sd-ph">${ph.map((p,i)=>`<button data-act="sdview" data-id="${i}"><img src="${esc(safeSrc(p.src))}" alt="Photo ${i+1}"></button>`).join('')}</div>`:libTile(it,true))+
@@ -1635,17 +1689,28 @@ function vComboPage(){const it=SD.items.find(x=>x.id===page.id);if(!it)return na
    ${d.notes?`<div class="panel"><h3>Result and notes</h3><div style="white-space:pre-wrap" data-noi18n>${esc(d.notes)}</div></div>`:''}</div>`}
 function vMembersPage(){const s=sdNow();if(!s)return nav('Members');const own=sdOwner(),mine=SD.members.find(m=>m.user_id===me.id)||{};
   return nav('Members')+`<div style="display:grid;gap:16px;margin-top:20px">
-   <div class="panel"><h3>Invite code</h3><div class="sd-code" data-noi18n>${esc(s.invite_code)}</div><p class="hint">Anyone with this code can join the studio and see everything in it.</p>
-    <div class="addrow"><button class="btn pri" data-act="sdinvite">Copy invite</button>${own?'<button class="btn" data-act="sdrecode">Make a new code</button>':''}</div></div></div>
+   ${s.status==='approved'?`<div class="panel"><h3>Invite code</h3><div class="sd-code" data-noi18n>${esc(s.invite_code)}</div><p class="hint">Anyone with this code can join the studio and see everything in it.</p>
+    <div class="addrow"><button class="btn pri" data-act="sdinvite">Copy invite</button>${own?'<button class="btn" data-act="sdrecode">Make a new code</button>':''}</div></div>`
+    :`<div class="panel"><h3>Invite code</h3><p class="hint">${s.status==='pending'?'The invite code appears here once the studio is approved.':'The invite code appears here once the studio is approved. Update the studio’s details to send it for review again.'}</p></div>`}</div>
+   <h2 class="gh">Public library</h2><div class="group">${own?grow('sdsharing','','Who sees our combinations',`<span class="val">${s.share_public?'Library':'Only us'}</span>`)+(s.share_public?grow('sdshowname','','Show our name in the library',`<span class="val">${s.show_name?'Yes':(s.city?'City only':'Anonymous')}</span>`):'')
+     :`<div class="grow"><span class="gt">${s.share_public?'Shared with the public library':'Only for our members'}<small>The owner decides this</small></span></div>`}</div>
    <h2 class="gh">Members</h2><div class="group">${SD.members.map(m=>{const row=`<span class="gt">${m.name?`<span data-noi18n>${esc(m.name)}</span>`:m.user_id===me.id?'You':'A member'}<small>${(m.role==='owner'?'Owner':'Member')+(m.user_id===me.id&&m.name?' · You':'')}</small></span>`;
      return own&&m.user_id!==me.id?`<button class="grow" data-act="sdmember" data-id="${esc(m.user_id)}">${row}${CHEV}</button>`:`<div class="grow">${row}</div>`}).join('')}</div>
-   <h2 class="gh">Studio</h2><div class="group">${grow('sdmyname','','Change my name',`<span class="val">${esc(mine.name||'')}</span>`)}${own?grow('sdrename','','Rename studio')+grow('sdimport','','Import from Notion'):''}${grow('sdmore','','Create or join another studio')}${grow('sdleave','','<span style="color:var(--danger)">Leave studio</span>')}</div>`}
+   <h2 class="gh">Studio</h2><div class="group">${grow('sdmyname','','Change my name',`<span class="val">${esc(mine.name||'')}</span>`)}${own?grow('sdrename','','Studio details')+grow('sdimport','','Import from Notion'):''}${grow('sdmore','','Create or join another studio')}${grow('sdleave','','<span style="color:var(--danger)">Leave studio</span>')}</div>`}
 
 /* --- create / join --- */
 const defName=()=>String(userEmail||'').split('@')[0].slice(0,60);
 function sdForm(kind,code){modal(kind==='join'?`<h3>Join with a code</h3><label>Invite code<input type="text" id="sd_code" value="${esc(code||'')}" autocapitalize="characters" autocomplete="off" spellcheck="false" maxlength="12"></label><p class="hint">Ask the studio owner for the 8-letter code.</p>
    <label>Your name in this studio<input type="text" id="sd_me" value="${esc(defName())}" maxlength="60"></label><p class="hint">Shown to other members next to what you add.</p><div class="mact"><button class="btn" data-act="closemodal">Cancel</button><button class="btn pri" data-act="sdjoingo">Join</button></div>`
-  :`<h3>Create a studio</h3><label>Studio name<input type="text" id="sd_name" maxlength="80"></label><label>Your name in this studio<input type="text" id="sd_me" value="${esc(defName())}" maxlength="60"></label><p class="hint">Shown to other members next to what you add.</p><div class="mact"><button class="btn" data-act="closemodal">Cancel</button><button class="btn pri" data-act="sdcreatego">Create</button></div>`)}
+  :`<h3>Request a studio</h3><p class="hint">New studios are checked by hand before members can join, so every studio in Pottery Log is real. It usually takes a day or two.</p>
+   <label>Studio name<input type="text" id="sd_name" maxlength="80"></label>
+   <label>Website, Instagram or Facebook<input type="text" id="sd_link" maxlength="300" placeholder="e.g. instagram.com/yourstudio or @yourstudio" autocapitalize="none" autocomplete="url" spellcheck="false"></label>
+   <div class="row"><label>City<input type="text" id="sd_city" maxlength="80" placeholder="e.g. Budapest"></label><label>Your name in this studio<input type="text" id="sd_me" value="${esc(defName())}" maxlength="60"></label></div>
+   <label>Anything we should know? (optional)<textarea id="sd_note" rows="2" maxlength="500" placeholder="e.g. open studio in District XIII, about 15 members"></textarea></label>
+   <div class="mact"><button class="btn" data-act="closemodal">Cancel</button><button class="btn pri" data-act="sdcreatego">Send request</button></div>`)}
+const linkOk=l=>/^(https?:\/\/)?[a-z0-9-]+(\.[a-z0-9-]+)+(\/\S*)?$/i.test(l)||/^@[A-Za-z0-9._]{2,}$/.test(l);
+function extLink(l){l=String(l||'').trim();if(!l)return '';if(/^@/.test(l))return `<span data-noi18n>${esc(l)}</span>`;
+  const u=/^https?:\/\//i.test(l)?l:'https://'+l;return `<a href="${esc(u)}" target="_blank" rel="noopener noreferrer" data-noi18n>${esc(l.replace(/^https?:\/\//i,''))}</a>`}
 async function sdEnter(sid,msg){SD.cur=sid;lsSet('studio',sid);SD.q='';closeModal();page=null;view='studio';lsSet('view',view);toast(msg);SD.loaded=false;render();await sdLoad()}
 
 /* --- combination editor --- */
@@ -1708,18 +1773,21 @@ $('#modal').addEventListener('input',e=>{const t=e.target;if(!ce)return;
     else{l[k]=t.value;if(k==='name'&&ceLink(l)){const r=t.closest('.sd-l');if(r){r.querySelector('[data-cl=color]').value=l.color;r.querySelector('[data-cl=kind]').value=l.kind}const s=$('#ceLayers .strip');if(s)s.outerHTML=strip(ce.d.layers)}}
     if(k==='color'){const s=$('#ceLayers .strip');if(s)s.outerHTML=strip(ce.d.layers)}}});
 $('#modal').addEventListener('change',e=>{const t=e.target;if(t.id==='cePh'){const f=[...t.files];t.value='';ceAddPhotos(f)}else if(ce&&t.dataset.ce==='done')ce.d.done=t.checked});
+let libT=null;
+$('#main').addEventListener('input',e=>{if(e.target.id==='libq'){LIB.q=e.target.value.trim();clearTimeout(libT);libT=setTimeout(libLoad,350);return}});
 $('#main').addEventListener('input',e=>{if(e.target.id==='sdq'){SD.q=e.target.value.trim().toLowerCase();const r=$('#sdRes');if(r)r.innerHTML=sdRes()}});
 
 Object.assign(A,{
   sdcreate:()=>sdForm('create'),
   sdjoin:()=>sdForm('join'),
-  sdmore:()=>modal(`<h3>Create or join another studio</h3><div class="qa"><button data-act="sdjoin">Join with a code</button><button data-act="sdcreate">Create a studio</button></div><div class="mact"><button class="btn" data-act="closemodal">Close</button></div>`),
-  sdcreatego:async(id,t)=>{const n=$('#sd_name').value.trim();if(!n)return $('#sd_name').focus();t.disabled=true;
-    const {data,error}=await sb.rpc('create_studio',{p_name:n,p_member_name:$('#sd_me').value.trim()});t.disabled=false;if(error)return sdErr(error);sdEnter(data,'Studio created')},
+  sdmore:()=>modal(`<h3>Create or join another studio</h3><div class="qa"><button data-act="sdjoin">Join with a code</button><button data-act="sdcreate">Request a new studio</button></div><div class="mact"><button class="btn" data-act="closemodal">Close</button></div>`),
+  sdcreatego:async(id,t)=>{const n=$('#sd_name').value.trim(),l=$('#sd_link').value.trim();if(!n)return $('#sd_name').focus();
+    if(!linkOk(l)){toast('Add the studio’s website, Instagram or Facebook link.');return $('#sd_link').focus()}t.disabled=true;
+    const {data,error}=await sb.rpc('create_studio',{p_name:n,p_member_name:$('#sd_me').value.trim(),p_link:l,p_city:$('#sd_city').value.trim(),p_note:$('#sd_note').value.trim()});t.disabled=false;if(error)return sdErr(error);sdEnter(data,'Request sent');admLoad()},
   sdjoingo:async(id,t)=>{const c=$('#sd_code').value.trim();if(!c)return $('#sd_code').focus();t.disabled=true;
     const {data,error}=await sb.rpc('join_studio',{p_code:c,p_member_name:$('#sd_me').value.trim()});t.disabled=false;if(error)return sdErr(error);sdEnter(data,'Joined')},
   sdswitch:async id=>{SD.cur=id;lsSet('studio',id);SD.q='';SD.loaded=false;render();await sdLoad()},
-  sdtab:id=>{SD.tab=id;SD.q='';lsSet('studioTab',id);render()},
+  sdtab:id=>{SD.tab=id;SD.q='';lsSet('studioTab',id);if(id==='library')LIB.loaded=false;render()},
   sdnew:()=>SD.tab==='goal'?openGoal(null):isLib(SD.tab)?openLib(null,SD.tab):openCombo(null),
   sdnewwith:id=>{const g=SD.items.find(x=>x.id===id);if(g)openCombo(null,g)},
   sdgo:id=>{if(!SD.items.some(x=>x.id===id))return;if(sheet)closeSheet();closeModal();view='studio';lsSet('view',view);page={k:'sdlib',id};render();window.scrollTo(0,0)},
@@ -1728,6 +1796,14 @@ Object.assign(A,{
   sdshare:async id=>{const it=SD.items.find(x=>x.id===id);if(!it)return;const d=it.data,url=location.origin+location.pathname+'?combo='+encodeURIComponent(id);
     const lines=[comboTitle(d),d.layers.length?(LANG==='hu'?'Rétegek: ':'Layers: ')+d.layers.map(l=>l.name||KC[l.kind][1]).join(' → '):'',[d.clay,d.cone?(LANG==='hu'?'kúp ':'cone ')+d.cone:'',d.atmo].filter(Boolean).join(' · '),d.notes?snip(d.notes):''].filter(Boolean);
     try{if(navigator.share)await navigator.share({title:comboTitle(d),text:lines.join('\n'),url});else{await navigator.clipboard.writeText(lines.join('\n')+'\n'+url);toast('Link copied')}}catch(e){if(e&&e.name!=='AbortError')toast('Could not share')}},
+  libopen:id=>{page={k:'sdx',id};render();window.scrollTo(0,0)},
+  libview:i=>{const r=page&&LIB.items.find(x=>x.id===page.id);if(r)openViewer(r.data.photos.filter(p=>safeSrc(p.src)),i,false)},
+  admopen:()=>{ADM.loaded=false;page={k:'sdadmin'};render();window.scrollTo(0,0);admLoad()},
+  admf:f=>{ADM.filter=f;ADM.loaded=false;render();admLoad()},
+  admok:async id=>{const {error}=await sb.rpc('admin_review_studio',{p_studio:id,p_approve:true,p_note:''});if(error)return toast('Could not save. Try again.');toast('Approved');await admLoad();render()},
+  admno:id=>{const r=ADM.list.find(x=>x.id===id);modal(`<h3>${r&&r.status==='approved'?'Withdraw approval':'Reject'}: <span data-noi18n>${esc(r?r.name:'')}</span></h3><label>Reason the owner will see<textarea id="adm_note" rows="3" maxlength="300" placeholder="e.g. Please add a link to the studio’s website or Instagram page"></textarea></label>
+    <div class="mact"><button class="btn" data-act="closemodal">Cancel</button><button class="btn pri" data-act="admnogo" data-id="${esc(id)}">${r&&r.status==='approved'?'Withdraw':'Reject'}</button></div>`)},
+  admnogo:async id=>{const {error}=await sb.rpc('admin_review_studio',{p_studio:id,p_approve:false,p_note:$('#adm_note').value.trim()});if(error)return toast('Could not save. Try again.');closeModal();toast('Saved');await admLoad();render()},
   sdgocombo:id=>{if(sheet)closeSheet();view='studio';lsSet('view',view);page={k:'sdcombo',id};render();window.scrollTo(0,0)},
   sdopen:id=>{page={k:'sdcombo',id,from:page&&page.k==='sdlib'?page:null};render();window.scrollTo(0,0)},
   sdedit:id=>{const it=SD.items.find(x=>x.id===id);if(it)(isLib(it.kind)?openLib(it):openCombo(it))},
@@ -1756,8 +1832,23 @@ Object.assign(A,{
     const {error}=await sb.from('studio_members').delete().eq('studio_id',SD.cur).eq('user_id',u);if(error)return sdErr(error);closeModal();await sdLoad()},
   sdmyname:()=>{const m=SD.members.find(x=>x.user_id===me.id)||{};modal(`<h3>Change my name</h3><label>Your name in this studio<input type="text" id="sd_me" value="${esc(m.name||'')}" maxlength="60"></label><div class="mact"><button class="btn" data-act="closemodal">Cancel</button><button class="btn pri" data-act="sdmynamego">Save</button></div>`)},
   sdmynamego:async()=>{const {error}=await sb.from('studio_members').update({name:$('#sd_me').value.trim().slice(0,60)}).eq('studio_id',SD.cur).eq('user_id',me.id);if(error)return sdErr(error);closeModal();await sdLoad()},
-  sdrename:()=>{const s=sdNow();modal(`<h3>Rename studio</h3><label>Studio name<input type="text" id="sd_name" value="${esc(s.name)}" maxlength="80"></label><div class="mact"><button class="btn" data-act="closemodal">Cancel</button><button class="btn pri" data-act="sdrenamego">Save</button></div>`)},
-  sdrenamego:async()=>{const n=$('#sd_name').value.trim();if(!n)return;const {error}=await sb.from('studios').update({name:n}).eq('id',SD.cur);if(error)return sdErr(error);closeModal();await sdLoad()},
+  sdrename:()=>{const s=sdNow();modal(`<h3>Studio details</h3><label>Studio name<input type="text" id="sd_name" value="${esc(s.name)}" maxlength="80"></label>
+    <label>Website, Instagram or Facebook<input type="text" id="sd_link" value="${esc(s.link||'')}" maxlength="300" autocapitalize="none" spellcheck="false"></label><label>City<input type="text" id="sd_city" value="${esc(s.city||'')}" maxlength="80"></label>
+    ${s.status!=='approved'?`<label>Anything we should know? (optional)<textarea id="sd_note" rows="2" maxlength="500">${esc(s.note||'')}</textarea></label>`:''}
+    <div class="mact"><button class="btn" data-act="closemodal">Cancel</button><button class="btn pri" data-act="sdrenamego">Save</button></div>`)},
+  sdrenamego:async()=>{const n=$('#sd_name').value.trim(),l=$('#sd_link').value.trim();if(!n)return;if(!linkOk(l)){toast('Add the studio’s website, Instagram or Facebook link.');return $('#sd_link').focus()}
+    const up={name:n,link:l,city:$('#sd_city').value.trim()};if($('#sd_note'))up.note=$('#sd_note').value.trim();
+    const {error}=await sb.from('studios').update(up).eq('id',SD.cur);if(error)return sdErr(error);closeModal();toast('Saved');await sdLoad()},
+  sdsharing:()=>{const s=sdNow();modal(`<h3>Who sees our combinations</h3><div class="qa">
+     <button data-act="sdsharego" data-id="0" class="${s.share_public?'':'on'}"><b>Only our members</b><small>Glazes, combinations and photos stay inside the studio.</small></button>
+     <button data-act="sdsharego" data-id="1" class="${s.share_public?'on':''}"><b>Also the public library</b><small>Members of other approved studios can see your combinations, the glazes they use and their photos. Member names, goals and house rules are never shared. You can switch this off any time.</small></button></div>
+     <div class="mact"><button class="btn" data-act="closemodal">Close</button></div>`)},
+  sdsharego:async v=>{const {error}=await sb.from('studios').update({share_public:v==='1'}).eq('id',SD.cur);if(error)return sdErr(error);closeModal();toast(v==='1'?'Shared with the library':'Only your members see it now');await sdLoad()},
+  sdshowname:()=>{const s=sdNow();modal(`<h3>Show our name in the library</h3><div class="qa">
+     <button data-act="sdnamego" data-id="1" class="${s.show_name?'on':''}"><b>Show our name and link</b><small data-noi18n>${esc(s.name)}${s.link?' · '+esc(s.link):''}</small></button>
+     <button data-act="sdnamego" data-id="0" class="${s.show_name?'':'on'}"><b>${s.city?'Only our city':'Anonymous'}</b><small>${s.city?'Shown as “A studio in '+esc(s.city)+'”':'Shown as “A studio”'}</small></button></div>
+     <div class="mact"><button class="btn" data-act="closemodal">Close</button></div>`)},
+  sdnamego:async v=>{const {error}=await sb.from('studios').update({show_name:v==='1'}).eq('id',SD.cur);if(error)return sdErr(error);closeModal();toast('Saved');await sdLoad()},
   sdleave:async(id,t)=>{if(armed!==t){armed=t;const s=t.querySelector('span');(s||t).textContent='Tap again to leave';return}armed=null;
     if(SD.members.length<=1){try{const {data}=await sb.storage.from('studio-photos').list(SD.cur,{limit:1000});if(data&&data.length)await sdRemove(data.map(f=>SD.cur+'/'+f.name))}catch(e){}}
     const {error}=await sb.from('studio_members').delete().eq('studio_id',SD.cur).eq('user_id',me.id);if(error)return sdErr(error);
@@ -1998,7 +2089,21 @@ function sdTabBadge(n){const t=$('.tab[data-id=studio]');if(!t)return;let b=t.qu
   if(!n){if(b)b.remove();return}if(!b){b=document.createElement('span');b.className='tbadge';t.appendChild(b)}b.textContent=n>9?'9+':n;b.setAttribute('aria-label',n+' new')}
 function sdSeenNow(){if(!SD.cur||!SD.loaded)return;lsSet('sdSeen:'+SD.cur,Date.now());sdTabBadge(0)}
 const sdNew=it=>SD.newIds&&SD.newIds.has(it.id)?'<span class="newdot">New</span>':'';
-function sdInit(){refreshers.push(sdLoad);
+/* --- app admin: approves new studios --- */
+const ADM={is:false,pending:0,list:[],filter:'pending',loaded:false};
+async function admLoad(){try{const r=await sb.rpc('is_app_admin');ADM.is=!r.error&&r.data===true;if(!ADM.is)return;
+  const q=await sb.rpc('admin_studio_requests',{p_status:ADM.filter==='all'?null:ADM.filter});if(q.error)throw q.error;ADM.list=q.data||[];ADM.loaded=true;
+  if(ADM.filter==='pending')ADM.pending=ADM.list.length;else{const pq=await sb.rpc('admin_studio_requests',{p_status:'pending'});ADM.pending=(pq.data||[]).length}
+  const t=$('.tab[data-id=settings]');if(t){let b=t.querySelector('.tbadge');if(!ADM.pending){if(b)b.remove()}else{if(!b){b=document.createElement('span');b.className='tbadge';t.appendChild(b)}b.textContent=ADM.pending}}
+  if(view==='settings'&&!(sheet&&sheet.mode!=='detail'))render()}catch(e){}}
+function vAdminPage(){if(!ADM.is)return nav('Settings');
+  const card=r=>`<div class="panel adm"><div class="adm-h"><b data-noi18n>${esc(r.name)}</b><span class="adm-st ${esc(r.status)}">${r.status==='pending'?'Waiting':r.status==='approved'?'Approved':'Not approved'}</span></div>
+    <dl class="facts">${[['Link',extLink(r.link)],['City',r.city&&`<span data-noi18n>${esc(r.city)}</span>`],['Owner',r.owner_email&&`<span data-noi18n>${esc(r.owner_email)}</span>`],['Members',String(r.members)],['Requested',fmtDate(String(r.created_at).slice(0,10))],['Note',r.note&&`<span data-noi18n>${esc(r.note)}</span>`],['Reason given',r.review_note&&`<span data-noi18n>${esc(r.review_note)}</span>`]].filter(x=>x[1]).map(([k,v])=>`<div><dt>${k}</dt><dd>${v}</dd></div>`).join('')}</dl>
+    <div class="addrow">${r.status!=='approved'?`<button class="btn pri" data-act="admok" data-id="${esc(r.id)}">Approve</button>`:''}${r.status!=='rejected'?`<button class="btn" data-act="admno" data-id="${esc(r.id)}">${r.status==='approved'?'Withdraw approval':'Reject'}</button>`:''}</div></div>`;
+  return nav('Settings')+`<div class="lt" style="padding-top:12px"><h1>Studio requests</h1></div><p class="intro hint">Open the link and check it’s a real studio before approving. Approved studios can invite members and use the public library.</p>
+   <div class="gz-kinds">${[['pending','Waiting'],['approved','Approved'],['rejected','Not approved'],['all','All']].map(([k,l])=>`<button class="fchip ${ADM.filter===k?'on':''}" data-act="admf" data-id="${k}">${l}</button>`).join('')}</div>
+   <div style="display:grid;gap:12px;padding:12px 16px">${!ADM.loaded?'<p class="hint">Loading…</p>':ADM.list.length?ADM.list.map(card).join(''):`<div class="empty"><p>${ADM.filter==='pending'?'No studios are waiting.':'Nothing here.'}</p></div>`}</div>`}
+function sdInit(){admLoad();refreshers.push(admLoad);refreshers.push(sdLoad);
   const cmb=new URLSearchParams(location.search).get('combo');
   if(cmb){try{history.replaceState(null,'',location.pathname+location.hash)}catch(e){}}
   sdLoad().then(()=>{if(!cmb)return;if(SD.items.some(x=>x.id===cmb))A.sdgocombo(cmb);else toast(SD.list.length?'That combination isn’t in your studio':'Join the studio to see this combination')});
