@@ -277,7 +277,7 @@ dialog.ai h3{margin:0 0 8px;font:700 19px var(--f-display)}dialog.ai p{margin:0 
           <div class="svgbox" id="svgbox"></div>
           <p class="hint" id="secNote">10 mm grid. Shaded band is the wall and base at your wall thickness.</p>
           <div class="row" style="margin-top:10px;justify-content:space-between">
-            <button type="button" class="btn btn--primary" id="printTplBtn" data-tip="Prints true-size cardboard ribs on A4 to hold against the pot and check its shape. Print at 100% / Actual size.">Print cardboard templates</button>
+            <button type="button" class="btn btn--primary" id="printTplBtn" data-tip="Prints two true-size cardboard ribs on A4 that join over the pot in a straight line. Print at 100% / Actual size.">Print cardboard templates</button>
             <span class="hint" id="tplInfo" style="margin:0"></span>
           </div>
         </section>
@@ -302,7 +302,7 @@ dialog.ai h3{margin:0 0 8px;font:700 19px var(--f-display)}dialog.ai p{margin:0 
           </div>
         </div>
         <div class="tablebox"><table id="sheet"></table></div>
-        <p class="note" id="dlNote">The templates are ribs with the pot’s outline and a straight top. Stand one on the board against the pot and move it round: where it touches clay first the wall is too wide, a gap means too narrow, and the rim should be level with the straight top. Templates are at wet (build) size, 1:1. Print at 100% / “Actual size” and check the 100 mm bar before you cut them from card. Big templates are split over several A4 pages: trim one page along the dashed glue line and lay it over the next.</p>
+        <p class="note" id="dlNote">The templates are two ribs with the pot’s outline. Their straight top arms reach over the pot and overlap in the middle: tape them together and the top is one straight line. Where a rib touches clay first the wall is too wide, a gap means too narrow, and the arms should just rest on the rim. Templates are at wet (build) size, 1:1. Print at 100% / “Actual size” and check the 100 mm bar before you cut them from card. Big templates are split over several A4 pages: trim one page along the dashed glue line and lay it over the next.</p>
       </section>
     </main>
   </div>
@@ -823,7 +823,7 @@ dialog.ai h3{margin:0 0 8px;font:700 19px var(--f-display)}dialog.ai p{margin:0 
   function templateSet() {
     // plain ribs: the pot's outline, closed by a straight top at rim height, a straight back and the base
     var k = kWet(), mw = makeModel(scaled(P, k)), tilted = Math.abs(P.tilt) >= 1, nf = P.facU >= 3 ? P.facU : (P.facL >= 3 ? P.facL : 0);
-    var why = tilted ? 'tilt' : nf ? 'facet' : 'round', ths = why === 'round' ? [0] : [0, Math.PI], list = [];
+    var why = tilted ? 'tilt' : nf ? 'facet' : 'round', ths = [0, Math.PI], list = [];
     ths.forEach(function (th) {
       var pts = profileAt(mw, th), maxR = 0; pts.forEach(function (q) { maxR = Math.max(maxR, q[0]); });
       var same = list.find(function (D) { return D.pts.length === pts.length && D.pts.every(function (q, i) { return Math.abs(q[0] - pts[i][0]) < 0.5 && Math.abs(q[1] - pts[i][1]) < 0.5; }); });
@@ -836,33 +836,44 @@ dialog.ai h3{margin:0 0 8px;font:700 19px var(--f-display)}dialog.ai p{margin:0 
     list.forEach(function (D, i) { D.n = i + 1; D.label = T('Rib ', 'Profil ') + D.n + ' · ' + D.what + (D.cut > 1 ? ' · ' + T('cut ', 'vágj ') + D.cut + T('', ' darabot') : ''); });
     return { mw: mw, list: list, why: why };
   }
+  var HATCH = '<defs><pattern id="ovl" width="3" height="3" patternUnits="userSpaceOnUse" patternTransform="rotate(45)"><line x1="0" y1="0" x2="0" y2="3" stroke="#000" stroke-width="0.25"/></pattern></defs>';
   function list2(mw) { var nf = P.facU >= 3 ? P.facU : (P.facL >= 3 ? P.facL : 0); return nf % 2 === 1; }
   function tplParts(t, idx, total, mw) {
     var H = mw.H, top = 24, side = t.kind === 'sil' ? 12 : 8, foot = 34, parts = [], w, f2 = function (v) { return v.toFixed(2); };
     var name = ($('#name').value.trim() || T('Vase form', 'Vázaforma')).replace(/[<&>"]/g, '');
     var ch = H, cs = null;
     if (t.kind === 'rib') {
-      var Y = function (z) { return f2(top + H - z); }, pts = t.pts, back = t.maxR + 30, ox = side;
+      // the rib's top runs on as a straight arm over the rim to past the centre; two ribs overlap there
+      // and are taped or clipped together, so the frame's top is one straight line across the pot
+      var OVL = 20, B = 18, Y = function (z) { return f2(top + H + B - z); }, pts = t.pts, back = t.maxR + 18, ox = side + OVL + 2;
       var poly = pts.map(function (p) { return f2(ox + p[0]) + ',' + Y(p[1]); });
-      poly.push(f2(ox + back) + ',' + Y(H), f2(ox + back) + ',' + Y(0));
+      poly.push(f2(ox - OVL) + ',' + Y(H), f2(ox - OVL) + ',' + Y(H + B), f2(ox + back) + ',' + Y(H + B), f2(ox + back) + ',' + Y(0));
       parts.push('<polygon points="' + poly.join(' ') + '" fill="#f1ebe3" stroke="#000" stroke-width="0.5" stroke-linejoin="round"/>');
+      parts.push('<rect x="' + f2(ox - OVL) + '" y="' + Y(H + B) + '" width="' + OVL + '" height="' + B + '" fill="url(#ovl)" stroke="none"/>');
+      parts.push('<line x1="' + f2(ox) + '" y1="' + f2(+Y(H + B) - 3) + '" x2="' + f2(ox) + '" y2="' + f2(+Y(H) + 3) + '" stroke="#000" stroke-width="0.6" stroke-dasharray="3 1.5"/>');
+      parts.push('<text x="' + f2(ox + 2) + '" y="' + f2(+Y(H + B) + 5) + '" font-size="3" font-weight="bold">' + T('CENTRE', 'KÖZÉP') + '</text>');
+      parts.push('<text x="' + f2(ox - OVL / 2) + '" y="' + f2(+Y(H + B) - 2) + '" font-size="2.6" text-anchor="middle">' + T('overlap · tape', 'átfedés · ragaszd') + '</text>');
       var ze = mw.zEdge(t.th), re = mw.r(ze, t.th), rH = mw.r(H, t.th);
       if (ze > 2 && ze < H - 2) {
         parts.push('<line x1="' + f2(ox + re + 2) + '" y1="' + Y(ze) + '" x2="' + f2(ox + back) + '" y2="' + Y(ze) + '" stroke="#000" stroke-width="0.25" stroke-dasharray="2 1.5"/>');
         parts.push('<text x="' + f2(ox + back - 3) + '" y="' + f2(+Y(ze) - 2) + '" font-size="3.5" text-anchor="end">' + T('edge ', 'él ') + Math.round(ze) + ' mm</text>');
       }
-      parts.push('<text x="' + f2(ox + rH + 3) + '" y="' + f2(+Y(H) + 5) + '" font-size="3">' + T('TOP = rim height', 'TETEJE = perem magassága') + '</text>');
+      parts.push('<text x="' + f2(ox + rH + 3) + '" y="' + f2(+Y(H) + 4.5) + '" font-size="3">' + T('↑ rests on the rim', '↑ a peremen fekszik') + '</text>');
       parts.push('<text x="' + f2(ox + back - 3) + '" y="' + f2(+Y(0) - 3) + '" font-size="3.5" text-anchor="end">' + T('BASE · stands on the board', 'TALP · a deszkán áll') + '</text>');
-      parts.push('<text x="' + f2(ox + back - 3) + '" y="' + f2(top + H / 2) + '" font-size="7" font-weight="bold" text-anchor="end">' + t.n + '</text>');
-      if (t.cut > 1) parts.push('<text x="' + f2(ox + back - 3) + '" y="' + f2(top + H / 2 + 6) + '" font-size="3.5" text-anchor="end">' + T('cut ', 'vágj ') + t.cut + '×</text>');
-      w = ox + back + side; ch = H;
+      parts.push('<text x="' + f2(ox + back - 3) + '" y="' + f2(top + (H + B) / 2) + '" font-size="7" font-weight="bold" text-anchor="end">' + t.n + '</text>');
+      if (t.cut > 1) parts.push('<text x="' + f2(ox + back - 3) + '" y="' + f2(top + (H + B) / 2 + 6) + '" font-size="3.5" text-anchor="end">' + T('cut ', 'vágj ') + t.cut + '×</text>');
+      w = ox + back + side; ch = H + B;
       if (idx === 1) {
-        var steps = [T('How to use: stand the pot on a flat board. Hold the rib upright against it, base on the board, and move it round the pot.', 'Használat: tedd a darabot sík deszkára. Tartsd mellé a profilt függőlegesen, a talpa a deszkán legyen, és vidd körbe a darab körül.'),
-          T('Touches clay first: too wide there. A gap: too narrow. The rim should be level with the straight top edge.', 'Ha előbb ér agyaghoz: ott túl széles. Rés marad: túl keskeny. A peremnek a profil egyenes tetejével kell egy szintben lennie.')];
-        if (t.why === 'tilt') steps.push(T('Use rib 1 on the high side of the edge and rib 2 on the low side.', 'Az 1-es profilt az él magas oldalán, a 2-est az alacsony oldalán használd.'));
-        if (t.why === 'facet') steps.push(T('Hold rib 1 on a corner' + (list2(mw) ? ' and rib 2 on the middle of a flat side.' : '.'), 'Az 1-es profilt sarokra tedd' + (list2(mw) ? ', a 2-est egy lap közepére.' : '.')));
-        var lines = []; steps.forEach(function (l) { var cur = ''; l.split(' ').forEach(function (wd) { if ((cur + ' ' + wd).length > 95) { lines.push(cur); cur = wd; } else cur = cur ? cur + ' ' + wd : wd; }); lines.push(cur); });
-        cs = ch; lines.forEach(function (l, i) { parts.push('<text x="' + side + '" y="' + f2(top + ch + 30 + i * 4.4) + '" font-size="3">' + l + '</text>'); });
+        var two = t.cut > 1 ? T('Cut out this rib twice.', 'Vágd ki ezt a profilt kétszer.') : T('Cut out rib 1 and rib 2.', 'Vágd ki az 1-es és a 2-es profilt.');
+        var steps = [T('1. ', '1. ') + two + T(' Stand the pot on a flat board.', ' Tedd a darabot sík deszkára.'),
+          T('2. Bring one rib in from each side, bases on the board, until the top arms overlap over the middle of the pot.', '2. Told be a két profilt két oldalról, a talpuk a deszkán legyen, amíg a felső karjuk a darab közepe fölött átfedi egymást.'),
+          T('3. Line up the two CENTRE lines and tape or clip the arms together. The top is now one straight line across the pot.', '3. Illeszd egymásra a két KÖZÉP vonalat, és ragaszd vagy csipeszeld össze a karokat. A teteje most egy egyenes vonal a darab fölött.'),
+          T('4. Touches clay first: too wide there. A gap: too narrow. The arms should just rest on the rim: a gap under them means too short, ribs lifted off the board mean too tall.', '4. Ha előbb ér agyaghoz: ott túl széles. Rés marad: túl keskeny. A karok épp a peremen feküdjenek: ha rés van alattuk, túl alacsony, ha a profilok felemelkednek a deszkáról, túl magas.'),
+          t.why === 'tilt' ? T('5. Put rib 1 on the high side of the edge and rib 2 on the low side.', '5. Az 1-es profil az él magas oldalára, a 2-es az alacsony oldalára kerüljön.')
+            : t.why === 'facet' ? T('5. Put rib 1 on a corner' + (list2(mw) ? ' and rib 2 on the middle of the flat side opposite.' : ' and the other on the opposite corner.'), '5. Az 1-es profilt sarokra tedd' + (list2(mw) ? ', a 2-est a szemközti lap közepére.' : ', a másikat a szemközti sarokra.'))
+            : T('5. Turn the joined frame slowly round the pot to check it all the way round. To take it off, undo the tape and pull the ribs out sideways.', '5. Forgasd lassan körbe az összeillesztett keretet a darab körül, így mindenhol ellenőrzöd. Levételhez bontsd szét a ragasztást, és húzd ki a profilokat oldalra.')];
+        var lines = []; steps.forEach(function (l) { var cur = ''; l.split(' ').forEach(function (wd) { if ((cur + ' ' + wd).length > 95) { lines.push(cur); cur = '   ' + wd; } else cur = cur ? cur + ' ' + wd : wd; }); lines.push(cur); });
+        cs = ch; lines.forEach(function (l, i) { parts.push('<text x="' + side + '" y="' + f2(top + ch + 30 + i * 4.4) + '" font-size="3" xml:space="preserve">' + l + '</text>'); });
         ch += 20 + lines.length * 4.4; w = Math.max(w, 150);
       }
     } else {
@@ -900,7 +911,7 @@ dialog.ai h3{margin:0 0 8px;font:700 19px var(--f-display)}dialog.ai p{margin:0 
   function templatesSVG() {
     var set = templateSet(), x = 0, h = 0, g = [];
     set.list.forEach(function (t, i) { var tp = tplParts(t, i + 1, set.list.length, set.mw); g.push('<g transform="translate(' + x.toFixed(1) + ' 0)">' + tp.body + '</g>'); x += tp.w + 10; h = Math.max(h, tp.h); });
-    return '<?xml version="1.0" encoding="UTF-8"?>\n<svg xmlns="http://www.w3.org/2000/svg" width="' + x.toFixed(1) + 'mm" height="' + h.toFixed(1) + 'mm" viewBox="0 0 ' + x.toFixed(1) + ' ' + h.toFixed(1) + '" font-family="sans-serif">' + g.join('') + '</svg>';
+    return '<?xml version="1.0" encoding="UTF-8"?>\n<svg xmlns="http://www.w3.org/2000/svg" width="' + x.toFixed(1) + 'mm" height="' + h.toFixed(1) + 'mm" viewBox="0 0 ' + x.toFixed(1) + ' ' + h.toFixed(1) + '" font-family="sans-serif">' + HATCH + g.join('') + '</svg>';
   }
   function printTemplates() {
     var set = templateSet(), n = set.list.length, PW = 190, PH = 269, OV = 14, pages = [];
@@ -919,7 +930,7 @@ dialog.ai h3{margin:0 0 8px;font:700 19px var(--f-display)}dialog.ai p{margin:0 
         k++;
         var where = tot > 1 ? T('sheet ', 'lap ') + k + '/' + tot : T('one sheet', 'egy lap');
         pages.push('<section class="pp"><div class="pph"><b>' + T('Template ', 'Sablon ') + (i + 1) + '/' + n + ' · ' + t.label + '</b><span>' + map(rr, cc) + where + (tot > 1 ? T(' · join on the red line', ' · a piros vonalnál illeszd') : '') + '</span></div>' +
-          '<svg xmlns="http://www.w3.org/2000/svg" width="' + PW + 'mm" height="' + PH + 'mm" viewBox="' + (cc * (PW - OV)) + ' ' + (rr * (PH - OV)) + ' ' + PW + ' ' + PH + '" font-family="sans-serif">' + tp.body + glue + '</svg></section>');
+          '<svg xmlns="http://www.w3.org/2000/svg" width="' + PW + 'mm" height="' + PH + 'mm" viewBox="' + (cc * (PW - OV)) + ' ' + (rr * (PH - OV)) + ' ' + PW + ' ' + PH + '" font-family="sans-serif">' + HATCH + tp.body + glue + '</svg></section>');
       }
     });
     $('#printArea').innerHTML = pages.join('');
@@ -1521,7 +1532,7 @@ Object.assign(HU,{
 'Wall thickness while you build (wet). Used for the section drawing and the clay weight.':'Falvastagság építés közben (nedvesen). A metszethez és az agyag tömegéhez használja.',
 'Show the form in bare clay.':'A forma nyers agyagként.','Glaze only above the edge line, bare clay below.':'Máz csak az élvonal felett, alatta nyers agyag.','Glazed all over, with a bare band at the foot.':'Végig mázas, a talpnál csupasz sávval.',
 'Final sizes after drying and firing.':'Végső méretek száradás és égetés után.','The bigger sizes you build to, so it shrinks to the fired size.':'A nagyobb méretek, amikre építesz, hogy az égetett méretre zsugorodjon.',
-'Prints true-size cardboard ribs on A4 to hold against the pot and check its shape. Print at 100% / Actual size.':'A4-re nyomtat valódi méretű kartonprofilokat, amelyeket a darab mellé tartva ellenőrizheted a formáját. 100% / Tényleges méret beállítással nyomtass.','_old1':'Valódi méretű profilsablonokat és körvonalakat nyomtat A4-re, kartonból kivágáshoz. 100% / Tényleges méret beállítással nyomtass.',
+'Prints two true-size cardboard ribs on A4 that join over the pot in a straight line. Print at 100% / Actual size.':'A4-re nyomtat két valódi méretű kartonprofilt, amelyek a darab fölött egyenes vonalban összeérnek. 100% / Tényleges méret beállítással nyomtass.','_old1':'Valódi méretű profilsablonokat és körvonalakat nyomtat A4-re, kartonból kivágáshoz. 100% / Tényleges méret beállítással nyomtass.',
 'Adds this design to My Pieces as an Idea, with a 3D picture, the section and the sizes.':'Ötletként hozzáadja a tervet a Darabjaidhoz, 3D képpel, metszettel és méretekkel.',
 'Saves this form back to the piece you opened it from and updates its pictures.':'Visszamenti a formát abba a darabba, ahonnan megnyitottad, és frissíti a képeit.',
 'Lays your sketch faintly behind the section, scaled to the form’s height, so you can compare and fix the sliders by eye.':'Halványan a metszet mögé teszi a vázlatot a forma magasságára méretezve, így összevetheted és szemre igazíthatod a csúszkákat.',
@@ -1533,7 +1544,7 @@ Object.assign(HU,{
 'My width limit':'Szélességi korlátom','Widest I can build':'Legszélesebb, amit építeni tudok','mm, wet':'mm, nedves','none':'nincs','Fit to my limit':'Igazítás a korláthoz',
 'For example your bat, how far you can reach round the pot, or your kiln shelf. Leave it empty for no limit.':'Például a korongfejed, hogy meddig éred körbe a darabot, vagy a kemencepolcod. Ha üresen hagyod, nincs korlát.',
 'Print cardboard templates':'Kartonsablonok nyomtatása','Templates (.svg)':'Sablonok (.svg)',
-'The templates are ribs with the pot’s outline and a straight top. Stand one on the board against the pot and move it round: where it touches clay first the wall is too wide, a gap means too narrow, and the rim should be level with the straight top. Templates are at wet (build) size, 1:1. Print at 100% / “Actual size” and check the 100 mm bar before you cut them from card. Big templates are split over several A4 pages: trim one page along the dashed glue line and lay it over the next.':'A sablonok a darab körvonalát követő, egyenes tetejű profilok. Állítsd a deszkára a darab mellé, és vidd körbe: ahol előbb ér agyaghoz, ott túl széles a fal, ahol rés marad, ott túl keskeny, a peremnek pedig az egyenes tetővel egy szintben kell lennie. A sablonok nedves (építési) méretűek, 1:1. 100% / „Tényleges méret” beállítással nyomtass, és vágás előtt ellenőrizd a 100 mm-es vonalat. A nagy sablonok több A4 lapra oszlanak: vágd le az egyik lapot a szaggatott ragasztóvonal mentén, és fektesd a következőre.',
+'The templates are two ribs with the pot’s outline. Their straight top arms reach over the pot and overlap in the middle: tape them together and the top is one straight line. Where a rib touches clay first the wall is too wide, a gap means too narrow, and the arms should just rest on the rim. Templates are at wet (build) size, 1:1. Print at 100% / “Actual size” and check the 100 mm bar before you cut them from card. Big templates are split over several A4 pages: trim one page along the dashed glue line and lay it over the next.':'A sablon két, a darab körvonalát követő profil. Egyenes felső karjuk átnyúlik a darab fölött, és középen átfedi egymást: ragaszd össze, és a teteje egy egyenes vonal lesz. Ahol a profil előbb ér agyaghoz, ott túl széles a fal, ahol rés marad, ott túl keskeny, a karoknak pedig épp a peremen kell feküdniük. A sablonok nedves (építési) méretűek, 1:1. 100% / „Tényleges méret” beállítással nyomtass, és vágás előtt ellenőrizd a 100 mm-es vonalat. A nagy sablonok több A4 lapra oszlanak: vágd le az egyik lapot a szaggatott ragasztóvonal mentén, és fektesd a következőre.',
 'Templates are at wet (build) size, 1:1. Print at 100% / “Actual size” and check the 100 mm bar before you cut them from card. Big templates are split over several A4 pages: trim one page along the dashed glue line and lay it over the next.':'A sablonok nedves (építési) méretűek, 1:1. Nyomtasd 100%-on / „Tényleges méret” beállítással, és vágás előtt ellenőrizd a 100 mm-es vonalat. A nagy sablonok több A4-es oldalra kerülnek: vágd le az egyik oldalt a szaggatott ragasztóvonal mentén, és illeszd a következőre.',
 'From a sketch':'Vázlatból','Upload a drawing or a photo of your sketch. AI reads the shape and sets the controls for you. Written measurements are used when it can read them.':'Tölts fel egy rajzot vagy a vázlatod fotóját. Az AI kiolvassa a formát és beállítja helyetted a csúszkákat. Ha talál ráírt méreteket, azokat használja.',
 'Choose sketch':'Vázlat kiválasztása','Recreate from sketch':'Újraalkotás vázlatból','Show sketch behind the section':'Vázlat mutatása a metszet mögött','Your sketch':'A vázlatod',
