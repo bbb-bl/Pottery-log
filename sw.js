@@ -3,7 +3,7 @@
    - The login/database library: saved copy used, refreshed in the background.
    - Photos: saved after first view, so they show offline too.
    - Everything else (saving, logging in, Google) always goes to the network. */
-const SHELL_CACHE = 'pl-shell-v15';
+const SHELL_CACHE = 'pl-shell-v16';
 const PHOTO_CACHE = 'pl-photos-v1';
 const LIB = 'https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2/dist/umd/supabase.js';
 const SHELL = ['./', './index.html', './privacy.html', './terms.html', './designer.html', './manifest.webmanifest', './icon-180.png', './icon-512.png', './share-qr.svg',
@@ -29,7 +29,8 @@ self.addEventListener('activate', (e) => {
 async function networkFirst(req) {
   const c = await caches.open(SHELL_CACHE);
   try {
-    const r = await fetch(req);
+    // skip the browser's own HTTP cache (GitHub Pages lets it keep pages for 10 minutes), so a new version shows on the next open
+    const r = await fetch(req, { cache: 'no-cache' });
     if (r.ok) c.put(req, r.clone());
     return r;
   } catch (err) {
