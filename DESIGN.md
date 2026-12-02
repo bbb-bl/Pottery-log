@@ -52,6 +52,7 @@ The standard checklist assumes `package.json`, a Tailwind config, `globals.css` 
 - The accent marks **actions and current state only**: the primary button, the active tab, the selected item, the next-stage pill. It's never used as decoration, as a section background or as a heading colour.
 - Content colour is exempt. Glaze swatches, `strip()` layer bars and photos are the user's data and carry the real colour in the app. Let them be the colourful part.
 - `--ok` and `--danger` are allowed for status only (saved, error, delete), never for decoration.
+- Piece status dots (`STATDOT`) use derived tokens only: `--st-none`, `--st-gift`, `--st-trade`, `--st-arch` (mixes of ink, accent and dom), plus `--acc` (Available) and `--ok` (Sold). The status word always sits next to the dot. No iOS system colours. Decided 2026-12-02.
 - The background ground is **one** soft terracotta wash from a single corner over `--dom`, or flat `--dom`. Never use multi-hue blobs.
 - **Banned:** purple or indigo anywhere, gradients on white, rainbow or multi-stop gradients, neon glows, iOS blue `#0a84ff` (still in `.okc`, so replace it).
 - Contrast: text at least 4.5:1 against what it actually sits on, glass included. Check in both light and dark.
@@ -60,7 +61,7 @@ The standard checklist assumes `package.json`, a Tailwind config, `globals.css` 
 
 - **8px rhythm:** `--s1:8px --s2:16px --s3:24px --s4:32px --s6:48px --s8:64px`. Padding, gaps and margins come only from these. 4px is allowed only inside a chip or between an icon and its label.
 - Touch targets are at least 48px (44px is the absolute floor for existing controls).
-- **Radii: 8, 16, 24 and pill (999px).** Nothing else (no 10, 12, 14, 18, 20, 22 or 26). Cards use 24, inner tiles 16, inputs 8, chips and primary buttons pill.
+- **Radii: 8, 16, 24 and pill (999px).** Nothing else (no 10, 12, 14, 18, 20, 22 or 26). Cards use 24, inner tiles 16, inputs 8, chips and primary buttons pill. Tokens: `--r1:8px --r2:16px --r3:24px --rp:999px`.
 - Page side margin is 16px on phones and 24px from 600px wide.
 
 ## 4. Type scale
@@ -75,6 +76,7 @@ Hierarchy comes from **weight extremes and 3× size jumps**, not from many sizes
 | `--t-meta` | 13 / 1.3 | Ysabeau Office 400, or 600 uppercase as a label | Meta lines, labels |
 
 - A title that cannot fit at 48px (one long Hungarian word such as *Műhelyigénylések*) steps down to 32px. `fitTitles()` in `index.html` does this automatically after every render; never go smaller.
+- In CSS the tokens are `--t-hero:48px --t-body:16px --t-meta:13px --t-fit:32px --t-tab:11px` (in the *Pottery Log 3* `:root` of both pages).
 - One exception: tab bar labels are 11px Ysabeau Office 600, because six Hungarian labels (Beállítások…) must fit across a 390px phone.
 - That is the whole scale: 48 is 3× 16, and 13 is a sub-size of body, not a separate level. Don't add 17, 19, 20, 22, 26 or 34; current uses of those collapse into the four tokens above.
 - Section headings inside a page are Ysabeau Office 600, 13px, uppercase, letter-spacing .12em. They are **not** a mid-size heading.
