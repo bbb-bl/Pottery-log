@@ -105,6 +105,7 @@ All live in `index.html` unless noted. Find them by class name or function.
 - Forms: native `input`/`select`/`textarea` (already styled), `label` wrapping its field, `.row` for side-by-side fields, `.cbx` for checkboxes, `.hint`.
 - Media: `.carousel`, `.photos`, `.phtile`, `.mini`, the cropper (`.cropwrap`, `.cropbox`).
 - Progress: `.stepper` (stage track).
+- Illustration: `<div class="hl-shelf"></div>` mounts the Hairline ware shelf (one pot at five stages; the pointed-at pot lifts in `--acc`, and the stage name shows in the label style). It's used on the login screen and the "no pieces yet" empty states. Source is `hairline/shelf.js`. Rebuild the bundled `hairline.js` with `node hairline/build-app.mjs`, never by hand. Line colours come from the `--hl-*` variables on `.hl-shelf`, which are mixed from ink/dom.
 
 **Vase Designer (`designer.html`):** it has its own style block, ending with a *Pottery Log 3* section that loads the same fonts from `fonts/`. When the main app's tokens change, change them there too so both pages read as one product.
 
