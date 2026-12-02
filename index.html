@@ -395,7 +395,7 @@ html.pvopen,html.pvopen body{overflow:hidden}
 .qr-url{text-align:center;font-weight:600;font-size:17px;margin:0;user-select:all}
 #tour{position:fixed;inset:0;z-index:150}
 #tour.dim{background:rgba(20,12,8,.62)}
-.tour-hole{position:fixed;border-radius:18px;box-shadow:0 0 0 9999px rgba(20,12,8,.62);pointer-events:none;outline:2.5px solid #fff;outline-offset:2px;transition:left .25s,top .25s,width .25s,height .25s;animation:tourPulse 1.6s ease-in-out infinite}
+.tour-hole{position:fixed;border-radius:18px;box-shadow:0 0 0 9999px rgba(20,12,8,.62);pointer-events:none;outline:2.5px solid #fff;outline-offset:2px;transition:left .2s cubic-bezier(.2,0,0,1),top .2s cubic-bezier(.2,0,0,1),width .2s cubic-bezier(.2,0,0,1),height .2s cubic-bezier(.2,0,0,1);animation:tourPulse 1.6s ease-in-out 2}
 @keyframes tourPulse{50%{outline-offset:6px;outline-color:color-mix(in srgb,#fff 55%,transparent)}}
 @media (prefers-reduced-motion:reduce){.tour-hole{animation:none;transition:none}}
 .tour-card{position:fixed;background:light-dark(#fffaf6,#241d19);color:var(--ink);border-radius:20px;padding:16px 16px 12px;box-shadow:0 12px 40px rgba(0,0,0,.3)}
@@ -456,6 +456,8 @@ input[type=search]{min-height:44px;border:0;border-radius:10px;background:var(--
 --gl:color-mix(in oklab,var(--dom) 58%,transparent);--glx:color-mix(in oklab,var(--dom) 86%,transparent);--glb:color-mix(in oklab,var(--ink) 10%,transparent);
 --fill:color-mix(in oklab,var(--ink) 7%,transparent);--clay:color-mix(in oklab,var(--acc) 14%,var(--dom));
 --s1:8px;--s2:16px;--s3:24px;--s4:32px;--s6:48px;--s8:64px;
+--t-hero:48px;--t-body:16px;--t-meta:13px;--t-fit:32px;--t-tab:11px;--r1:8px;--r2:16px;--r3:24px;--rp:999px;
+--st-none:color-mix(in oklab,var(--ink) 22%,var(--dom));--st-gift:color-mix(in oklab,var(--acc) 72%,var(--dom));--st-trade:color-mix(in oklab,var(--acc) 50%,var(--ink));--st-arch:color-mix(in oklab,var(--ink) 55%,var(--dom));
 --f-disp:Vollkorn,Georgia,serif;--f-body:"Ysabeau Office","Gill Sans",sans-serif;--f-label:"Ysabeau Office","Gill Sans",sans-serif;
 --ground:radial-gradient(90vmax 70vmax at -10% -15%,light-dark(rgba(201,120,82,.30),rgba(201,120,82,.16)),transparent 62%),var(--dom)}
 body{font-family:var(--f-body);font-size:16px;line-height:1.45;font-size-adjust:ex-height .5}
@@ -522,6 +524,21 @@ h1.fit{font-size:32px!important}
 .tinput{font-size:16px;font-weight:600}
 .subnav h2,.sheetbar h2{font-size:16px;font-weight:600}
 .nx span,.prow .nx span{font-family:var(--f-body)}
+/* type scale: collapse leftovers onto the four tokens (plan 001) */
+.st-bar,.pvtop,.pvb,.sd-badge span,.qr-url,.tour-skip,.sd-wait span,.gz-up{font-size:var(--t-body)}
+.st-months div,.pvhint,.sd-badge,.tour-step,.adm-st,.sd-up,.aileft,.prow .badge,.newdot{font-size:var(--t-meta)}
+.tour-card h3{font-size:var(--t-body);font-weight:600}
+/* radius scale: 8 / 16 / 24 / pill only (plan 002) */
+.mbox,.carousel figure,.bulkbar,.tour-card,.sd-ph button{border-radius:var(--r3)}
+.tipbox,.sd-from img,.qr-img,.tour-hole,.sd-wait,.sd-thumbs span{border-radius:var(--r2)}
+input[type=search],.pvstage img{border-radius:var(--r1)}
+.gz-up,.aileft,.pvb,.st-track,.st-track i,.sd-bar{border-radius:var(--rp)}
+/* studio states from the palette, not new hues (plan 003) */
+.sd-wait,.sd-note{background:color-mix(in oklab,var(--acc) 12%,var(--card))!important}
+.adm-st.pending{background:color-mix(in oklab,var(--acc) 22%,var(--card))}
+.adm-st.approved{background:color-mix(in oklab,var(--ok) 22%,var(--card))}
+/* tooltips in the body face (plan 004) */
+.tipbox{font:600 13px/1.4 var(--f-body)}
 </style>
 </head>
 <body>
@@ -1031,14 +1048,14 @@ function vPieces(){
    <div class="flist flarch"><button class="frow2" data-act="page" data-id="archived">${ARCH}<span class="ft">Archived</span>${arch?`<span class="cnt">${arch}</span>`:''}${CHEV}</button></div>
    ${!S.pieces.length?`<div class="empty"><p>Tap <b>New</b> to log your first piece: photos, weight, and every glaze layer with its coats.</p></div>`:''}`}
 
-const FCHIPS=[['arch','',''],['stage','Stage','☑'],['status','Status','○'],['glaze','Glaze','GL'],['underglaze','Underglaze','UG'],['slip','Slip','SL'],['oxide','Oxide','OX'],['stain','Stain','ST'],['location','Location','⌖'],['clay','Clay body','CB'],['form','Form','FO'],['forming','Forming method','FM']];
+const FCHIPS=[['arch','',''],['stage','Stage',''],['status','Status',''],['glaze','Glaze','GL'],['underglaze','Underglaze','UG'],['slip','Slip','SL'],['oxide','Oxide','OX'],['stain','Stain','ST'],['location','Location','⌖'],['clay','Clay body','CB'],['form','Form','FO'],['forming','Forming method','FM']];
 const ARCHO=[['','Active pieces'],['archived','Archived only'],['all','All pieces']];
 const SORTO=[['new','Newest first'],['old','Oldest first'],['title','Title A–Z'],['loc','By location']];
 function vSearch(){
   return `<div class="sbar"><div class="sfield">${SRCH}<input id="q" type="search" placeholder="Search" value="${esc(q)}" aria-label="Search pieces"></div>
    <div class="fchips" role="toolbar" aria-label="Filters">${FCHIPS.map(([k,l,t])=>{const v=flt[k];const on=!!v;
      const lab=k==='arch'?ARCHO.find(x=>x[0]===v)[1]:(v||l);
-     return `<button class="fchip ${on?'on':''}" data-act="chip" data-id="${k}">${k==='arch'?`<span style="width:20px;height:20px;display:inline-grid">${ARCH}</span>`:`<span class="tag">${esc(t)}</span>`}${esc(lab)}<span class="car"></span></button>`}).join('')}
+     return `<button class="fchip ${on?'on':''}" data-act="chip" data-id="${k}">${k==='arch'?`<span style="width:20px;height:20px;display:inline-grid">${ARCH}</span>`:(t?`<span class="tag">${esc(t)}</span>`:'')}${esc(lab)}<span class="car"></span></button>`}).join('')}
     <button class="fchip ${sortBy!=='new'?'on':''}" data-act="chip" data-id="sort"><span class="tag">↕</span>${esc(SORTO.find(x=>x[0]===sortBy)[1])}<span class="car"></span></button></div></div>
    <div id="res">${sResults()}</div>`}
 function smatch(p){
@@ -1165,7 +1182,7 @@ const IC={cam:svg('<path d="M4 8h3l1.5-2h7L17 8h3v11H4z"/><circle cx="12" cy="13
  spark:'<svg viewBox="0 0 24 24" width="20" height="20" fill="currentColor" aria-hidden="true"><path d="M12 2l1.8 5.6L19.5 9.5l-5.7 1.9L12 17l-1.8-5.6L4.5 9.5l5.7-1.9zM19 15l.9 2.6 2.6.9-2.6.9L19 22l-.9-2.6-2.6-.9 2.6-.9z"/></svg>',
  crop:'<svg viewBox="0 0 24 24" width="16" height="16" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M6 2v14a2 2 0 0 0 2 2h14M2 6h14a2 2 0 0 1 2 2v14"/></svg>',
  check:'<svg viewBox="0 0 24 24" width="26" height="26" fill="none" stroke="#fff" stroke-width="3" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M6 12.5l4 4 8-9"/></svg>'};
-const STATDOT={'Not for sale':'#8e8e93','Available':'var(--acc)','Sold':'var(--ok)','Gifted':'#ff9f0a','Traded':'#bf5af2','Archived':'#636366'};
+const STATDOT={'Not for sale':'var(--st-none)','Available':'var(--acc)','Sold':'var(--ok)','Gifted':'var(--st-gift)','Traded':'var(--st-trade)','Archived':'var(--st-arch)'};
 function dimTxt(e){const v=[e.w,e.l,e.h].map(num);if(v.every(x=>x==null))return '';return v.map(x=>x==null?'–':DU()?+(x/2.54).toFixed(1):Math.round(x*10)/10).join(' × ')+' '+lu()}
 function firingTxt(f){return f?[f.type,f.cone?'Cone '+f.cone:'',f.temp].filter(Boolean).join(' · '):''}
 function dateLabel(d){if(!d)return 'None';const dt=new Date(d+'T12:00');if(isNaN(dt))return esc(d);const s=dt.toLocaleDateString(undefined,{weekday:'short',day:'2-digit',month:'2-digit',year:'2-digit'});return (d===today()?'Today • ':'')+esc(s)}
@@ -1179,7 +1196,7 @@ function openEditor(p,tpl){
   $('#sheetBar').innerHTML=`<button class="navb" data-act="canceledit">Cancel</button><input id="sheetTitle" class="tinput" data-f="title" value="${esc(ed.title)}" placeholder="Untitled" aria-label="Piece name" autocomplete="off"><button class="savepill" data-act="savepiece">Save</button>`;
   $('#sheetBody').innerHTML=`<div class="ebody">
    <div class="phrow" id="photos"></div>
-   ${sampleFn?`<div class="namer"><button class="aibtn" data-act="ainame" id="aiBtn" data-tip="Suggests 5 names from the photo and details. Uses 1 of your 20 AI uses for today.">${IC.spark}<span>Name it for me</span></button><div id="aiOut" class="aichips" aria-live="polite"></div></div>`:''}
+   ${sampleFn?`<div class="namer"><button class="aibtn" data-act="ainame" id="aiBtn" data-tip="Suggests 5 names from the photo and details. Uses 1 of your 20 AI uses for today."><span>Name it for me</span></button><div id="aiOut" class="aichips" aria-live="polite"></div></div>`:''}
    <div class="scard" id="stageCard"></div>
    <h2 class="eh">About</h2><div class="elist" id="aboutList"></div>
    <h2 class="eh">Decorations</h2><div class="dchips">${KINDS.map(k=>`<button class="dchip" data-act="addlayer" data-id="${k[0]}">+ ${k[1]}</button>`).join('')}</div>
@@ -1200,7 +1217,7 @@ function renderAbout(){const e=E();
   $('#aboutList').innerHTML=erow('edforming',IC.hand,'Forming Method',ed.forming)+erow('edform',IC.form,'Form',ed.form)+erow('edclay',IC.clay,'Clay Body',ed.clay)+
    erow('edweight',IC.wt,'Weight',num(e.weight)!=null?fw(num(e.weight)):'')+erow('eddims',IC.dim,'Dimensions',dimTxt(e),'Width x Length x Height')+erow('edfiring',IC.fire,'Firing',firingTxt(e.firing))}
 function renderStatusList(){
-  $('#statusList').innerHTML=`<button class="erow" data-act="edstatus"><span class="ic">${IC.stat}</span><span class="gt">Status</span><span class="ev" style="display:flex;align-items:center;gap:8px;color:var(--ink)"><span style="width:16px;height:16px;border-radius:50%;background:${STATDOT[ed.status]||'#8e8e93'}"></span>${esc(ed.status)}</span><span class="udi">${IC.ud}</span></button>
+  $('#statusList').innerHTML=`<button class="erow" data-act="edstatus"><span class="ic">${IC.stat}</span><span class="gt">Status</span><span class="ev" style="display:flex;align-items:center;gap:8px;color:var(--ink)"><span style="width:16px;height:16px;border-radius:50%;background:${STATDOT[ed.status]||'var(--st-none)'}"></span>${esc(ed.status)}</span><span class="udi">${IC.ud}</span></button>
    <label class="erow"><span class="ic">${IC.tag}</span><span class="gt">Price</span><span class="ev none">${esc(S.settings.cur)}</span><input class="pricein" type="number" inputmode="decimal" min="0" data-f="price" value="${esc(ed.price||'')}" placeholder="0" aria-label="Price"></label>`}
 function renderLog(){
   const prior=ordered(ed).filter(s=>s!==ed.stage);
