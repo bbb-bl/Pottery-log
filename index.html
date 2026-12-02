@@ -419,6 +419,17 @@ html.pvopen,html.pvopen body{overflow:hidden}
 .sd-ph{display:flex;gap:10px;overflow-x:auto;padding:4px 16px;scroll-snap-type:x mandatory;scrollbar-width:none}
 .sd-ph button{flex:none;border:0;padding:0;background:none;scroll-snap-align:start;border-radius:20px;overflow:hidden;width:min(78vw,340px);aspect-ratio:4/5}
 .sd-ph img{width:100%;height:100%;object-fit:cover;display:block}
+/* studio home: welcome text with the studio photo beside it (stacked under it on phones) */
+.sd-hhead{display:grid;gap:16px;align-items:start}
+.sd-home .panel{margin:0}
+/* all studio tabs visible on wider screens; on phones the row scrolls and keeps the chosen tab in view */
+@media (min-width:600px){.gz-kinds.sd-tabs{flex-wrap:wrap;overflow:visible}}
+@media (min-width:600px){.sd-hhead:has(.panel):has(.sd-hph){grid-template-columns:minmax(0,1fr) minmax(0,40%)}}
+.sd-hph{display:grid;gap:8px}
+.sd-hph button{border:0;padding:0;background:none;border-radius:24px;overflow:hidden;display:block;width:100%}
+.sd-hph button:first-child{aspect-ratio:4/5}
+.sd-hph button+button{aspect-ratio:16/9;border-radius:16px}
+.sd-hph img{width:100%;height:100%;object-fit:cover;display:block}
 .sd-code{font:700 30px/1.2 ui-monospace,SFMono-Regular,Menlo,monospace;letter-spacing:.14em;user-select:all}
 .sd-lp{margin:0;padding:12px;background:var(--fill)!important;box-shadow:none!important}
 .sd-l{display:grid;grid-template-columns:34px minmax(0,1fr) auto;grid-template-areas:"c k b" "n n q";gap:6px;align-items:center;padding-bottom:10px;margin-bottom:10px;border-bottom:1px solid var(--line)}
@@ -988,6 +999,7 @@ function render(){
   fillDatalists();if(page&&page.k==='shrink')calc();
   if(sheet&&sheet.mode==='detail')renderDetail();
   fitTitles();
+  const on=document.querySelector('.sd-tabs .fchip.on');if(on&&on.parentElement.scrollWidth>on.parentElement.clientWidth){const r=on.parentElement;r.scrollLeft=Math.max(0,on.offsetLeft-r.offsetLeft-16-(r.clientWidth-on.offsetWidth)/2)}
   if(aid&&$('#'+aid)&&$('#main').contains($('#'+aid))){const el=$('#'+aid);el.focus({preventScroll:true});try{if(pos!=null)el.setSelectionRange(pos,pos)}catch(e){}}
 }
 function fillDatalists(){const sd=c=>{try{return isLib(c)?sdLib(c).map(x=>x.data.name):[]}catch(e){return []}};
@@ -1751,12 +1763,12 @@ function sdHome(){const it=sdHomeItem(),h=it?it.data:null,own=sdOwner(),rules=SD
   const ph=h?h.photos.filter(p=>safeSrc(p.src)):[];
   const empty=!h||!(h.welcome||h.quick.length||h.prices.length||h.groups.length);
   if(empty)return `<div class="empty"><p>${own?'Write a welcome note, add the studio’s links (firing sheet, timetable) and the clay prices. Everyone in the studio sees this page first.':'The owner hasn’t set up the studio’s home page yet.'}</p>${own?`<button class="btn pri" data-act="sdhome">Set up the home page</button><button class="btn" data-act="sdimport">Import from Notion</button>`:''}</div>`;
-  return `<div style="padding:16px 16px 0;display:grid;gap:16px">
-   ${h.welcome?`<div class="panel"><div style="white-space:pre-wrap" data-noi18n>${linkify(h.welcome)}</div></div>`:''}
+  return `<div class="sd-home" style="padding:16px 16px 0;display:grid;gap:16px">
+   ${h.welcome||ph.length?`<div class="sd-hhead">${h.welcome?`<div class="panel"><div style="white-space:pre-wrap" data-noi18n>${linkify(h.welcome)}</div></div>`:''}
+     ${ph.length?`<div class="sd-hph">${ph.map((p,i)=>`<button data-act="sdhomeview" data-id="${i}"><img src="${esc(safeSrc(p.src))}" alt="Photo ${i+1}"></button>`).join('')}</div>`:''}</div>`:''}
    ${h.quick.length?`<div><h2 class="gh" style="padding:8px 0">Studio links</h2><div class="group" style="margin:0">${h.quick.map(linkRow).join('')}</div></div>`:''}
    ${rules&&rules.data.text.trim()?`<div class="group" style="margin:0"><button class="grow" data-act="sdtab" data-id="policy"><span class="gt">House rules<small>Read before your first session</small></span>${CHEV}</button></div>`:''}
-   ${h.prices.length||ph.length?`<div><h2 class="gh" style="padding:8px 0" data-noi18n>${esc(h.pricesTitle||(LANG==='hu'?'Agyagárak':'Clay prices'))}</h2><div class="panel">
-     ${ph.length?`<div class="sd-ph" style="padding:0">${ph.map((p,i)=>`<button data-act="sdhomeview" data-id="${i}"><img src="${esc(safeSrc(p.src))}" alt="Photo ${i+1}"></button>`).join('')}</div>`:''}
+   ${h.prices.length?`<div><h2 class="gh" style="padding:8px 0" data-noi18n>${esc(h.pricesTitle||(LANG==='hu'?'Agyagárak':'Clay prices'))}</h2><div class="panel">
      ${h.prices.length?`<table><tbody>${h.prices.map(p=>`<tr><td data-noi18n>${esc(p.name)}</td><td class="n" data-noi18n>${esc(p.price)}</td></tr>`).join('')}</tbody></table>`:''}
      ${h.pricesNote?`<p class="hint" data-noi18n>${esc(h.pricesNote)}</p>`:''}</div></div>`:''}
    ${h.groups.map(g=>`<div>${g.title?`<h2 class="gh" style="padding:8px 0" data-noi18n>${esc(g.title)}</h2>`:''}<div class="group" style="margin:0">${g.links.map(linkRow).join('')||'<div class="grow"><span class="gt"><small>No links yet</small></span></div>'}</div></div>`).join('')}
@@ -1816,7 +1828,7 @@ function vStudio(){
   return top(!['policy','library','home'].includes(SD.tab)&&(SD.tab!=='gallery'||sdOwner())?`<button class="pill pri" data-act="sdnew">New <span class="plus">+</span></button>`:'',s.name)+wait+
    (SD.list.length>1?`<div class="fchips" style="margin-top:0;padding-bottom:8px">${SD.list.map(x=>`<button class="fchip ${x.id===s.id?'on':''}" data-act="sdswitch" data-id="${esc(x.id)}" data-noi18n>${esc(x.name)}</button>`).join('')}</div>`:'')+
    (stat?`<div class="status"><span>${stat}</span></div>`:'')+
-   `<div class="gz-kinds" role="toolbar" aria-label="Section">${SD_TABS.filter(([k])=>k!=='library'||s.status==='approved').map(([k,l])=>`<button class="fchip ${SD.tab===k?'on':''}" data-act="sdtab" data-id="${k}">${l}</button>`).join('')}</div>`+
+   `<div class="gz-kinds sd-tabs" role="toolbar" aria-label="Section">${SD_TABS.filter(([k])=>k!=='library'||s.status==='approved').map(([k,l])=>`<button class="fchip ${SD.tab===k?'on':''}" data-act="sdtab" data-id="${k}">${l}</button>`).join('')}</div>`+
    (SD.tab==='library'?vLibrary():SD.tab==='home'?sdHome():ph?`<div style="padding:12px 16px 0"><input type="search" id="sdq" placeholder="${ph}" value="${esc(SD.q)}" aria-label="${ph}" autocomplete="off"></div><div id="sdRes">${sdRes()}</div>`:SD.tab==='goal'?sdGoals():sdRules())}
 /* --- public library: other approved studios' shared combinations --- */
 const LIB={q:'',items:[],loaded:false,busy:false,err:''};
