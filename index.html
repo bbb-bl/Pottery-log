@@ -524,6 +524,10 @@ h1.fit{font-size:32px!important}
 .tinput{font-size:16px;font-weight:600}
 .subnav h2,.sheetbar h2{font-size:16px;font-weight:600}
 .nx span,.prow .nx span{font-family:var(--f-body)}
+/* Hairline ware shelf (hairline.js): login and empty states. Line colours from the palette; the chosen pot takes the accent */
+.hl-shelf{width:min(100%,360px);margin:calc(-1 * var(--s6)) 0 0 calc(-1 * var(--s2));--hl-plate:var(--dom);--hl-edge:color-mix(in oklab,var(--ink) 72%,var(--dom));--hl-mid:color-mix(in oklab,var(--ink) 45%,var(--dom));--hl-lo:color-mix(in oklab,var(--ink) 24%,var(--dom));--hl-hi:var(--acc);--hairline-stroke:1.1}
+.empty .hl-shelf{width:min(100%,300px)}
+.hl-read{position:absolute;left:var(--s2);bottom:var(--s1);font:600 13px/1 var(--f-label);text-transform:uppercase;letter-spacing:.12em;color:var(--mute);pointer-events:none}
 /* type scale: collapse leftovers onto the four tokens (plan 001) */
 .st-bar,.pvtop,.pvb,.sd-badge span,.qr-url,.tour-skip,.sd-wait span,.gz-up{font-size:var(--t-body)}
 .st-months div,.pvhint,.sd-badge,.tour-step,.adm-st,.sd-up,.aileft,.prow .badge,.newdot{font-size:var(--t-meta)}
@@ -540,6 +544,7 @@ input[type=search],.pvstage img{border-radius:var(--r1)}
 /* tooltips in the body face (plan 004) */
 .tipbox{font:600 13px/1.4 var(--f-body)}
 </style>
+<script src="hairline.js" defer></script>
 </head>
 <body>
 <div class="auth" id="auth" role="dialog" aria-labelledby="authTitle"><div class="box" id="authBox"></div></div>
@@ -1046,7 +1051,7 @@ function vPieces(){
    <div class="status"><span class="dot ${S.on?'on':''}" id="stDot"></span><span id="stTxt">${esc(statusTxt)}</span></div>${banner()}
    <div class="flist">${st.map(s=>sec(s,act.filter(p=>p.stage===s))).join('')}${other.length?sec('Other',other):''}</div>
    <div class="flist flarch"><button class="frow2" data-act="page" data-id="archived">${ARCH}<span class="ft">Archived</span>${arch?`<span class="cnt">${arch}</span>`:''}${CHEV}</button></div>
-   ${!S.pieces.length?`<div class="empty"><p>Tap <b>New</b> to log your first piece: photos, weight, and every glaze layer with its coats.</p></div>`:''}`}
+   ${!S.pieces.length?`<div class="empty"><div class="hl-shelf"></div><p>Tap <b>New</b> to log your first piece: photos, weight, and every glaze layer with its coats.</p></div>`:''}`}
 
 const FCHIPS=[['arch','',''],['stage','Stage',''],['status','Status',''],['glaze','Glaze','GL'],['underglaze','Underglaze','UG'],['slip','Slip','SL'],['oxide','Oxide','OX'],['stain','Stain','ST'],['location','Location','⌖'],['clay','Clay body','CB'],['form','Form','FO'],['forming','Forming method','FM']];
 const ARCHO=[['','Active pieces'],['archived','Archived only'],['all','All pieces']];
@@ -1070,7 +1075,7 @@ function sResults(){
   const nf=FKEYS.filter(k=>flt[k]).length+(q?1:0);
   const list=S.pieces.filter(smatch).sort(sorter);
   const head=`<div class="sum"><b>${nf?'Matching pieces':'All pieces'}: ${list.length}</b><span>${nf?`${nf} filter${nf>1?'s':''} applied · <button data-act="clearflt">Clear</button>`:'No filters applied'}</span></div>`;
-  if(!S.pieces.length)return head+`<div class="empty">${pot(64)}<h2>No pieces to search through yet</h2><button class="bigbtn" data-act="newpiece">Create Piece</button></div>`;
+  if(!S.pieces.length)return head+`<div class="empty"><div class="hl-shelf"></div><h2>No pieces to search through yet</h2><button class="bigbtn" data-act="newpiece">Create Piece</button></div>`;
   if(!list.length)return head+'<div class="empty"><p>No pieces match these filters.</p></div>';
   return head+`<div class="rlist">${list.map(prow).join('')}</div>`+sdSearch()}
 function sdSearch(){let ok=false;try{ok=SD.loaded&&SD.items.length&&q}catch(e){}if(!ok)return '';const ws=q.split(/\s+/).filter(Boolean);
@@ -2391,7 +2396,7 @@ function authMsg(m){const map={'Invalid login credentials':'Wrong email or passw
 function authView(mode,note){
   $('#auth').classList.add('on');
   const f=(id,lab,type,ac)=>`<label>${lab}<input type="${type}" id="${id}" autocomplete="${ac}" ${type==='email'?'inputmode="email" autocapitalize="off" spellcheck="false"':''} required></label>`;
-  const head=`<div>${pot(64).replace('rgba(255,255,255,.45)','var(--clay)')}</div><h1 id="authTitle">Pottery Log</h1>`;
+  const head=`<div class="hl-shelf"></div><h1 id="authTitle">Pottery Log</h1>`;
   let body='';
   let gone=false;try{gone=sessionStorage.getItem('pl.deleted')==='1';sessionStorage.removeItem('pl.deleted')}catch(e){}
   if(mode==='login')body=(gone?'<div class="panel"><p style="margin:0">Your account and everything in it have been deleted.</p></div>':'')+`<p class="sub">Log every piece: photos, weights, glazes and stages.</p>
