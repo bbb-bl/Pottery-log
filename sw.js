@@ -3,10 +3,10 @@
    - The login/database library: saved copy used, refreshed in the background.
    - Photos: saved after first view, so they show offline too.
    - Everything else (saving, logging in, Google) always goes to the network. */
-const SHELL_CACHE = 'pl-shell-v17';
+const SHELL_CACHE = 'pl-shell-v18';
 const PHOTO_CACHE = 'pl-photos-v1';
 const LIB = 'https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2/dist/umd/supabase.js';
-const SHELL = ['./', './index.html', './privacy.html', './terms.html', './designer.html', './manifest.webmanifest', './icon-180.png', './icon-512.png', './share-qr.svg', './hairline.js',
+const SHELL = ['./', './index.html', './privacy.html', './terms.html', './designer.html', './manifest.webmanifest', './icon-180.png', './icon-512.png', './share-qr.svg', './hairline.js', './bloom.css', './fonts/ranade-400.woff2', './fonts/ranade-500.woff2', './fonts/ranade-700.woff2', './fonts/gambarino-400.woff2',
   './fonts/vollkorn-latin-400-normal.woff2', './fonts/vollkorn-latin-ext-400-normal.woff2', './fonts/vollkorn-latin-900-normal.woff2', './fonts/vollkorn-latin-ext-900-normal.woff2',
   './fonts/ysabeau-office-latin-400-normal.woff2', './fonts/ysabeau-office-latin-ext-400-normal.woff2', './fonts/ysabeau-office-latin-600-normal.woff2', './fonts/ysabeau-office-latin-ext-600-normal.woff2'];
 const MAX_PHOTOS = 400;

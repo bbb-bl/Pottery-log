@@ -1,0 +1,246 @@
+/* Hallmark · shape: app screen · genre: atmospheric · theme: Bloom (by request) · redesign: full
+ * nav: kept (bottom tab bar, restyled as a raised sheet pill) · signature: the glaze layers as clips on a cutting-mat grid; each stage a lane of pieces · states: loading, empty, full (kept from the app)
+ * axes: light/grotesk-sans/warm (+ warm evening dark, by request) · posture: committed · contrast: pass · v2.0.0 */
+/* Hallmark · pre-emit critique: P4 H3 E4 S4 R3 V4 · weakest: H (hierarchy on My Pieces), solved by lanes per stage and one serif count beside the title */
+
+/* Pottery Log 4 · Bloom. Loaded after the inline stylesheet in index.html; it re-points the app's own tokens
+   (--dom, --ink, --acc, --gl …) at Bloom's, then restyles and recomposes the shell, My Pieces and the piece page. */
+
+@font-face { font-family: "Ranade"; font-weight: 400; font-display: swap; src: url(fonts/ranade-400.woff2) format("woff2"); }
+@font-face { font-family: "Ranade"; font-weight: 500; font-display: swap; src: url(fonts/ranade-500.woff2) format("woff2"); }
+@font-face { font-family: "Ranade"; font-weight: 700; font-display: swap; src: url(fonts/ranade-700.woff2) format("woff2"); }
+@font-face { font-family: "Gambarino"; font-weight: 400; font-display: swap; src: url(fonts/gambarino-400.woff2) format("woff2"); }
+
+:root {
+  /* Bloom: daylight paper, umber ink, terracotta rubber. Dark is a warm evening version of the same sheet. */
+  --color-paper: light-dark(oklch(97% 0.010 72), oklch(19% 0.016 50));
+  --color-paper-2: light-dark(oklch(94.6% 0.013 70), oklch(23% 0.018 50));
+  --color-paper-3: light-dark(oklch(91.5% 0.016 66), oklch(27% 0.02 50));
+  --color-sheet: light-dark(oklch(98.7% 0.007 78), oklch(24.5% 0.018 52));
+  --color-ink: light-dark(oklch(21% 0.024 40), oklch(94% 0.012 72));
+  --color-ink-2: light-dark(oklch(31% 0.022 46), oklch(84% 0.014 70));
+  --color-muted: light-dark(oklch(47% 0.02 56), oklch(72% 0.018 64));
+  --color-rule: light-dark(oklch(88% 0.014 64), oklch(33% 0.018 52));
+  --color-accent: light-dark(oklch(53% 0.145 36), oklch(70% 0.13 42));
+  --color-accent-2: light-dark(oklch(66% 0.10 55), oklch(62% 0.09 58));
+  --color-accent-soft: light-dark(oklch(53% 0.145 36 / 0.11), oklch(70% 0.13 42 / 0.16));
+  --color-accent-ink: light-dark(oklch(98.5% 0.008 72), oklch(20% 0.02 40));
+  --rubber: light-dark(oklch(55% 0.15 34), oklch(62% 0.14 38));
+  --rubber-hi: light-dark(oklch(66% 0.125 42), oklch(72% 0.12 46));
+  --rubber-lo: light-dark(oklch(43% 0.125 31), oklch(48% 0.12 33));
+  --bezel: light-dark(oklch(92.5% 0.014 68), oklch(28% 0.018 50));
+  --hi: light-dark(oklch(99.6% 0.006 80 / 0.75), oklch(100% 0 0 / 0.08));
+  --shade-1: light-dark(oklch(21% 0.024 40 / 0.08), oklch(0% 0 0 / 0.35));
+  --shade-2: light-dark(oklch(21% 0.024 40 / 0.16), oklch(0% 0 0 / 0.45));
+  --shade-3: light-dark(oklch(30% 0.06 40 / 0.28), oklch(0% 0 0 / 0.55));
+  --mask-ink: #000; --lit-strong: oklch(100% 0 0 / .45); --lit-soft: oklch(100% 0 0 / .2); --rubber-shade: oklch(30% 0.1 30 / .25);
+  --grid-fine: light-dark(oklch(21% 0.024 40 / 0.045), oklch(94% 0.012 72 / 0.04));
+  --grid-major: light-dark(oklch(21% 0.024 40 / 0.10), oklch(94% 0.012 72 / 0.08));
+  --shadow-card: 0 1px 2px var(--shade-1), 0 18px 36px -18px var(--shade-2);
+  --shadow-lift: 0 2px 4px var(--shade-1), 0 36px 72px -32px var(--shade-3);
+  --font-display: "Ranade", "Gill Sans", sans-serif; --font-body: var(--font-display); --font-outlier: "Gambarino", Georgia, serif;
+  --radius-card: 18px; --radius-inner: 10px; --radius-clip: 6px; --radius-pill: 999px;
+  --tracking-display: -0.024em; --display-weight: 700;
+  --dur-micro: 120ms; --dur-short: 220ms; --ease: cubic-bezier(.2, 0, 0, 1);
+
+  /* the app's own token names, re-pointed */
+  --dom: var(--color-paper); --bg: var(--color-paper); --ink: var(--color-ink); --mute: var(--color-muted);
+  --acc: var(--color-accent); --accInk: var(--color-accent-ink); --line: var(--color-rule);
+  --gl: var(--color-sheet); --glx: var(--color-sheet); --glb: transparent; --glh: transparent; --gsh: var(--shade-1);
+  --card: var(--color-sheet); --fill: var(--color-paper-2); --clay: var(--color-paper-3);
+  --f-disp: var(--font-display); --f-body: var(--font-body); --f-label: var(--font-body);
+  /* the ground: two quiet blooms and a generated grain over the paper; the grid is body::after */
+  --grain: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='180' height='180'%3E%3Cfilter id='n'%3E%3CfeTurbulence type='fractalNoise' baseFrequency='.9' numOctaves='3' stitchTiles='stitch'/%3E%3CfeColorMatrix values='0 0 0 0 .2 0 0 0 0 .14 0 0 0 0 .1 0 0 0 .07 0'/%3E%3C/filter%3E%3Crect width='180' height='180' filter='url(%23n)'/%3E%3C/svg%3E");
+  --ground: var(--grain),
+    radial-gradient(70vmax 55vmax at 105% -10%, color-mix(in oklab, var(--color-accent) 9%, transparent), transparent 70%),
+    radial-gradient(60vmax 50vmax at -10% 110%, color-mix(in oklab, var(--color-accent-2) 7%, transparent), transparent 70%),
+    var(--color-paper);
+}
+
+/* ---------- Floor ---------- */
+html, body { overflow-x: clip; }
+body { font-family: var(--font-body); font-size-adjust: none; line-height: 1.5; color: var(--color-ink); background: var(--color-paper); -webkit-font-smoothing: antialiased; caret-color: var(--color-accent); }
+button, input, select, textarea { font-size-adjust: none; }
+::selection { background: var(--color-accent-soft); }
+:focus-visible { outline: 2px solid var(--color-accent) !important; outline-offset: 2px; transition: none; }
+body::before { background: var(--ground); background-size: 180px 180px, auto, auto, auto; }
+/* the cutting mat: a centimetre grid printed into the paper, fading out from the top of the screen */
+body::after {
+  content: ""; position: fixed; inset: 0; z-index: -1; pointer-events: none;
+  background-image:
+    linear-gradient(to right, var(--grid-major) 1px, transparent 1px), linear-gradient(to bottom, var(--grid-major) 1px, transparent 1px),
+    linear-gradient(to right, var(--grid-fine) 1px, transparent 1px), linear-gradient(to bottom, var(--grid-fine) 1px, transparent 1px);
+  background-size: 120px 120px, 120px 120px, 24px 24px, 24px 24px;
+  background-position: 16px 0;
+  -webkit-mask-image: radial-gradient(120% 60% at 50% 0%, var(--mask-ink) 0%, transparent 75%);
+  mask-image: radial-gradient(120% 60% at 50% 0%, var(--mask-ink) 0%, transparent 75%);
+}
+.sheet { background: var(--ground) !important; background-size: 180px 180px, auto, auto, auto !important; background-color: var(--color-paper) !important; }
+
+/* ---------- type ---------- */
+h1, .lt h1, .auth h1 { font-family: var(--font-display) !important; font-weight: var(--display-weight) !important; font-size: 40px !important; line-height: 1.04 !important; letter-spacing: var(--tracking-display) !important; font-size-adjust: none !important; text-wrap: balance; }
+h1.fit { font-size: 32px !important; }
+h2, h3, legend, .gh, .empty h2, .mbox h3, .card h3 { font-family: var(--font-display); font-weight: var(--display-weight); letter-spacing: -0.012em; }
+/* the one serif figure on the screen: the count beside the title */
+.hnum { font-family: var(--font-outlier) !important; font-weight: 400; font-size: 64px; line-height: .8; letter-spacing: -0.02em; color: var(--color-ink-2); margin-left: 12px; vertical-align: -6px; font-variant-numeric: lining-nums; }
+/* labels: the body face, sentence case, untracked (Floor 9) */
+.shead, .gh, .eh, .facts dt, th, .st-card span, legend { text-transform: none !important; letter-spacing: 0 !important; font-variant-numeric: lining-nums !important; }
+.gh, .eh { font: 500 15px/1.3 var(--font-body) !important; color: var(--color-muted); }
+
+/* ---------- surfaces: raised warm sheets, never hairline boxes or frosted glass ---------- */
+.group, .panel, .card, fieldset, .scard, .banner, .frow2, .notes, .gz-card, .st-kpis, .mbox {
+  background: var(--color-sheet) !important; border: 0 !important; box-shadow: var(--shadow-card) !important;
+  -webkit-backdrop-filter: none !important; backdrop-filter: none !important; border-radius: var(--radius-card) !important;
+}
+.mbox { box-shadow: var(--shadow-lift) !important; }
+.sbar, .subnav, .sheetbar { background: color-mix(in oklab, var(--color-paper) 88%, transparent) !important; border-bottom: 0 !important; box-shadow: 0 1px 0 var(--shade-1) !important; }
+.card { gap: 16px; padding: 20px; }
+.card h3 { font-size: 19px; }
+
+/* ---------- controls ---------- */
+/* secondary: a sheet pill with a shade ring and a lit top edge */
+.pill:not(.pri), .btn:not(.pri):not(.del), .navb, .ib, .fchip:not(.on), .dchip {
+  background: var(--color-sheet) !important; color: var(--color-ink) !important; border: 0 !important;
+  box-shadow: 0 0 0 1px var(--shade-1), 0 8px 18px -10px var(--shade-2), inset 0 1px 0 var(--hi) !important;
+  -webkit-backdrop-filter: none !important; backdrop-filter: none !important; font-weight: 500;
+  transition: transform var(--dur-micro) var(--ease), box-shadow var(--dur-micro) var(--ease);
+}
+.navb { box-shadow: none !important; background: transparent !important; color: var(--color-accent) !important; }
+.btn:not(.pri):not(.del), .pill { border-radius: var(--radius-pill) !important; }
+/* primary: terracotta rubber, domed and lit from above */
+.pill.pri, .btn.pri, .savepill, .bigbtn, .fchip.on {
+  background: radial-gradient(140% 120% at 50% 0%, var(--rubber-hi), var(--rubber) 55%, var(--rubber-lo)) !important;
+  color: var(--color-accent-ink) !important; border: 0 !important; border-radius: var(--radius-pill) !important;
+  box-shadow: inset 0 1px 0.5px var(--hi), inset 0 -2px 3px var(--rubber-shade), 0 6px 12px -6px var(--shade-3) !important;
+  font-weight: 500; transition: transform var(--dur-micro) var(--ease);
+}
+.pill:active, .btn:active, .bigbtn:active, .savepill:active, .ib:active { transform: translateY(1px) scale(.98); }
+/* "New": a rubber cap in a recessed bezel, at the left of a sheet pill with its label */
+.pill.pri:has(.plus) {
+  background: var(--color-sheet) !important; color: var(--color-ink) !important; padding: 0 20px 0 4px !important; gap: 12px;
+  box-shadow: 0 0 0 1px var(--shade-1), 0 10px 22px -12px var(--shade-2), inset 0 1px 0 var(--hi) !important;
+}
+.pill.pri .plus {
+  order: -1; width: 38px; height: 38px; border-radius: 50%; color: var(--color-accent-ink); font: 500 22px/1 var(--font-body);
+  background: radial-gradient(120% 110% at 50% 18%, var(--rubber-hi), var(--rubber) 48%, var(--rubber-lo));
+  box-shadow: 0 0 0 4px var(--bezel), inset 0 1px 0.5px var(--hi), 0 5px 9px -3px var(--shade-3), 0 0 0 5px var(--shade-1);
+  margin-left: 4px;
+}
+input[type=text], input[type=number], input[type=date], input[type=email], input[type=password], input[type=search], input:not([type]), select, textarea {
+  font-family: var(--font-body); background: var(--color-sheet); border: 1px solid color-mix(in oklab, var(--color-muted) 45%, transparent) !important; border-radius: var(--radius-inner);
+}
+a { color: var(--color-accent); text-underline-offset: .2em; }
+
+/* ---------- the tab bar: a raised sheet ---------- */
+.tabbar { background: var(--color-sheet) !important; border: 0 !important; -webkit-backdrop-filter: none !important; backdrop-filter: none !important; box-shadow: 0 0 0 1px var(--shade-1), var(--shadow-lift) !important; border-radius: 26px !important; }
+.tab { font: 500 12px/1.1 var(--font-body) !important; letter-spacing: 0 !important; color: var(--color-muted); border-radius: 20px !important; transition: color var(--dur-micro) var(--ease), background-color var(--dur-micro) var(--ease); }
+.tab[aria-current=page] { color: var(--color-accent) !important; background: var(--color-accent-soft) !important; }
+.tab svg { stroke-width: 1.7; }
+
+/* ---------- My Pieces: a title with one serif count, then each stage as a lane ---------- */
+.lt { padding: 20px 16px 8px; }
+.ltbar { margin-bottom: 20px; }
+.status { font: 400 14px var(--font-body) !important; color: var(--color-muted); padding: 2px 16px 4px !important; }
+.status .dot { width: 7px; height: 7px; }
+.flist { padding: 0 !important; gap: 0 !important; }
+.shead {
+  font: 500 17px/1.2 var(--font-body) !important; color: var(--color-ink) !important;
+  padding: 28px 16px 12px !important; min-height: 0 !important; display: flex; align-items: baseline; gap: 8px !important;
+}
+.shead .cnt { font: 400 15px var(--font-body) !important; color: var(--color-muted) !important; }
+.shead .chev { width: 14px; height: 14px; align-self: center; }
+/* stages with nothing showing (empty or folded) shrink to chips that sit in one row */
+.flist { display: flex !important; flex-wrap: wrap; align-items: center; column-gap: 8px !important; padding-left: 16px !important; }
+.flist > .shead, .flist > .srows { flex: 0 0 calc(100% + 16px); min-width: 0; margin-left: -16px; }
+.flist > :not(.shead):not(.srows) { flex: 0 0 calc(100% - 16px); min-width: 0; }
+.flist > .shead:not(:has(+ .srows)) {
+  flex: 0 0 auto; width: auto !important; margin: 16px 0 0 0; padding: 0 16px !important; min-height: 40px !important; align-items: center;
+  font-size: 15px !important; color: var(--color-muted) !important; background: var(--color-sheet) !important; border-radius: var(--radius-pill);
+  box-shadow: 0 0 0 1px var(--shade-1), inset 0 1px 0 var(--hi);
+}
+.flist > .shead:not(:has(+ .srows)) .chev { transform: rotate(-90deg); }
+.shead[aria-expanded="true"]:has(+ .srows) { padding-bottom: 16px !important; }
+/* the lane: pieces side by side, scrolling sideways on a phone, wrapping on a wide screen */
+.srows {
+  display: grid !important; grid-auto-flow: column; grid-auto-columns: 44%; grid-template-columns: none !important;
+  gap: 16px !important; overflow-x: auto; overscroll-behavior-x: contain; scroll-snap-type: x mandatory; scroll-padding-inline: 16px;
+  padding: 4px 16px 24px !important; scrollbar-width: none;
+}
+.srows::-webkit-scrollbar { display: none; }
+@media (min-width: 600px) {
+  .srows { grid-auto-flow: row; grid-template-columns: repeat(auto-fill, minmax(min(100%, 200px), 1fr)) !important; overflow: visible; }
+  .lt, .shead, .srows, .status { max-width: 1120px; margin-inline: auto; }
+}
+/* the piece: a photograph lifted off the paper, its name and its glaze clips underneath */
+.prow {
+  height: auto !important; min-height: 0; display: grid !important; gap: 12px; padding: 0 !important; border: 0 !important; outline: 0 !important;
+  background: none !important; box-shadow: none !important; overflow: visible !important; scroll-snap-align: start; border-radius: 0 !important;
+  transition: transform var(--dur-short) var(--ease);
+}
+.prow .thumb {
+  position: relative !important; inset: auto !important; aspect-ratio: 4 / 5; height: auto !important; border-radius: var(--radius-card) !important; overflow: hidden;
+  background: linear-gradient(165deg, var(--color-paper-2), var(--color-paper-3)) !important; box-shadow: var(--shadow-card); display: grid; place-items: center;
+}
+.prow .thumb img { position: absolute; inset: 0; width: 100%; height: 100%; object-fit: cover; }
+.prow .thumb svg { width: 56px; height: 56px; opacity: .5; }
+.prow .thumb svg path { fill: var(--color-paper-3); stroke: color-mix(in oklab, var(--color-muted) 40%, transparent); stroke-width: 1; }
+.prow:hover .thumb { box-shadow: var(--shadow-lift); }
+.prow:active { transform: scale(.98); }
+.prow .pinfo {
+  position: static !important; background: none !important; border: 0 !important; box-shadow: none !important; padding: 0 2px !important;
+  -webkit-backdrop-filter: none !important; backdrop-filter: none !important; display: grid; gap: 4px;
+}
+.prow .pt { font: 500 16px/1.25 var(--font-body) !important; white-space: normal; display: -webkit-box; -webkit-line-clamp: 2; -webkit-box-orient: vertical; overflow: hidden; }
+.prow .meta { font-size: 13px !important; color: var(--color-muted); }
+.prow .nx {
+  top: 10px !important; left: 10px !important; min-height: 32px !important; padding: 0 12px !important; font: 500 13px var(--font-body) !important;
+  background: var(--color-sheet) !important; color: var(--color-ink) !important; box-shadow: 0 0 0 1px var(--shade-1), 0 6px 14px -8px var(--shade-3), inset 0 1px 0 var(--hi) !important;
+  -webkit-backdrop-filter: none !important; backdrop-filter: none !important;
+}
+.prow .nx span { color: var(--color-accent); font-weight: 500; }
+.prow .badge { top: 10px !important; right: 10px !important; background: var(--color-sheet) !important; border: 0 !important; box-shadow: 0 0 0 1px var(--shade-1) !important; }
+.prow.sel .thumb { outline: 3px solid var(--color-accent); outline-offset: 2px; }
+
+/* glaze layers as clips: each layer a rounded clip in its own colour, as wide as its coats */
+.strip { height: 14px !important; gap: 4px; border-radius: 0 !important; overflow: visible !important; max-width: none !important; margin-top: 2px; }
+.strip i {
+  display: block; min-width: 10px; border-radius: var(--radius-clip);
+  box-shadow: inset 0 0 0 1px color-mix(in oklab, var(--color-ink) 18%, transparent), inset 0 1px 0 var(--lit-strong);
+  background-image: linear-gradient(var(--lit-soft), transparent 60%);
+}
+
+/* ---------- the piece page ---------- */
+.sbody { gap: 16px !important; padding: 16px 16px 120px !important; }
+.carousel { border-radius: var(--radius-card) !important; box-shadow: var(--shadow-lift); overflow: hidden; }
+.carousel figure { border-radius: 0 !important; aspect-ratio: 4 / 5 !important; background: var(--color-paper-2) !important; }
+@media (min-width: 600px) { .carousel figure { aspect-ratio: 1 / 1 !important; } }
+.phcap { font: 500 13px var(--font-body); background: var(--color-sheet) !important; color: var(--color-ink) !important; border-radius: var(--radius-pill); box-shadow: 0 0 0 1px var(--shade-1); }
+/* the stage track as a ruler: a hairline with rubber stops for the stages done */
+.stepper { padding: 8px 0 4px !important; }
+.stepper li { font: 400 13px/1.3 var(--font-body) !important; color: var(--color-muted); }
+.stepper li.cur { color: var(--color-ink); font-weight: 500 !important; }
+.stepper li::before { height: 1px !important; top: 9px !important; background: var(--color-rule) !important; }
+.stepper li.done::before, .stepper li.cur::before { background: var(--color-accent) !important; height: 2px !important; }
+.stepper .sd { width: 18px !important; height: 18px !important; border: 0 !important; background: var(--bezel) !important; box-shadow: inset 0 1px 2px var(--shade-2), 0 1px 0 var(--hi) !important; }
+.stepper li.done .sd, .stepper li.cur .sd { background: radial-gradient(120% 110% at 50% 18%, var(--rubber-hi), var(--rubber) 48%, var(--rubber-lo)) !important; box-shadow: inset 0 1px .5px var(--hi), 0 3px 6px -2px var(--shade-3) !important; }
+.stepper li.cur .sd { box-shadow: 0 0 0 4px var(--bezel), 0 0 0 5px var(--shade-1), inset 0 1px .5px var(--hi) !important; }
+.facts { gap: 16px 20px !important; }
+.facts dt { font: 400 13px var(--font-body) !important; color: var(--color-muted); }
+.facts dd { font: 500 17px/1.3 var(--font-body) !important; }
+/* decoration layers: the swatch becomes the glaze's clip */
+.llist { gap: 16px !important; }
+.litem { grid-template-columns: 56px minmax(0, 1fr) !important; gap: 16px !important; align-items: center !important; }
+.litem .sw {
+  width: 56px !important; height: 34px !important; margin: 0 !important; border: 0 !important; border-radius: var(--radius-clip) !important;
+  box-shadow: inset 0 0 0 1px color-mix(in oklab, var(--color-ink) 20%, transparent), inset 0 1px 0 var(--lit-strong), 0 4px 8px -4px var(--shade-2);
+  background-image: linear-gradient(var(--lit-soft), transparent 55%) !important;
+}
+.litem b { font-weight: 500; }
+.litem small { color: var(--color-muted); }
+table th { font: 500 13px var(--font-body) !important; color: var(--color-muted); }
+
+/* ---------- empty states, toasts ---------- */
+.empty h2 { font-size: 24px; }
+.toast { background: var(--color-ink) !important; color: var(--color-paper) !important; box-shadow: var(--shadow-lift); font: 500 14px var(--font-body) !important; }
+
+@media (prefers-reduced-motion: reduce) { .prow, .pill, .btn, .tab { transition: none !important; } }
