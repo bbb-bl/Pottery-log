@@ -524,6 +524,28 @@ h1.fit{font-size:32px!important}
 .tinput{font-size:16px;font-weight:600}
 .subnav h2,.sheetbar h2{font-size:16px;font-weight:600}
 .nx span,.prow .nx span{font-family:var(--f-body)}
+/* drawn art (hairline.js: potkit + art) */
+.pk-pot,.pk-tile,.pk-shrink .pk-stage,.pk-shelves,.pk-fire-stage{--hl-plate:var(--dom);--hl-edge:color-mix(in oklab,var(--ink) 78%,var(--dom));--hl-mid:color-mix(in oklab,var(--ink) 50%,var(--dom));--hl-lo:color-mix(in oklab,var(--ink) 26%,var(--dom));--hl-hi:var(--acc);--hairline-stroke:1.1;--pk-clay:light-dark(#efe5d8,#d9c9b5);--pk-clay-in:light-dark(#e2d4c3,#bfae99);--pk-green:light-dark(#b9ab9b,#8f8271);--pk-green-in:color-mix(in oklab,var(--pk-green) 80%,var(--ink))}
+.prow .thumb .pk-pot{position:absolute;inset:40px 0 96px;display:block}
+.prow .meta span{flex:none}
+.prow .thumb .pk-pot svg{width:100%!important;height:100%!important;opacity:1!important}
+.prow .thumb:has(.pk-pot){background:color-mix(in oklab,var(--acc) 7%,var(--dom))!important}
+.carousel figure .pk-pot{position:absolute;inset:0}
+.pk-tile{width:min(100%,320px);margin:0 auto;border-radius:16px;background:color-mix(in oklab,var(--acc) 6%,var(--dom))}
+.pk-shrink .pk-stage{border-radius:16px;background:color-mix(in oklab,var(--acc) 6%,var(--dom))}
+.pk-read{display:flex;justify-content:space-between;align-items:baseline;gap:var(--s2);min-height:24px;padding-top:var(--s1)}.pk-read b{font-weight:600}.pk-read span{color:var(--mute);font-variant-numeric:lining-nums}
+.pk-dash{stroke:var(--hl-mid)!important;stroke-dasharray:3 4}
+.pk-mlbl{fill:var(--mute);font:600 11px var(--f-body)}
+.pk-shelfbox .pk-shelves{border-radius:16px;background:color-mix(in oklab,var(--acc) 6%,var(--dom))}
+.pk-brick{fill:color-mix(in oklab,var(--ink) 30%,var(--dom))!important}.pk-glow{fill:var(--acc);opacity:0}.pk-hole{fill:color-mix(in oklab,var(--acc) 6%,var(--dom))!important}.pk-curve{stroke-width:2}
+.pk-fire{position:fixed;inset:0;z-index:9500;display:grid;place-items:center;padding:var(--s2);background:light-dark(rgba(40,25,15,.28),rgba(0,0,0,.55));-webkit-backdrop-filter:blur(6px);backdrop-filter:blur(6px);animation:pkin .2s ease;cursor:pointer}
+.pk-fire.out{opacity:0;transition:opacity .25s}
+.pk-fire-card{width:min(100%,420px);padding:var(--s2);border-radius:24px;background:var(--glx);border:1px solid var(--glb);box-shadow:0 24px 60px rgba(0,0,0,.25)}
+.pk-fire-stage{border-radius:16px;background:color-mix(in oklab,var(--acc) 6%,var(--dom))}
+.pk-fire .pk-read span{font:400 32px/1 var(--f-disp);color:var(--ink);white-space:nowrap}
+body:has(.pk-fire) .toast{z-index:9600}
+@keyframes pkin{from{opacity:0}}
+@media (prefers-reduced-motion:reduce){.pk-fire{animation:none}}
 /* Hairline ware shelf (hairline.js): login and empty states. Line colours from the palette; the chosen pot takes the accent */
 .hl-shelf{width:min(100%,360px);margin:calc(-1 * var(--s6)) 0 0 calc(-1 * var(--s2));--hl-plate:var(--dom);--hl-edge:color-mix(in oklab,var(--ink) 72%,var(--dom));--hl-mid:color-mix(in oklab,var(--ink) 45%,var(--dom));--hl-lo:color-mix(in oklab,var(--ink) 24%,var(--dom));--hl-hi:var(--acc);--hairline-stroke:1.1}
 .empty .hl-shelf{width:min(100%,300px)}
@@ -583,6 +605,7 @@ input[type=search],.pvstage img{border-radius:var(--r1)}
 const LANG_KEY='pottery-log.lang';
 let LANG=(()=>{try{const v=localStorage.getItem(LANG_KEY);if(v==='hu'||v==='en')return v}catch(e){}return /^hu/i.test(navigator.language||'')?'hu':'en'})();
 const HU={
+'Drag across the pot to walk it through its stages.':'Húzd végig az ujjad az edényen, hogy végigjárd a szakaszain.','Tap a pot to open its piece':'Koppints egy edényre a darab megnyitásához',
 /* tabs, headings */
 'My Pieces':'Darabjaim','Search':'Keresés','Settings':'Beállítások','New':'Új','Edit':'Szerkesztés','Done':'Kész','Back':'Vissza','‹ Back':'‹ Vissza',
 'Save':'Mentés','Cancel':'Mégse','Delete':'Törlés','Close':'Bezárás','Clear':'Törlés','Apply':'Alkalmaz','Reset':'Visszaállítás','Add':'Hozzáadás','Set':'Beállít','Move':'Áthelyezés',
@@ -724,6 +747,7 @@ const HU={
 const tw=w=>HU[w]||w;
 const plural=(n,one,many)=>n+' '+(n==1?one:many);
 const HU_RX=[
+[/^(\d+) on the shelves$/,(m,y)=>y+' a polcokon'],
 [/^Move to (.+)$/,(m,s)=>'Tovább: '+tw(s)],
  [/^(\d+) coats?$/,(m,n)=>n+' réteg'],
  [/^(\d+)× (.+)$/,(m,n,s)=>n+'× '+tw(s)],
@@ -900,6 +924,17 @@ function coverPhoto(p){const ps=photosByStage(p);return ps.length?ps[ps.length-1
 function stageDate(p){return (p.log[p.stage]&&p.log[p.stage].date)||''}
 function strip(L){if(!L||!L.length)return '';const t=L.reduce((a,l)=>a+(+l.coats||1),0);return '<div class="strip">'+L.map(l=>`<i style="width:${((+l.coats||1)/t*100).toFixed(2)}%;background:${isHex(l.color)?l.color:'#999'}"></i>`).join('')+'</div>'}
 const pot=(s=30)=>`<svg width="${s}" height="${s}" viewBox="0 0 64 64" aria-hidden="true"><path d="M18 14h28l-3 6c6 6 7 18 3 28-2 5-6 8-14 8s-12-3-14-8c-4-10-3-22 3-28z" fill="rgba(255,255,255,.45)"/></svg>`;
+/* drawn art (hairline.js mounts into these; the static pot stays as the fallback) */
+const potArt=(p,drag)=>`<div class="pk-pot" data-pk="${esc(JSON.stringify({f:p.form||'',s:p.stage,l:p.layers.map(l=>l.color),drag:drag?1:0}))}">${pot(drag?80:30)}</div>`;
+const isFiring=to=>/bisq/i.test(to)||to===stages()[stages().length-1];
+const fireArt=(p,from,to)=>{try{if(window.PLArt&&isFiring(to))PLArt.fire({f:p.form||'',l:p.layers.map(l=>l.color)},from,to)}catch(e){}};
+function shrinkArt(p){const m=ordered(p).map(s=>({s,h:num(p.log[s]&&p.log[s].h)})).filter(x=>x.h!=null&&x.h>0).map(x=>({s:x.s,h:DU()?+(x.h/2.54).toFixed(2):x.h}));
+  return m.length<2?'':`<div class="pk-shrink" data-pk="${esc(JSON.stringify({f:p.form||'',l:p.layers.map(l=>l.color),m,u:lu()}))}"></div><p class="hint">Drag across the pot to walk it through its stages.</p>`}
+const tileArt=L=>L.length?`<div class="pk-tile" data-pk="${esc(JSON.stringify({l:L.map(l=>({c:isHex(l.color)?l.color:'#999',n:l.coats||1,t:l.name||''}))}))}"></div>`:'';
+function shelvesArt(){const y=new Date().getFullYear(),ps=S.pieces.filter(p=>p.status!=='Archived'&&new Date(p.created).getFullYear()===y);if(!ps.length)return '';
+  const mn=[...Array(12)].map((_,i)=>new Date(y,i,1).toLocaleDateString(LANG==='hu'?'hu-HU':undefined,{month:'short'}));
+  const d={mn,p:ps.sort((a,b)=>a.created-b.created).map(p=>({id:p.id,t:p.title,f:p.form||'',s:p.stage,st:tw(p.stage),l:p.layers.map(l=>l.color),m:new Date(p.created).getMonth()}))};
+  return `<h2 class="gh">${y} on the shelves</h2><div class="panel pk-shelfbox"><div class="pk-shelves" data-pk="${esc(JSON.stringify(d))}"></div><div class="pk-read"><b></b><span>Tap a pot to open its piece</span></div></div>`}
 function toast(t){const el=$('#toast');el.classList.remove('act');el.textContent=t;el.classList.add('on');clearTimeout(toast.t);toast.t=setTimeout(()=>el.classList.remove('on'),2600)}
 /* Undo for deletes: the item disappears at once; the real delete runs after a few seconds unless Undo is
    tapped. Live updates from the server skip items waiting to be deleted, so they don't flash back. */
@@ -1002,7 +1037,7 @@ function vStats(){
   const first=all.length?new Date(Math.min(...all.map(p=>p.created))):null;
   return `<div class="lt"><h1>Statistics</h1></div><div class="status"><span>${first?'Since '+esc(first.toLocaleDateString()):'No pieces yet'}</span></div>
    <div class="st-kpis"><div class="st-card"><b>${act.length}</b><span>Pieces</span></div><div class="st-card"><b>${act.filter(p=>p.stage===last).length}</b><span>${esc(last||'Finished')}</span></div><div class="st-card"><b>${gl.length}</b><span>Glazes used</span></div></div>
-   <h2 class="gh">Where your pieces are</h2><div class="panel"><div class="st-bars">${st.map((s,i)=>bar(s,act.filter(p=>p.stage===s).length,smax,i===st.length-1?'var(--ok)':'var(--acc)')).join('')}</div></div>
+   ${shelvesArt()}<h2 class="gh">Where your pieces are</h2><div class="panel"><div class="st-bars">${st.map((s,i)=>bar(s,act.filter(p=>p.stage===s).length,smax,i===st.length-1?'var(--ok)':'var(--acc)')).join('')}</div></div>
    <h2 class="gh">New pieces per month</h2><div class="panel"><div class="st-months">${months.map(x=>`<div><span style="color:var(--ink)">${x.n||''}</span><i style="height:${Math.round(x.n/mx*90)}px"></i><span>${esc(x.l)}</span></div>`).join('')}</div></div>
    <h2 class="gh">Most used glazes</h2><div class="panel">${gl.length?`<div class="st-bars">${gl.map(g=>bar(g.n,g.v,gl[0].v,g.c)).join('')}</div>`:'<p class="hint">Add glaze layers to your pieces to see them here.</p>'}</div>
    <h2 class="gh">Clay bodies</h2><div class="panel"><div class="st-bars">${clays.map(([n,v])=>bar(n,v,cmax,n==='Not set'?'var(--line)':'#b48a6a')).join('')}</div></div>
@@ -1033,15 +1068,16 @@ function prow(p){
   const ph=coverPhoto(p),src=ph&&safeSrc(ph.src),w=lastVal(p,'weight');
   return `<div class="prow ${sel.has(p.id)?'sel':''}" data-act="open" data-id="${esc(p.id)}" tabindex="0" role="button" aria-label="${esc(p.title)}">
    ${selectMode?`<span class="ck">${sel.has(p.id)?'✓':''}</span>`:''}
-   <div class="thumb">${src?`<img src="${esc(src)}" alt="" loading="lazy">`:pot()}</div>
+   <div class="thumb">${src?`<img src="${esc(src)}" alt="" loading="lazy">`:potArt(p)}</div>
    <div class="pinfo"><div class="pt">${esc(p.title)}</div>
     <div class="meta">${[p.form,p.clay,w!=null?fw(w):'',p.location].filter(Boolean).map(x=>`<span>${esc(x)}</span>`).join('')}</div>${strip(p.layers)}</div>
    ${p.status!=='Not for sale'?`<span class="badge ${esc(p.status)}">${esc(p.status)}</span>`:''}${selectMode?'':CHEV}${selectMode||!nextStage(p)?'':`<button type="button" class="nx" data-act="nextstage" data-id="${esc(p.id)}" aria-label="Move ${esc(p.title)} to ${esc(nextStage(p))}"><span aria-hidden="true">→</span> ${esc(nextStage(p))}</button>`}</div>`}
 function nextStage(p){const st=stages(),ci=st.indexOf(p.stage);return ci>=0&&ci<st.length-1&&p.status!=='Archived'?st[ci+1]:null}
 async function moveNext(id){const p=S.pieces.find(x=>x.id===id),to=p&&nextStage(p);if(!to)return;const old=clone(p),n=clone(p);
   n.stage=to;n.log[to]={...(n.log[to]||{}),date:(n.log[to]&&n.log[to].date)||today()};if(n.location&&!n.log[to].location)n.log[to].location=n.location;n.updated=Date.now();
-  try{await putPiece(n);render();toastUndo('Moved to '+to,async()=>{try{await putPiece(old);render();toast('Restored')}catch(e){saveErr(e)}})}catch(e){saveErr(e)}}
+  try{await putPiece(n);render();fireArt(p,p.stage,to);toastUndo('Moved to '+to,async()=>{try{await putPiece(old);render();toast('Restored')}catch(e){saveErr(e)}})}catch(e){saveErr(e)}}
 const byNew=(a,b)=>b.created-a.created;
+window.plOpenPiece=id=>{if(S.pieces.some(p=>p.id===id)){openSheet('detail',id);render()}};
 
 function vPieces(){
   const act=S.pieces.filter(p=>p.status!=='Archived'),arch=S.pieces.length-act.length,st=stages();
@@ -1160,12 +1196,12 @@ function renderDetail(){
   const firings=S.firings.filter(f=>(f.pieceIds||[]).includes(p.id)).sort((a,b)=>(a.date||'').localeCompare(b.date||''));
   const o=ordered(p),sh=shrinkPct(p),ls=lossPct(p);
   $('#sheetBody').innerHTML=`<div class="sbody"><div class="col">
-   ${p.photos.length?`<div><div class="carousel" id="car">${photosByStage(p).map((x,i)=>`<figure><img data-act="viewcar" data-id="${i}" src="${esc(safeSrc(x.src))}" alt="${esc(p.title)} photo ${i+1}${x.stage?', '+esc(x.stage):''}">${x.stage?`<figcaption class="phcap">${esc(x.stage)}${p.log[x.stage]&&p.log[x.stage].date?' · '+esc(fmtDate(p.log[x.stage].date)):''}</figcaption>`:''}</figure>`).join('')}</div>${p.photos.length>1?`<div class="carnav"><button class="ib" data-act="car" data-id="-1" aria-label="Previous photo">‹</button><span>${p.photos.length} photos</span><button class="ib" data-act="car" data-id="1" aria-label="Next photo">›</button></div>`:''}</div>`:`<div class="carousel"><figure>${pot(80)}</figure></div>`}
+   ${p.photos.length?`<div><div class="carousel" id="car">${photosByStage(p).map((x,i)=>`<figure><img data-act="viewcar" data-id="${i}" src="${esc(safeSrc(x.src))}" alt="${esc(p.title)} photo ${i+1}${x.stage?', '+esc(x.stage):''}">${x.stage?`<figcaption class="phcap">${esc(x.stage)}${p.log[x.stage]&&p.log[x.stage].date?' · '+esc(fmtDate(p.log[x.stage].date)):''}</figcaption>`:''}</figure>`).join('')}</div>${p.photos.length>1?`<div class="carnav"><button class="ib" data-act="car" data-id="-1" aria-label="Previous photo">‹</button><span>${p.photos.length} photos</span><button class="ib" data-act="car" data-id="1" aria-label="Next photo">›</button></div>`:''}</div>`:`<div class="carousel"><figure>${potArt(p,1)}</figure></div>`}
    <div class="card"><div style="display:flex;justify-content:space-between;align-items:center;gap:10px;flex-wrap:wrap"><h3>${esc(p.stage)}</h3>${next?`<button class="btn pri" data-act="advance" data-id="${esc(p.id)}">Move to ${esc(next)}</button>`:''}${ci===st.length-1?`<button class="btn" data-act="showcase" data-id="${esc(p.id)}">Showcase</button>`:''}</div>
     <ol class="stepper">${st.map((s,i)=>`<li class="${ci>=0&&i<ci?'done':i===ci?'cur':''}"><span class="sd"></span><span>${esc(s)}</span><span>${esc(fmtDate(p.log[s]&&p.log[s].date))}</span></li>`).join('')}</ol></div>
    <div class="card"><dl class="facts">${[['Status',p.status],['Location',p.location],['Form',p.form],['Forming method',p.forming],['Clay body',p.clay],['Price',p.price?S.settings.cur+' '+p.price:''],['Added',new Date(p.created).toLocaleDateString()]].filter(x=>x[1]).map(([k,v])=>`<div><dt>${k}</dt><dd>${esc(v)}</dd></div>`).join('')}</dl></div>
-   <div class="card"><h3>Decoration layers</h3>${p.layers.length?`<div class="llist">${p.layers.map((l,i)=>`<div class="litem"><span class="sw" style="background:${isHex(l.color)?l.color:'#999'}"></span><div><b>${i+1}. ${esc(l.name||KC[l.kind][1])}</b> <span class="hint">${esc(KC[l.kind][1])}</span>${sdBadge(studioGlaze(l))}<small>${esc([l.coats+' coat'+(l.coats>1?'s':''),l.method,l.area,l.dip?l.dip+' s dip':''].filter(Boolean).join(' · '))}</small>${l.note?`<small>${esc(l.note)}</small>`:''}</div></div>`).join('')}</div>`:'<p class="hint">None logged yet.</p>'}</div>
-   <div class="card"><h3>Measurements</h3>${o.length?`<table><thead><tr><th>Stage</th><th>Date</th><th class="n">Weight</th><th class="n">W × L × H</th></tr></thead><tbody>${o.map(s=>{const e=p.log[s]||{};const fz=firingTxt(e.firing);return `<tr><td>${esc(s)}${e.location?`<br><span class="hint">${esc(e.location)}</span>`:''}${fz?`<br><span class="hint">${esc(fz)}</span>`:''}</td><td>${esc(fmtDate(e.date))}</td><td class="n">${fw(num(e.weight))}</td><td class="n">${esc(dimTxt(e)||'—')}</td></tr>`}).join('')}</tbody></table>
+   <div class="card"><h3>Decoration layers</h3>${tileArt(p.layers)}${p.layers.length?`<div class="llist">${p.layers.map((l,i)=>`<div class="litem"><span class="sw" style="background:${isHex(l.color)?l.color:'#999'}"></span><div><b>${i+1}. ${esc(l.name||KC[l.kind][1])}</b> <span class="hint">${esc(KC[l.kind][1])}</span>${sdBadge(studioGlaze(l))}<small>${esc([l.coats+' coat'+(l.coats>1?'s':''),l.method,l.area,l.dip?l.dip+' s dip':''].filter(Boolean).join(' · '))}</small>${l.note?`<small>${esc(l.note)}</small>`:''}</div></div>`).join('')}</div>`:'<p class="hint">None logged yet.</p>'}</div>
+   <div class="card"><h3>Measurements</h3>${shrinkArt(p)}${o.length?`<table><thead><tr><th>Stage</th><th>Date</th><th class="n">Weight</th><th class="n">W × L × H</th></tr></thead><tbody>${o.map(s=>{const e=p.log[s]||{};const fz=firingTxt(e.firing);return `<tr><td>${esc(s)}${e.location?`<br><span class="hint">${esc(e.location)}</span>`:''}${fz?`<br><span class="hint">${esc(fz)}</span>`:''}</td><td>${esc(fmtDate(e.date))}</td><td class="n">${fw(num(e.weight))}</td><td class="n">${esc(dimTxt(e)||'—')}</td></tr>`}).join('')}</tbody></table>
      ${sh!=null||ls!=null?`<p class="hint">${sh!=null?'Shrinkage so far: <b>'+sh.toFixed(1)+'%</b>. ':''}${ls!=null?'Weight lost: <b>'+ls.toFixed(1)+'%</b>.':''}</p>`:''}`:'<p class="hint">No measurements yet.</p>'}</div>
    ${firings.length?`<div class="card"><h3>Firings</h3>${firings.map(f=>`<div>${esc(fmtDate(f.date))} · <b>${esc(f.type)}</b>${f.cone?' · Cone '+esc(f.cone):''}${f.temp?' · '+esc(f.temp):''}${f.kiln?' · '+esc(f.kiln):''}</div>`).join('')}</div>`:''}
    ${designCard(p)}${p.notes?`<div class="card"><h3>Notes</h3><div style="white-space:pre-wrap">${esc(p.notes)}</div></div>`:''}
@@ -1417,7 +1453,7 @@ const A={
   advsave:async id=>{const p=S.pieces.find(x=>x.id===id);if(!p)return;const n=clone(p),to=$('#av_s').value,loc=$('#av_l').value.trim();
     n.stage=to;n.log[to]={...(n.log[to]||{}),date:$('#av_d').value||today(),location:loc,weight:inW($('#av_w').value),h:inL($('#av_h').value),w:inL($('#av_x').value)};
     if(loc){n.location=loc;if(!lib('location').some(x=>x.name.toLowerCase()===loc.toLowerCase())){const s=clone(S.settings);s.lib.location.push({id:uid(),name:loc});try{await putSettings(s)}catch(e){}}}
-    n.updated=Date.now();try{await putPiece(n);closeModal();toast('Moved to '+to);render()}catch(e){saveErr(e)}},
+    n.updated=Date.now();try{await putPiece(n);closeModal();toast('Moved to '+to);render();fireArt(p,p.stage,to)}catch(e){saveErr(e)}},
   qastage:async id=>{const p=S.pieces.find(x=>x.id===id);const to=$('#qaStage').value;if(!p||p.stage===to)return closeModal();const n=clone(p);n.stage=to;n.log[to]={...(n.log[to]||{}),date:(n.log[to]&&n.log[to].date)||today()};try{await putPiece(n);closeModal();render()}catch(e){saveErr(e)}},
   archive:async id=>{const p=S.pieces.find(x=>x.id===id);if(!p)return;const n=clone(p);n.status=p.status==='Archived'?'Not for sale':'Archived';try{await putPiece(n);closeModal();toast(n.status==='Archived'?'Archived':'Back in progress');render()}catch(e){saveErr(e)}},
   dup:id=>{const p=S.pieces.find(x=>x.id===id);modal(`<h3>Duplicate ${esc(p.title)}</h3><p class="hint">Copies keep the clay, form, stage and layers, without photos. Handy for a set of mugs.</p><label>Number of copies<input type="number" id="dupN" min="1" max="20" value="1"></label><div class="mact"><button class="btn" data-act="closemodal">Cancel</button><button class="btn pri" data-act="dupgo" data-id="${esc(id)}">Duplicate</button></div>`)},
