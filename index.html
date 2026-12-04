@@ -1032,7 +1032,7 @@ function designCard(p){const d=p.design;if(!d||!d.params)return '';const q=d.par
     <div style="display:flex;gap:8px;flex-wrap:wrap;margin-top:12px"><a class="btn pri" href="designer.html?from=${id}" style="text-decoration:none" data-tip="Opens this exact form in the Vase Designer. Change it there and save it back to this piece.">Open in designer</a><a class="btn" href="designer.html?from=${id}&amp;print=1" style="text-decoration:none" data-tip="Prints this form's cardboard templates on A4, at real wet size.">Print templates</a></div></div>`}
 
 /* ---------- Glazes tab ---------- */
-const APP_URL='https://tinyurl.com/Pottery-log';
+const APP_URL='https://tinyurl.com/keramianaplo';
 const SHARE_IC='<svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M12 3v12M7.5 7.5 12 3l4.5 4.5"/><path d="M5 12v6.5A2.5 2.5 0 0 0 7.5 21h9a2.5 2.5 0 0 0 2.5-2.5V12"/></svg>';
 let gzKind=lsGet('gzKind','glaze');if(!KC[gzKind])gzKind='glaze';
 function gzItems(k){const used=S.pieces.flatMap(p=>p.layers.filter(l=>l.kind===k&&l.name));
@@ -1486,7 +1486,7 @@ const A={
   back:()=>{page=page&&page.from||null;stEdit=false;render();window.scrollTo(0,0)},
   newpiece:()=>openEditor(null),
   shareapp:()=>modal(`<h3>Share Kerámia Napló</h3><p class="hint">Scan the code with a phone camera, or send the link.</p>
-    <img src="share-qr.svg" alt="QR code for tinyurl.com/Pottery-log" class="qr-img" width="240" height="240">
+    <img src="share-qr.svg" alt="QR code for tinyurl.com/keramianaplo" class="qr-img" width="240" height="240">
     <p class="qr-url" data-noi18n>${esc(APP_URL.replace(/^https:\/\//,''))}</p>
     <div class="mact"><button class="btn" data-act="closemodal">Close</button><button class="btn" data-act="copyapp">Copy link</button>${navigator.share?'<button class="btn pri" data-act="sendapp">Share…</button>':''}</div>`),
   copyapp:async()=>{try{await navigator.clipboard.writeText(APP_URL);toast('Link copied')}catch(e){toast(APP_URL)}},
