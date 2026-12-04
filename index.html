@@ -549,6 +549,13 @@ body:has(.pk-fire) .toast{z-index:9600}
 /* Hairline ware shelf (hairline.js): login and empty states. Line colours from the palette; the chosen pot takes the accent */
 .hl-shelf{width:min(100%,360px);margin:calc(-1 * var(--s6)) 0 0 calc(-1 * var(--s2));--hl-plate:var(--dom);--hl-edge:color-mix(in oklab,var(--ink) 72%,var(--dom));--hl-mid:color-mix(in oklab,var(--ink) 45%,var(--dom));--hl-lo:color-mix(in oklab,var(--ink) 24%,var(--dom));--hl-hi:var(--acc);--hairline-stroke:1.1}
 .empty .hl-shelf{width:min(100%,300px)}
+/* Topographic lines (hairline.js: topo; port of 21st.dev Topographic Lines): login and studio Home. Transparent canvas over the existing ground, lines in the ink colour */
+.hl-topo{position:fixed;inset:0;width:100%;height:100%;z-index:-1;pointer-events:none;color:var(--ink);--topo-minor:.18;--topo-major:.4}
+/* Tilt + glare (hairline.js: tilt; port of 21st.dev Tilt Card) on glaze and piece cards: mouse and trackpad only */
+.gz-card.tilting,.prow.tilting{transform:perspective(1000px) rotateX(var(--rx,0deg)) rotateY(var(--ry,0deg)) scale(var(--press,1));transition:none}
+.prow.tilting:active{--press:.98}
+.gz-card::after,.prow::after{content:"";position:absolute;inset:0;border-radius:inherit;pointer-events:none;background:radial-gradient(circle at var(--gx,50%) var(--gy,50%),#fff,transparent 50%);opacity:0;transition:opacity .2s}
+.gz-card.tilting::after,.prow.tilting::after{opacity:.15}
 .hl-read{position:absolute;left:var(--s2);bottom:var(--s1);font:600 13px/1 var(--f-label);text-transform:uppercase;letter-spacing:.12em;color:var(--mute);pointer-events:none}
 /* type scale: collapse leftovers onto the four tokens (plan 001) */
 .st-bar,.pvtop,.pvb,.sd-badge span,.qr-url,.tour-skip,.sd-wait span,.gz-up{font-size:var(--t-body)}
@@ -569,7 +576,7 @@ input[type=search],.pvstage img{border-radius:var(--r1)}
 <script src="hairline.js" defer></script>
 </head>
 <body>
-<div class="auth" id="auth" role="dialog" aria-labelledby="authTitle"><div class="box" id="authBox"></div></div>
+<div class="auth" id="auth" role="dialog" aria-labelledby="authTitle"><canvas class="hl-topo"></canvas><div class="box" id="authBox"></div></div>
 <main id="main"></main>
 
 <div class="bulkbar" id="bulkbar" hidden>
@@ -930,7 +937,9 @@ const isFiring=to=>/bisq/i.test(to)||to===stages()[stages().length-1];
 const fireArt=(p,from,to)=>{try{if(window.PLArt&&isFiring(to))PLArt.fire({f:p.form||'',l:p.layers.map(l=>l.color)},from,to)}catch(e){}};
 function shrinkArt(p){const m=ordered(p).map(s=>({s,h:num(p.log[s]&&p.log[s].h)})).filter(x=>x.h!=null&&x.h>0).map(x=>({s:x.s,h:DU()?+(x.h/2.54).toFixed(2):x.h}));
   return m.length<2?'':`<div class="pk-shrink" data-pk="${esc(JSON.stringify({f:p.form||'',l:p.layers.map(l=>l.color),m,u:lu()}))}"></div><p class="hint">Drag across the pot to walk it through its stages.</p>`}
-const tileArt=L=>L.length?`<div class="pk-tile" data-pk="${esc(JSON.stringify({l:L.map(l=>({c:isHex(l.color)?l.color:'#999',n:l.coats||1,t:l.name||''}))}))}"></div>`:'';
+// a layer linked to a studio glaze shows that glaze's first photo on the drawn tile (p), its colour as the fallback
+const tilePhoto=l=>{const g=studioGlaze(l),ph=g&&(g.data.photos||[]).find(x=>safeSrc(x.src));return ph?safeSrc(ph.src):undefined};
+const tileArt=L=>L.length?`<div class="pk-tile" data-pk="${esc(JSON.stringify({l:L.map(l=>({c:isHex(l.color)?l.color:'#999',n:l.coats||1,t:l.name||'',p:tilePhoto(l)}))}))}"></div>`:'';
 function shelvesArt(){const y=new Date().getFullYear(),ps=S.pieces.filter(p=>p.status!=='Archived'&&new Date(p.created).getFullYear()===y);if(!ps.length)return '';
   const mn=[...Array(12)].map((_,i)=>new Date(y,i,1).toLocaleDateString(LANG==='hu'?'hu-HU':undefined,{month:'short'}));
   const d={mn,p:ps.sort((a,b)=>a.created-b.created).map(p=>({id:p.id,t:p.title,f:p.form||'',s:p.stage,st:tw(p.stage),l:p.layers.map(l=>l.color),m:new Date(p.created).getMonth()}))};
@@ -1815,7 +1824,7 @@ function sdHome(){const it=sdHomeItem(),h=it?it.data:null,own=sdOwner(),rules=SD
   const ph=h?h.photos.filter(p=>safeSrc(p.src)):[];
   const empty=!h||!(h.welcome||h.quick.length||h.prices.length||h.groups.length);
   if(empty)return `<div class="empty"><p>${own?'Write a welcome note, add the studio’s links (firing sheet, timetable) and the clay prices. Everyone in the studio sees this page first.':'The owner hasn’t set up the studio’s home page yet.'}</p>${own?`<button class="btn pri" data-act="sdhome">Set up the home page</button><button class="btn" data-act="sdimport">Import from Notion</button>`:''}</div>`;
-  return `<div class="sd-home" style="padding:16px 16px 0;display:grid;gap:16px">
+  return `<div class="sd-home" style="padding:16px 16px 0;display:grid;gap:16px"><canvas class="hl-topo"></canvas>
    ${h.welcome||ph.length?`<div class="sd-hhead">${h.welcome?`<div class="panel"><div style="white-space:pre-wrap" data-noi18n>${linkify(h.welcome)}</div></div>`:''}
      ${ph.length?`<div class="sd-hph">${ph.map((p,i)=>`<button data-act="sdhomeview" data-id="${i}"><img src="${esc(safeSrc(p.src))}" alt="Photo ${i+1}"></button>`).join('')}</div>`:''}</div>`:''}
    ${h.quick.length?`<div><h2 class="gh" style="padding:8px 0">Studio links</h2><div class="group" style="margin:0">${h.quick.map(linkRow).join('')}</div></div>`:''}

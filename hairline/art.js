@@ -176,6 +176,18 @@
     const foot = rings(-20, -14, 20, 14, 4, 1.2);
     put(solid(mk('g', {}, svg)), prism(P, facing(C), foot[0], foot[1], -6, 0));
     const g = mk('g', {}, svg), sil = mk('path', { class: 'sil' }, g), faces = mk('g', {}, g), holeEl = mk('path', { class: 'lo pk-hole' }, g);
+    // one face per layer (plus the bare clay); a layer linked to a studio glaze with a photo (l.p)
+    // shows that photo, clipped to its face and squeezed as the tile turns; the colour stays under it
+    const defs = mk('defs', {}, svg), uid = 'pkt' + Math.random().toString(36).slice(2, 7), facePaths = [], pics = [];
+    for (let i = 0; i <= LAYERS.length; i++) {
+      facePaths.push(mk('path', {}, faces));
+      const l = LAYERS[i - 1];
+      if (l && l.p) {
+        const id = uid + i, clip = mk('path', {}, mk('clipPath', { id }, defs));
+        const img = mk('image', { href: l.p, preserveAspectRatio: 'none', 'clip-path': 'url(#' + id + ')', class: 'pk-photo' }, faces);
+        pics[i] = { clip, img };
+      }
+    }
     const depth = (i) => 0.8 - i * (0.36 / Math.max(1, LAYERS.length - 1 || 1));
     const phi = spring(-26);
     let last = '';
@@ -189,8 +201,15 @@
       const list = [{ pg: outline, y: T / 2, fill: 'var(--pk-clay)', cls: 'sil' }];
       let cum = T / 2;
       LAYERS.forEach((l, i) => { cum += (l.n || 1) * COAT; list.push({ pg: above(outline, TH * (1 - depth(i))), y: cum, fill: l.c, cls: 'lo' }); });
-      while (faces.childNodes.length < list.length) mk('path', {}, faces);
-      list.forEach((it, i) => { const p = faces.childNodes[i]; p.setAttribute('d', poly(it.pg.map(([u, z]) => at(u, side * it.y, z)))); p.setAttribute('class', it.cls); p.style.fill = it.fill; });
+      list.forEach((it, i) => {
+        const pts = it.pg.map(([u, z]) => at(u, side * it.y, z)), d = poly(pts), p = facePaths[i];
+        p.setAttribute('d', d); p.setAttribute('class', it.cls); p.style.fill = it.fill;
+        const pic = pics[i]; if (!pic) return;
+        pic.clip.setAttribute('d', d);
+        const xs = pts.map((q) => q[0]), ys = pts.map((q) => q[1]), x0 = Math.min(...xs), y0 = Math.min(...ys);
+        pic.img.setAttribute('x', x0); pic.img.setAttribute('y', y0);
+        pic.img.setAttribute('width', Math.max(0.1, Math.max(...xs) - x0)); pic.img.setAttribute('height', Math.max(0.1, Math.max(...ys) - y0));
+      });
       holeEl.setAttribute('d', poly(hole.map(([u, z]) => at(u, side * cum, z))));
     };
     const B = register(el, (dt) => { const m = stepS(phi, dt); draw(); return m; });

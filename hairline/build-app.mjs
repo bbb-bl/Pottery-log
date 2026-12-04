@@ -10,6 +10,8 @@ const kernel = fs.readFileSync(path.join(here, 'kernel.js'), 'utf8');
 const figure = fs.readFileSync(path.join(here, 'shelf.js'), 'utf8');
 const potkit = fs.readFileSync(path.join(here, 'potkit.js'), 'utf8');
 const art = fs.readFileSync(path.join(here, 'art.js'), 'utf8');
+const topo = fs.readFileSync(path.join(here, 'topo.js'), 'utf8');
+const tilt = fs.readFileSync(path.join(here, 'tilt.js'), 'utf8');
 
 const host = `
 /* Pottery Log host: mounts the shelf into every .hl-shelf, and tears down the ones the app has re-rendered away. */
@@ -42,7 +44,7 @@ const host = `
 })();
 `;
 
-const out = `/* hairline.js — built by hairline/build-app.mjs from the Hairline kernel, hairline/shelf.js, potkit.js and art.js. Don't edit by hand.
+const out = `/* hairline.js — built by hairline/build-app.mjs from the Hairline kernel, hairline/shelf.js, potkit.js, art.js, topo.js and tilt.js. Don't edit by hand.
  * Hairline kernel: https://github.com/lucasmarkes/hairline, MIT © Lucas Marques. */
 ${kernel}
 (() => {
@@ -51,6 +53,8 @@ ${figure}
 })();
 ${host}
 ${potkit}
-${art}`;
+${art}
+${topo}
+${tilt}`;
 fs.writeFileSync(path.join(here, '../hairline.js'), out);
 console.log('wrote hairline.js', out.length, 'bytes');

@@ -1,4 +1,4 @@
-/* hairline.js — built by hairline/build-app.mjs from the Hairline kernel, hairline/shelf.js, potkit.js and art.js. Don't edit by hand.
+/* hairline.js — built by hairline/build-app.mjs from the Hairline kernel, hairline/shelf.js, potkit.js, art.js, topo.js and tilt.js. Don't edit by hand.
  * Hairline kernel: https://github.com/lucasmarkes/hairline, MIT © Lucas Marques. */
 /* Hairline kernel, vendored from https://github.com/lucasmarkes/hairline, MIT © Lucas Marques. */
 /* hairline kernel sha256:346b48bdef2cdfafd5343eba01494255cf75f9c078e6fcd1aafc62bab62980a1 */
@@ -1218,6 +1218,18 @@ hairline({
     const foot = rings(-20, -14, 20, 14, 4, 1.2);
     put(solid(mk('g', {}, svg)), prism(P, facing(C), foot[0], foot[1], -6, 0));
     const g = mk('g', {}, svg), sil = mk('path', { class: 'sil' }, g), faces = mk('g', {}, g), holeEl = mk('path', { class: 'lo pk-hole' }, g);
+    // one face per layer (plus the bare clay); a layer linked to a studio glaze with a photo (l.p)
+    // shows that photo, clipped to its face and squeezed as the tile turns; the colour stays under it
+    const defs = mk('defs', {}, svg), uid = 'pkt' + Math.random().toString(36).slice(2, 7), facePaths = [], pics = [];
+    for (let i = 0; i <= LAYERS.length; i++) {
+      facePaths.push(mk('path', {}, faces));
+      const l = LAYERS[i - 1];
+      if (l && l.p) {
+        const id = uid + i, clip = mk('path', {}, mk('clipPath', { id }, defs));
+        const img = mk('image', { href: l.p, preserveAspectRatio: 'none', 'clip-path': 'url(#' + id + ')', class: 'pk-photo' }, faces);
+        pics[i] = { clip, img };
+      }
+    }
     const depth = (i) => 0.8 - i * (0.36 / Math.max(1, LAYERS.length - 1 || 1));
     const phi = spring(-26);
     let last = '';
@@ -1231,8 +1243,15 @@ hairline({
       const list = [{ pg: outline, y: T / 2, fill: 'var(--pk-clay)', cls: 'sil' }];
       let cum = T / 2;
       LAYERS.forEach((l, i) => { cum += (l.n || 1) * COAT; list.push({ pg: above(outline, TH * (1 - depth(i))), y: cum, fill: l.c, cls: 'lo' }); });
-      while (faces.childNodes.length < list.length) mk('path', {}, faces);
-      list.forEach((it, i) => { const p = faces.childNodes[i]; p.setAttribute('d', poly(it.pg.map(([u, z]) => at(u, side * it.y, z)))); p.setAttribute('class', it.cls); p.style.fill = it.fill; });
+      list.forEach((it, i) => {
+        const pts = it.pg.map(([u, z]) => at(u, side * it.y, z)), d = poly(pts), p = facePaths[i];
+        p.setAttribute('d', d); p.setAttribute('class', it.cls); p.style.fill = it.fill;
+        const pic = pics[i]; if (!pic) return;
+        pic.clip.setAttribute('d', d);
+        const xs = pts.map((q) => q[0]), ys = pts.map((q) => q[1]), x0 = Math.min(...xs), y0 = Math.min(...ys);
+        pic.img.setAttribute('x', x0); pic.img.setAttribute('y', y0);
+        pic.img.setAttribute('width', Math.max(0.1, Math.max(...xs) - x0)); pic.img.setAttribute('height', Math.max(0.1, Math.max(...ys) - y0));
+      });
       holeEl.setAttribute('d', poly(hole.map(([u, z]) => at(u, side * cum, z))));
     };
     const B = register(el, (dt) => { const m = stepS(phi, dt); draw(); return m; });
@@ -1347,4 +1366,202 @@ hairline({
   new MutationObserver(() => { if (!queued) { queued = true; requestAnimationFrame(() => { queued = false; sweep(); }); } }).observe(document.body, { childList: true, subtree: true });
   sweep();
   window.PLArt = { fire };
+})();
+
+/* Topographic lines: a slowly breathing contour map behind the login screen and the studio Home page.
+ * Ported to plain JS from "Topographic Lines", PrequelUI Animate, MIT, https://prequeluianimate.terravidhal.me
+ * (https://21st.dev/@infiniterraetincelle/components/topographic-lines).
+ * Changes: no background of its own (the canvas is transparent, so the app's clay ground shows through),
+ * lines take the ink colour, one shared clock so a re-rendered page carries on where it was,
+ * a still first frame (motion starts after a beat), and pointer events read from the window.
+ * Mounts into every canvas.hl-topo; tears down the ones the app has re-rendered away. */
+(() => {
+  const CELL = 15, LEVELS = 13, SCALE = 170, FRAME = 33, START = 1200;
+  const still = matchMedia('(prefers-reduced-motion: reduce)');
+  const dark = matchMedia('(prefers-color-scheme: dark)');
+  const live = [];
+  const ptr = { x: 0, y: 0, sx: 0, sy: 0, raise: 0, target: 0, placed: false };
+  let ripples = [], clock = 0, frame = 0, last = 0, wait = 0, ready = false;
+
+  // marching squares: the segment(s) of one contour level through one cell
+  function contour(path, x, y, size, a, b, c, d, level) {
+    const at = (from, to) => (from === to ? 0.5 : (level - from) / (to - from));
+    const line = (p, q) => { path.moveTo(p[0], p[1]); path.lineTo(q[0], q[1]); };
+    const top = () => [x + at(a, b) * size, y], right = () => [x + size, y + at(b, c) * size];
+    const bottom = () => [x + at(d, c) * size, y + size], left = () => [x, y + at(a, d) * size];
+    const code = (a > level ? 8 : 0) | (b > level ? 4 : 0) | (c > level ? 2 : 0) | (d > level ? 1 : 0);
+    switch (code) {
+      case 0: case 15: return;
+      case 1: case 14: return line(left(), bottom());
+      case 2: case 13: return line(bottom(), right());
+      case 3: case 12: return line(left(), right());
+      case 4: case 11: return line(top(), right());
+      case 6: case 9: return line(top(), bottom());
+      case 7: case 8: return line(left(), top());
+      default:
+        if ((code === 5) === (a + b + c + d) / 4 > level) { line(left(), top()); line(bottom(), right()); }
+        else { line(left(), bottom()); line(top(), right()); }
+    }
+  }
+
+  function draw(t) {
+    const tz = t * 0.00008;
+    for (const v of live) {
+      const { cv } = v, w = cv.clientWidth, h = cv.clientHeight;
+      if (w < 2 || h < 2) continue;
+      const dpr = Math.max(1, Math.min(devicePixelRatio || 1, 2));
+      if (cv.width !== Math.round(w * dpr) || cv.height !== Math.round(h * dpr)) { cv.width = Math.round(w * dpr); cv.height = Math.round(h * dpr); }
+      const ctx = cv.getContext('2d'); if (!ctx) continue;
+      const cols = Math.ceil(w / CELL) + 1, rows = Math.ceil(h / CELL) + 1, field = new Float32Array(cols * rows);
+      const reach = Math.hypot(w, h) * 0.8;
+      for (let r = 0; r < rows; r++) for (let c = 0; c < cols; c++) {
+        const x = c * CELL, y = r * CELL, nx = x / SCALE, ny = y / SCALE;
+        let val = (Math.sin(nx * 1.7 + tz) * 0.55 + Math.sin(ny * 2.1 - tz * 0.8) * 0.45 +
+          Math.sin((nx + ny) * 1.15 + tz * 0.55) * 0.3 + Math.sin(nx * 3.1 - ny * 2.3 + tz * 1.3) * 0.18) / 1.48;
+        if (ptr.raise > 0.001) val += ptr.raise * 0.95 * Math.exp(-Math.hypot(x - ptr.sx, y - ptr.sy) / 105);
+        for (const rp of ripples) {
+          const pr = Math.min(1, Math.max(0, (t - rp.start) / 2600)); if (pr >= 1) continue;
+          const dd = Math.hypot(x - rp.x, y - rp.y) - pr * reach;
+          val += 0.72 * (1 - pr) * Math.cos((dd / 58) * 1.8) * Math.exp(-(dd * dd) / (2 * 58 * 58));
+        }
+        field[r * cols + c] = val;
+      }
+      ctx.setTransform(dpr, 0, 0, dpr, 0, 0);
+      ctx.clearRect(0, 0, w, h);
+      const step = 1.8 / LEVELS, minor = new Path2D(), major = new Path2D();
+      for (let li = -LEVELS; li <= LEVELS; li++) {
+        const level = li * step, path = li % 5 === 0 ? major : minor;
+        for (let r = 0; r < rows - 1; r++) for (let c = 0; c < cols - 1; c++) {
+          const a = field[r * cols + c], b = field[r * cols + c + 1], cc = field[(r + 1) * cols + c + 1], d = field[(r + 1) * cols + c];
+          if (level < Math.min(a, b, cc, d) || level > Math.max(a, b, cc, d)) continue;
+          contour(path, c * CELL, r * CELL, CELL, a, b, cc, d, level);
+        }
+      }
+      ctx.strokeStyle = v.color; ctx.lineCap = 'round'; ctx.lineJoin = 'round';
+      ctx.globalAlpha = v.minor; ctx.lineWidth = 1; ctx.stroke(minor);
+      ctx.globalAlpha = v.major; ctx.lineWidth = 1.4; ctx.stroke(major);
+      ctx.globalAlpha = 1;
+    }
+  }
+
+  // colours and strengths come from CSS (color, --topo-minor, --topo-major); read on mount and on a theme change, not per frame
+  function readStyle(v) {
+    const cs = getComputedStyle(v.cv);
+    v.color = cs.color || '#2a1d16';
+    v.minor = parseFloat(cs.getPropertyValue('--topo-minor')) || 0.2;
+    v.major = parseFloat(cs.getPropertyValue('--topo-major')) || 0.45;
+  }
+
+  const shown = () => live.some((v) => v.cv.clientWidth > 1);
+  const playing = () => ready && !still.matches && !document.hidden && shown();
+  function tick(now) {
+    frame = 0;
+    if (!playing()) return;
+    const dt = Math.min(64, now - last); last = now; wait += dt;
+    if (wait >= FRAME) {
+      clock += wait; wait = 0;
+      ptr.sx += (ptr.x - ptr.sx) * 0.14; ptr.sy += (ptr.y - ptr.sy) * 0.14;
+      ptr.raise += (ptr.target - ptr.raise) * 0.09;
+      ripples = ripples.filter((r) => clock - r.start < 2700);
+      draw(clock);
+    }
+    frame = requestAnimationFrame(tick);
+  }
+  function play() { if (!frame && playing()) { last = performance.now(); frame = requestAnimationFrame(tick); } }
+
+  function mount(cv) {
+    cv.setAttribute('data-topo', '1'); cv.setAttribute('aria-hidden', 'true');
+    const v = { cv }; readStyle(v); live.push(v);
+    v.ro = new ResizeObserver(() => { if (!frame) draw(clock); play(); });
+    v.ro.observe(cv);
+  }
+  function sweep() {
+    for (let i = live.length - 1; i >= 0; i--) if (!live[i].cv.isConnected) { live[i].ro.disconnect(); live.splice(i, 1); }
+    const fresh = document.querySelectorAll('canvas.hl-topo:not([data-topo])');
+    fresh.forEach(mount);
+    if (fresh.length) { draw(clock); play(); }
+  }
+
+  addEventListener('pointermove', (e) => {
+    if (!live.length || still.matches) return;
+    if (!ptr.placed) { ptr.sx = e.clientX; ptr.sy = e.clientY; ptr.placed = true; }
+    ptr.x = e.clientX; ptr.y = e.clientY; ptr.target = 1;
+    if (!ready) { ready = true; play(); }
+  }, { passive: true });
+  document.addEventListener('pointerleave', () => { ptr.target = 0; });
+  addEventListener('pointerup', (e) => { if (e.pointerType !== 'mouse') ptr.target = 0; }, { passive: true });
+  // a tap on bare ground sends a ripple; taps on fields, buttons and links don't
+  addEventListener('pointerdown', (e) => {
+    if (!live.length || still.matches || !shown()) return;
+    if (e.target.closest && e.target.closest('input,button,a,label,select,textarea,[data-act],.panel,.card')) return;
+    ripples = [...ripples.slice(-3), { x: e.clientX, y: e.clientY, start: clock }];
+    ready = true; play();
+  }, { passive: true });
+  document.addEventListener('visibilitychange', play);
+  const restyle = () => { live.forEach(readStyle); draw(clock); };
+  dark.addEventListener('change', restyle);
+  still.addEventListener('change', () => { draw(clock); play(); });
+
+  let queued = false;
+  new MutationObserver(() => { if (!queued) { queued = true; requestAnimationFrame(() => { queued = false; sweep(); }); } })
+    .observe(document.body, { childList: true, subtree: true });
+  setTimeout(() => { ready = true; play(); }, START);
+  sweep();
+})();
+
+/* Tilt card: glaze cards and piece photo cards lean toward the pointer, with a soft glare that follows it.
+ * Ported to plain JS from "Tilt Card", karaui.kamisama-v0.my.id/components/motion/tilt-card
+ * (https://21st.dev/@my/components/tilt-card). Same spring (stiffness 200, damping 15, mass 0.3) and 12° tilt.
+ * Like the original it only runs with a real hover (mouse or trackpad) and without reduced motion:
+ * on a phone the cards stay flat. One delegated listener, because the app re-renders cards as HTML strings.
+ * The CSS reads --rx, --ry (tilt) and --gx, --gy (glare centre) while a card has .tilting. */
+(() => {
+  const SEL = '.gz-card, .prow', MAX = 12, K = 200, D = 15, M = 0.3;
+  const fine = matchMedia('(hover: hover) and (pointer: fine)');
+  const still = matchMedia('(prefers-reduced-motion: reduce)');
+  const cards = new Map();
+  let hover = null, raf = 0, last = 0;
+
+  const state = (el) => {
+    let s = cards.get(el);
+    if (!s) { s = { x: 0, y: 0, vx: 0, vy: 0, tx: 0, ty: 0 }; cards.set(el, s); el.classList.add('tilting'); }
+    return s;
+  };
+  function step(now) {
+    const dt = Math.min(0.032, (now - last) / 1000); last = now;
+    for (const [el, s] of cards) {
+      if (!el.isConnected) { cards.delete(el); continue; }
+      // semi-implicit Euler, in two halves so the stiff spring stays stable on slow frames
+      for (let i = 0; i < 2; i++) {
+        const h = dt / 2;
+        s.vx += ((K * (s.tx - s.x) - D * s.vx) / M) * h; s.x += s.vx * h;
+        s.vy += ((K * (s.ty - s.y) - D * s.vy) / M) * h; s.y += s.vy * h;
+      }
+      el.style.setProperty('--rx', s.x.toFixed(2) + 'deg');
+      el.style.setProperty('--ry', s.y.toFixed(2) + 'deg');
+      if (el !== hover && Math.abs(s.x) + Math.abs(s.y) + Math.abs(s.vx) + Math.abs(s.vy) < 0.02) {
+        cards.delete(el); el.classList.remove('tilting');
+        for (const p of ['--rx', '--ry', '--gx', '--gy']) el.style.removeProperty(p);
+      }
+    }
+    raf = cards.size ? requestAnimationFrame(step) : 0;
+  }
+  const run = () => { if (!raf) { last = performance.now(); raf = requestAnimationFrame(step); } };
+  const release = () => { if (hover && cards.has(hover)) { const s = cards.get(hover); s.tx = 0; s.ty = 0; } hover = null; run(); };
+
+  document.addEventListener('pointermove', (e) => {
+    if (e.pointerType !== 'mouse' || !fine.matches || still.matches) return;
+    const el = e.target.closest && e.target.closest(SEL);
+    if (el !== hover) release();
+    if (!el) return;
+    hover = el;
+    const r = el.getBoundingClientRect(), px = (e.clientX - r.left) / r.width, py = (e.clientY - r.top) / r.height;
+    const s = state(el);
+    s.ty = (px - 0.5) * MAX; s.tx = (0.5 - py) * MAX;
+    el.style.setProperty('--gx', (px * 100).toFixed(1) + '%');
+    el.style.setProperty('--gy', (py * 100).toFixed(1) + '%');
+    run();
+  }, { passive: true });
+  document.addEventListener('pointerleave', release);
+  addEventListener('blur', release);
 })();
