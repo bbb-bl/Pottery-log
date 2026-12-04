@@ -572,6 +572,32 @@ input[type=search],.pvstage img{border-radius:var(--r1)}
 .adm-st.approved{background:color-mix(in oklab,var(--ok) 22%,var(--card))}
 /* tooltips in the body face (plan 004) */
 .tipbox{font:600 13px/1.4 var(--f-body)}
+/* UX round (2026-12-04): four tabs, search field, placeholders, quick chips, move all, offline bar */
+.tabbar{grid-template-columns:repeat(4,1fr)!important}
+.tab{font-size:13px}
+.sfield.sopen{width:100%;margin-top:var(--s2,16px);border:1px solid var(--glb);color:var(--mute);font:inherit;text-align:left;cursor:text}
+.sfield.sopen svg,.sfield svg{width:18px;height:18px;flex:none}
+.sback{border:0;background:none;color:var(--acc);font-size:26px;line-height:1;min-width:32px;min-height:44px;padding:0;margin-left:-4px}
+.prow.skel,.gz-card.skel .gz-tile{background:color-mix(in oklab,var(--ink) 7%,var(--dom))!important;animation:pl-skel 1.4s ease-in-out .3s infinite alternate}
+.gz-card.skel b,.gz-card.skel small{display:block;border-radius:6px;background:color-mix(in oklab,var(--ink) 6%,transparent);width:70%}
+.gz-card.skel small{width:45%}
+.gz-card.skel .gz-tile{aspect-ratio:1;border-radius:16px}
+@keyframes pl-skel{to{opacity:.5}}
+.gz-drawn{padding:16px 16px 0}
+.qchips{display:flex;flex-wrap:wrap;gap:8px;padding:8px 16px 12px}
+.qchips .fchip{min-height:36px;font-size:15px}
+.qchips .fchip .cnt{min-width:0;padding:0 8px;margin-left:4px;font-size:13px}
+details.more{margin-top:var(--s3,24px)}
+details.more>summary{list-style:none;display:flex;align-items:center;gap:8px;cursor:pointer}
+details.more>summary::-webkit-details-marker{display:none}
+details.more>summary::before{content:"";width:8px;height:8px;border-right:2px solid currentColor;border-bottom:2px solid currentColor;transform:rotate(-45deg);transition:transform .2s;margin-right:4px}
+details.more[open]>summary::before{transform:rotate(45deg)}
+.secmove{padding:4px 2px 8px}
+.secmove .pill{min-height:40px;font-size:15px}
+.pgear{position:relative}.pgear .tbadge{top:-4px;left:auto;right:-4px}
+.offbar{position:fixed;left:12px;right:12px;bottom:calc(80px + env(safe-area-inset-bottom));z-index:150;max-width:560px;margin:0 auto;padding:10px 16px;border-radius:16px;background:var(--ink);color:var(--dom);font-size:14px;line-height:1.35;text-align:center;pointer-events:none}
+body:has(.offbar:not([hidden])) .toast{bottom:calc(150px + env(safe-area-inset-bottom))}
+@media (prefers-reduced-motion:reduce){.prow.skel,.gz-card.skel .gz-tile{animation:none}}
 </style>
 <script src="hairline.js" defer></script>
 </head>
@@ -592,8 +618,6 @@ input[type=search],.pvstage img{border-radius:var(--r1)}
   <button class="tab" data-act="tab" data-id="glazes"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linejoin="round" aria-hidden="true"><path d="M12 3c3.2 4.2 6 7.2 6 11a6 6 0 0 1-12 0c0-3.8 2.8-6.8 6-11z"/></svg>Glazes</button>
   <button class="tab" data-act="tab" data-id="studio"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="8" cy="8" r="3"/><circle cx="16.5" cy="9" r="2.5"/><path d="M2.5 19c.6-3.3 2.8-5 5.5-5s4.9 1.7 5.5 5M14 14.3c.8-.5 1.6-.8 2.5-.8 2.3 0 4.1 1.5 4.6 4.5"/></svg>Studio</button>
   <button class="tab" data-act="tab" data-id="stats"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" aria-hidden="true"><path d="M5 20v-8M12 20V5M19 20v-5"/></svg>Stats</button>
-  <button class="tab" data-act="tab" data-id="search"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" aria-hidden="true"><circle cx="11" cy="11" r="6.5"/><path d="M16 16l4.5 4.5"/></svg>Search</button>
-  <button class="tab" data-act="tab" data-id="settings"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="12" cy="12" r="3"/><path d="M19.4 15a1.7 1.7 0 0 0 .3 1.8l.1.1a2 2 0 1 1-2.8 2.8l-.1-.1a1.7 1.7 0 0 0-1.8-.3 1.7 1.7 0 0 0-1 1.5V21a2 2 0 1 1-4 0v-.1a1.7 1.7 0 0 0-1.1-1.5 1.7 1.7 0 0 0-1.8.3l-.1.1a2 2 0 1 1-2.8-2.8l.1-.1a1.7 1.7 0 0 0 .3-1.8 1.7 1.7 0 0 0-1.5-1H3a2 2 0 1 1 0-4h.1a1.7 1.7 0 0 0 1.5-1.1 1.7 1.7 0 0 0-.3-1.8l-.1-.1a2 2 0 1 1 2.8-2.8l.1.1a1.7 1.7 0 0 0 1.8.3H9a1.7 1.7 0 0 0 1-1.5V3a2 2 0 1 1 4 0v.1a1.7 1.7 0 0 0 1 1.5 1.7 1.7 0 0 0 1.8-.3l.1-.1a2 2 0 1 1 2.8 2.8l-.1.1a1.7 1.7 0 0 0-.3 1.8V9a1.7 1.7 0 0 0 1.5 1H21a2 2 0 1 1 0 4h-.1a1.7 1.7 0 0 0-1.5 1z"/></svg>Settings</button>
 </nav>
 
 <section class="sheet" id="sheet" role="dialog" aria-modal="true" aria-labelledby="sheetTitle">
@@ -602,6 +626,7 @@ input[type=search],.pvstage img{border-radius:var(--r1)}
 </section>
 <div class="modal" id="modal"><div class="mbox" id="modalBody" role="dialog" aria-modal="true"></div></div>
 <div id="dls"></div>
+<div class="offbar" id="offbar" role="status" hidden><span>Offline. You can look through your log, but changes won’t save until you’re back online.</span></div>
 <div class="toast" id="toast" role="status"></div>
 
 <script>
@@ -612,6 +637,7 @@ input[type=search],.pvstage img{border-radius:var(--r1)}
 const LANG_KEY='pottery-log.lang';
 let LANG=(()=>{try{const v=localStorage.getItem(LANG_KEY);if(v==='hu'||v==='en')return v}catch(e){}return /^hu/i.test(navigator.language||'')?'hu':'en'})();
 const HU={
+'Search pieces':'Darabok keresése','Back to My Pieces':'Vissza a darabjaimhoz','‹ My Pieces':'‹ Darabjaim','More details':'További adatok','(optional)':'(nem kötelező)','Recent forms':'Gyakori formák','Clay bodies':'Agyagok','Move all to':'Mind áthelyezése ide:','Select all at once:':'Egyszerre kijelölés:','Offline. You can look through your log, but changes won’t save until you’re back online.':'Nincs internet. Átnézheted a naplódat, de a változások csak akkor mentődnek, ha újra online leszel.',
 'Drag across the pot to walk it through its stages.':'Húzd végig az ujjad az edényen, hogy végigjárd a szakaszain.','Tap a pot to open its piece':'Koppints egy edényre a darab megnyitásához',
 /* tabs, headings */
 'My Pieces':'Darabjaim','Search':'Keresés','Settings':'Beállítások','New':'Új','Edit':'Szerkesztés','Done':'Kész','Back':'Vissza','‹ Back':'‹ Vissza',
@@ -754,6 +780,7 @@ const HU={
 const tw=w=>HU[w]||w;
 const plural=(n,one,many)=>n+' '+(n==1?one:many);
 const HU_RX=[
+[/^(\d+) moved to (.+)$/,(m,n,a)=>n+' darab áthelyezve: '+trText(a)],
 [/^(\d+) on the shelves$/,(m,y)=>y+' a polcokon'],
 [/^Move to (.+)$/,(m,s)=>'Tovább: '+tw(s)],
  [/^(\d+) coats?$/,(m,n)=>n+' réteg'],
@@ -894,7 +921,9 @@ const lsSet=(k,v)=>{try{localStorage.setItem(LS+k,JSON.stringify(v));return true
 const lsDel=k=>{try{localStorage.removeItem(LS+k)}catch(e){}};
 
 let S={pieces:[],firings:[],settings:fixSettings(null)};
-let db=null,assets=null,cloud=false,statusTxt='Connecting…',userEmail='';
+let db=null,assets=null,cloud=false,statusTxt='Connecting…',userEmail='',booting=false;
+const SKEL_P='<div class="prow skel" aria-hidden="true"></div>',SKEL_G='<div class="gz-card skel" aria-hidden="true"><div class="gz-tile"></div><b>&nbsp;</b><small>&nbsp;</small></div>';
+const skelGrid=n=>`<div class="gz-grid">${SKEL_G.repeat(n)}</div>`;
 let view=lsGet('view','pieces');if(!['pieces','glazes','studio','stats','search','settings'].includes(view))view='pieces';
 let page=null,stEdit=false,pickKey=null;
 let q='',sortBy='new';
@@ -938,7 +967,7 @@ const fireArt=(p,from,to)=>{try{if(window.PLArt&&isFiring(to))PLArt.fire({f:p.fo
 function shrinkArt(p){const m=ordered(p).map(s=>({s,h:num(p.log[s]&&p.log[s].h)})).filter(x=>x.h!=null&&x.h>0).map(x=>({s:x.s,h:DU()?+(x.h/2.54).toFixed(2):x.h}));
   return m.length<2?'':`<div class="pk-shrink" data-pk="${esc(JSON.stringify({f:p.form||'',l:p.layers.map(l=>l.color),m,u:lu()}))}"></div><p class="hint">Drag across the pot to walk it through its stages.</p>`}
 // a layer linked to a studio glaze shows that glaze's first photo on the drawn tile (p), its colour as the fallback
-const tilePhoto=l=>{const g=studioGlaze(l),ph=g&&(g.data.photos||[]).find(x=>safeSrc(x.src));return ph?safeSrc(ph.src):undefined};
+const tilePhoto=l=>{if(l.pic)return l.pic;const g=studioGlaze(l),ph=g&&(g.data.photos||[]).find(x=>safeSrc(x.src));return ph?safeSrc(ph.src):undefined};
 const tileArt=L=>L.length?`<div class="pk-tile" data-pk="${esc(JSON.stringify({l:L.map(l=>({c:isHex(l.color)?l.color:'#999',n:l.coats||1,t:l.name||'',p:tilePhoto(l)}))}))}"></div>`:'';
 function shelvesArt(){const y=new Date().getFullYear(),ps=S.pieces.filter(p=>p.status!=='Archived'&&new Date(p.created).getFullYear()===y);if(!ps.length)return '';
   const mn=[...Array(12)].map((_,i)=>new Date(y,i,1).toLocaleDateString(LANG==='hu'?'hu-HU':undefined,{month:'short'}));
@@ -1018,7 +1047,7 @@ function vGlazePage(){
   const g=gzItems(page.c).find(x=>x.name===page.n)||{name:page.n,color:KC[page.c][2],n:0};const used=usage(page.c,g.name).sort(byNew);
   const it=g.it||{};const coats=used.map(p=>p.layers.filter(l=>l.kind===page.c&&l.name.toLowerCase()===g.name.toLowerCase()).reduce((a,l)=>a+(+l.coats||1),0));
   const avg=coats.length?(coats.reduce((a,b)=>a+b,0)/coats.length):null;
-  return nav(KC[page.c][1],`<button class="navb r" data-act="gzedit">Edit</button>`)+gzTile(g,true)+
+  return nav(KC[page.c][1],`<button class="navb r" data-act="gzedit">Edit</button>`)+(g.photo&&safeSrc(g.photo.src)?gzTile(g,true):`<div class="gz-drawn">${tileArt([{kind:page.c,name:g.name,color:g.color,coats:1}])}</div>`)+
    `<div class="lt" style="padding-top:16px"><h1 style="font-size:30px">${esc(g.name)}</h1></div>
    <div class="panel"><dl class="facts">${[['Kind',KC[page.c][1]],['Brand or recipe',it.brand],['Used on',g.n+' piece'+(g.n===1?'':'s')],['Average coats',avg!=null?avg.toFixed(1):'']].filter(x=>x[1]).map(([k,v])=>`<div><dt>${k}</dt><dd>${esc(v)}</dd></div>`).join('')}</dl>${it.notes?`<div style="white-space:pre-wrap">${esc(it.notes)}</div>`:''}</div>
    ${(()=>{const sg=studioGlaze({kind:page.c,name:g.name});if(!sg)return '';const ph=sg.data.photos.find(x=>safeSrc(x.src));
@@ -1058,7 +1087,7 @@ try{document.fonts&&document.fonts.ready.then(fitTitles);addEventListener('resiz
   addEventListener('DOMContentLoaded',()=>{const m=document.getElementById('main');if(m)new MutationObserver(()=>{cancelAnimationFrame(fitTitles.f);fitTitles.f=requestAnimationFrame(fitTitles)}).observe(m,{childList:true,subtree:true})})}catch(e){}
 function render(){
   const ae=document.activeElement,aid=ae&&ae.id,pos=ae&&ae.selectionStart;
-  $$('.tab').forEach(b=>b.setAttribute('aria-current',b.dataset.id===view?'page':'false'));
+  const tv=view==='search'||view==='settings'?'pieces':view;$$('.tab').forEach(b=>b.setAttribute('aria-current',b.dataset.id===tv?'page':'false'));updOff();
   $('#main').innerHTML=page?vPage():view==='pieces'?vPieces():view==='search'?vSearch():view==='glazes'?vGlazes():view==='studio'?vStudio():view==='stats'?vStats():vSettings();
   if(view==='studio')try{sdSeenNow()}catch(e){}
   $('#bulkbar').hidden=!(view==='pieces'&&!page&&selectMode);$('#bulkCount').textContent=sel.size+' selected';
@@ -1082,6 +1111,11 @@ function prow(p){
     <div class="meta">${[p.form,p.clay,w!=null?fw(w):'',p.location].filter(Boolean).map(x=>`<span>${esc(x)}</span>`).join('')}</div>${strip(p.layers)}</div>
    ${p.status!=='Not for sale'?`<span class="badge ${esc(p.status)}">${esc(p.status)}</span>`:''}${selectMode?'':CHEV}${selectMode||!nextStage(p)?'':`<button type="button" class="nx" data-act="nextstage" data-id="${esc(p.id)}" aria-label="Move ${esc(p.title)} to ${esc(nextStage(p))}"><span aria-hidden="true">→</span> ${esc(nextStage(p))}</button>`}</div>`}
 function nextStage(p){const st=stages(),ci=st.indexOf(p.stage);return ci>=0&&ci<st.length-1&&p.status!=='Archived'?st[ci+1]:null}
+async function moveSection(s){const st=stages(),to=st[st.indexOf(s)+1];if(!to)return;
+  const ps=S.pieces.filter(p=>p.stage===s&&p.status!=='Archived'),olds=ps.map(clone);let n=0;
+  for(const p of ps){const c=clone(p);c.stage=to;c.log[to]={...(c.log[to]||{}),date:(c.log[to]&&c.log[to].date)||today()};if(c.location&&!c.log[to].location)c.log[to].location=c.location;c.updated=Date.now();
+    try{await putPiece(c);n++}catch(e){saveErr(e);break}}
+  render();if(n)toastUndo(n+' moved to '+to,async()=>{for(const o of olds)try{await putPiece(o)}catch(e){}render();toast('Restored')})}
 async function moveNext(id){const p=S.pieces.find(x=>x.id===id),to=p&&nextStage(p);if(!to)return;const old=clone(p),n=clone(p);
   n.stage=to;n.log[to]={...(n.log[to]||{}),date:(n.log[to]&&n.log[to].date)||today()};if(n.location&&!n.log[to].location)n.log[to].location=n.location;n.updated=Date.now();
   try{await putPiece(n);render();fireArt(p,p.stage,to);toastUndo('Moved to '+to,async()=>{try{await putPiece(old);render();toast('Restored')}catch(e){saveErr(e)}})}catch(e){saveErr(e)}}
@@ -1090,19 +1124,19 @@ window.plOpenPiece=id=>{if(S.pieces.some(p=>p.id===id)){openSheet('detail',id);r
 
 function vPieces(){
   const act=S.pieces.filter(p=>p.status!=='Archived'),arch=S.pieces.length-act.length,st=stages();
-  const sec=(s,ps)=>{const c=collapsed.has(s);return `<button class="shead" data-act="toggle" data-id="${esc(s)}" aria-expanded="${!c}">${CHEVD}<span class="ft">${esc(s)}</span><span class="cnt">${ps.length}</span></button>${!c&&ps.length?`<div class="srows">${ps.sort(byNew).map(prow).join('')}</div>`:''}`};
+  const sec=(s,ps)=>{const c=collapsed.has(s),nx=ps.length>1&&!selectMode&&nextStage(ps[0]);return `<button class="shead" data-act="toggle" data-id="${esc(s)}" aria-expanded="${!c}">${CHEVD}<span class="ft">${esc(s)}</span><span class="cnt">${ps.length}</span></button>${!c&&nx?`<div class="secmove"><button class="pill" data-act="movesec" data-id="${esc(s)}"><span>Move all to</span> <span>${esc(nx)}</span></button></div>`:''}${!c&&ps.length?`<div class="srows">${ps.sort(byNew).map(prow).join('')}</div>`:''}`};
   const other=act.filter(p=>!st.includes(p.stage));
-  return `<div class="lt"><div class="ltbar"><span style="display:flex;gap:8px"><button class="pill" data-act="selmode" data-tip="Select several pieces to move, archive or delete them together.">${selectMode?'Done':'Edit'}</button><a class="pill" href="designer.html" style="text-decoration:none" aria-label="Designer" data-tip="Plan a vase in 3D: wet sizes, coil sheet and cardboard templates to print."><svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linejoin="round" aria-hidden="true"><path d="M9 3h6v2c0 1.5-1 2-1 3.5 0 2.5 5 4.5 5 10 0 1.7-1.3 2.5-3 2.5H8c-1.7 0-3-.8-3-2.5 0-5.5 5-7.5 5-10C10 7 9 6.5 9 5z"/></svg><span class="plbl">Designer</span></a><button class="pill" data-act="shareapp" aria-label="Share app" data-tip="Show the QR code and link to Pottery Log, so others can open it."><svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M12 3v12M7.5 7.5 12 3l4.5 4.5"/><path d="M5 12v6.5A2.5 2.5 0 0 0 7.5 21h9a2.5 2.5 0 0 0 2.5-2.5V12"/></svg><span class="plbl">Share</span></button></span><span style="display:flex;gap:8px;align-items:center">${aiPill()}<button class="pill pri" data-act="newpiece">New <span class="plus">+</span></button></span></div><h1>My Pieces<span class="hnum" data-noi18n>${act.length}</span></h1></div>
+  return `<div class="lt"><div class="ltbar"><span style="display:flex;gap:8px"><button class="pill" data-act="selmode" data-tip="Select several pieces to move, archive or delete them together.">${selectMode?'Done':'Edit'}</button><a class="pill" href="designer.html" style="text-decoration:none" aria-label="Designer" data-tip="Plan a vase in 3D: wet sizes, coil sheet and cardboard templates to print."><svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linejoin="round" aria-hidden="true"><path d="M9 3h6v2c0 1.5-1 2-1 3.5 0 2.5 5 4.5 5 10 0 1.7-1.3 2.5-3 2.5H8c-1.7 0-3-.8-3-2.5 0-5.5 5-7.5 5-10C10 7 9 6.5 9 5z"/></svg><span class="plbl">Designer</span></a><button class="pill" data-act="shareapp" aria-label="Share app" data-tip="Show the QR code and link to Pottery Log, so others can open it."><svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M12 3v12M7.5 7.5 12 3l4.5 4.5"/><path d="M5 12v6.5A2.5 2.5 0 0 0 7.5 21h9a2.5 2.5 0 0 0 2.5-2.5V12"/></svg><span class="plbl">Share</span></button><button class="pill pgear" data-act="tab" data-id="settings" aria-label="Settings">${admN()?`<span class="tbadge">${admN()}</span>`:""}<svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="12" cy="12" r="3"/><path d="M19.4 15a1.7 1.7 0 0 0 .3 1.8l.1.1a2 2 0 1 1-2.8 2.8l-.1-.1a1.7 1.7 0 0 0-1.8-.3 1.7 1.7 0 0 0-1 1.5V21a2 2 0 1 1-4 0v-.1a1.7 1.7 0 0 0-1.1-1.5 1.7 1.7 0 0 0-1.8.3l-.1.1a2 2 0 1 1-2.8-2.8l.1-.1a1.7 1.7 0 0 0 .3-1.8 1.7 1.7 0 0 0-1.5-1H3a2 2 0 1 1 0-4h.1a1.7 1.7 0 0 0 1.5-1.1 1.7 1.7 0 0 0-.3-1.8l-.1-.1a2 2 0 1 1 2.8-2.8l.1.1a1.7 1.7 0 0 0 1.8.3H9a1.7 1.7 0 0 0 1-1.5V3a2 2 0 1 1 4 0v.1a1.7 1.7 0 0 0 1 1.5 1.7 1.7 0 0 0 1.8-.3l.1-.1a2 2 0 1 1 2.8 2.8l-.1.1a1.7 1.7 0 0 0-.3 1.8V9a1.7 1.7 0 0 0 1.5 1H21a2 2 0 1 1 0 4h-.1a1.7 1.7 0 0 0-1.5 1z"/></svg></button></span><span style="display:flex;gap:8px;align-items:center">${aiPill()}<button class="pill pri" data-act="newpiece">New <span class="plus">+</span></button></span></div><h1>My Pieces<span class="hnum" data-noi18n>${act.length}</span></h1><button class="sfield sopen" data-act="tab" data-id="search">${SRCH}<span>Search pieces</span></button></div>
    <div class="status"><span class="dot ${S.on?'on':''}" id="stDot"></span><span id="stTxt">${esc(statusTxt)}</span></div>${banner()}
-   <div class="flist">${st.map(s=>sec(s,act.filter(p=>p.stage===s))).join('')}${other.length?sec('Other',other):''}</div>
+   ${booting&&!S.pieces.length?`<div class="flist"><div class="srows">${SKEL_P.repeat(4)}</div></div>`:`<div class="flist">${st.map(s=>sec(s,act.filter(p=>p.stage===s))).join('')}${other.length?sec('Other',other):''}</div>`}
    <div class="flist flarch"><button class="frow2" data-act="page" data-id="archived">${ARCH}<span class="ft">Archived</span>${arch?`<span class="cnt">${arch}</span>`:''}${CHEV}</button></div>
-   ${!S.pieces.length?`<div class="empty"><div class="hl-shelf"></div><p>Tap <b>New</b> to log your first piece: photos, weight, and every glaze layer with its coats.</p></div>`:''}`}
+   ${!S.pieces.length&&!booting?`<div class="empty"><div class="hl-shelf"></div><p>Tap <b>New</b> to log your first piece: photos, weight, and every glaze layer with its coats.</p></div>`:''}`}
 
 const FCHIPS=[['arch','',''],['stage','Stage',''],['status','Status',''],['glaze','Glaze','GL'],['underglaze','Underglaze','UG'],['slip','Slip','SL'],['oxide','Oxide','OX'],['stain','Stain','ST'],['location','Location','⌖'],['clay','Clay body','CB'],['form','Form','FO'],['forming','Forming method','FM']];
 const ARCHO=[['','Active pieces'],['archived','Archived only'],['all','All pieces']];
 const SORTO=[['new','Newest first'],['old','Oldest first'],['title','Title A–Z'],['loc','By location']];
 function vSearch(){
-  return `<div class="sbar"><div class="sfield">${SRCH}<input id="q" type="search" placeholder="Search" value="${esc(q)}" aria-label="Search pieces"></div>
+  return `<div class="sbar"><div class="sfield"><button class="sback" data-act="tab" data-id="pieces" aria-label="Back to My Pieces">‹</button>${SRCH}<input id="q" type="search" placeholder="Search" value="${esc(q)}" aria-label="Search pieces"></div>
    <div class="fchips" role="toolbar" aria-label="Filters">${FCHIPS.map(([k,l,t])=>{const v=flt[k];const on=!!v;
      const lab=k==='arch'?ARCHO.find(x=>x[0]===v)[1]:(v||l);
      return `<button class="fchip ${on?'on':''}" data-act="chip" data-id="${k}">${k==='arch'?`<span style="width:20px;height:20px;display:inline-grid">${ARCH}</span>`:(t?`<span class="tag">${esc(t)}</span>`:'')}${esc(lab)}<span class="car"></span></button>`}).join('')}
@@ -1138,7 +1172,7 @@ function chipOptions(k){
 function grow(act,id,label,right='',sub=''){return `<button class="grow" data-act="${act}" data-id="${esc(id)}"><span class="gt">${label}${sub?`<small>${sub}</small>`:''}</span>${right}${CHEV}</button>`}
 function vSettings(){
   const c=n=>`<span class="cnt">${n}</span>`;
-  return `<div class="lt"><h1>Settings</h1></div><div class="status"><span class="dot ${S.on?'on':''}" id="stDot"></span><span id="stTxt">${esc(statusTxt)}</span></div>${banner()}
+  return `<div class="lt"><div class="ltbar"><button class="pill" data-act="tab" data-id="pieces">‹ My Pieces</button><span></span></div><h1>Settings</h1></div><div class="status"><span class="dot ${S.on?'on':''}" id="stDot"></span><span id="stTxt">${esc(statusTxt)}</span></div>${banner()}
   <h2 class="gh">Language</h2><div class="group">${grow('lang','','Language',`<span class="val" data-noi18n>${LANG==='hu'?'Magyar':'English'}</span>`)}</div>
   <h2 class="gh">Help</h2><div class="group">${grow('tour','','Show the app tour','','Where things are and what they’re for')}</div>
   ${ADM.is?`<h2 class="gh">Admin</h2><div class="group">${grow('admopen','','Studio requests',ADM.pending?`<span class="cnt">${ADM.pending}</span>`:'')}</div>`:''}
@@ -1249,10 +1283,11 @@ function openEditor(p,tpl){
    ${sampleFn?`<div class="namer"><button class="aibtn" data-act="ainame" id="aiBtn" data-tip="Suggests 5 names from the photo and details. Uses 1 of your 20 AI uses for today."><span>Name it for me</span></button><div id="aiOut" class="aichips" aria-live="polite"></div></div>`:''}
    <div class="scard" id="stageCard"></div>
    <h2 class="eh">About</h2><div class="elist" id="aboutList"></div>
+   ${isNew?'<details class="more"><summary class="eh">More details <span class="mute">(optional)</span></summary><div class="elist" id="aboutMore"></div>':''}
    <h2 class="eh">Decorations</h2><div class="dchips">${KINDS.map(k=>`<button class="dchip" data-act="addlayer" data-id="${k[0]}">+ ${k[1]}</button>`).join('')}</div>
    <div id="layersBox" style="display:grid;gap:10px;margin-top:12px"></div><div id="xsWrap" style="margin-top:12px"><div id="xsBox"></div></div>
    <h2 class="eh">Notes</h2><textarea class="notes" data-f="notes" aria-label="Notes" placeholder="Notes">${esc(ed.notes||'')}</textarea>
-   <h2 class="eh">Status</h2><div class="elist" id="statusList"></div>
+   <h2 class="eh">Status</h2><div class="elist" id="statusList"></div>${isNew?'</details>':''}
    <div id="earlier"></div>
    ${isNew?'':'<div style="padding:28px 0 0"><button class="btn del" data-act="delpiece" data-id="'+esc(ed.id)+'">Delete piece</button></div>'}</div>`;
   renderEd();
@@ -1263,9 +1298,15 @@ function renderStageCard(){const e=E();
   $('#stageCard').innerHTML=`<button class="scrow top" data-act="edstage"><span class="okc">${IC.check}</span><span class="gt"><small>Current Stage</small><b>${esc(ed.stage)}</b></span><span class="udi">${IC.ud}</span></button>
    <label class="scrow"><span class="ic">${IC.cal}</span><span class="gt">Date: ${dateLabel(e.date)}</span><input type="date" class="overlay" id="edDate" value="${esc(e.date||'')}" aria-label="Stage date"></label>
    <button class="scrow" data-act="edloc"><span class="ic">${IC.pin}</span><span class="gt">Location: <span class="${e.location?'':'mute'}">${esc(e.location||'None')}</span></span></button>`}
-function renderAbout(){const e=E();
-  $('#aboutList').innerHTML=erow('edforming',IC.hand,'Forming Method',ed.forming)+erow('edform',IC.form,'Form',ed.form)+erow('edclay',IC.clay,'Clay Body',ed.clay)+
-   erow('edweight',IC.wt,'Weight',num(e.weight)!=null?fw(num(e.weight)):'')+erow('eddims',IC.dim,'Dimensions',dimTxt(e),'Width x Length x Height')+erow('edfiring',IC.fire,'Firing',firingTxt(e.firing))}
+function renderAbout(){const e=E(),more=$('#aboutMore');
+  const r={forming:erow('edforming',IC.hand,'Forming Method',ed.forming),form:erow('edform',IC.form,'Form',ed.form),clay:erow('edclay',IC.clay,'Clay Body',ed.clay),
+   weight:erow('edweight',IC.wt,'Weight',num(e.weight)!=null?fw(num(e.weight)):''),dims:erow('eddims',IC.dim,'Dimensions',dimTxt(e),'Width x Length x Height'),firing:erow('edfiring',IC.fire,'Firing',firingTxt(e.firing))};
+  if(more){$('#aboutList').innerHTML=r.form+qchips('form')+r.clay+qchips('clay');more.innerHTML=r.forming+r.weight+r.dims+r.firing}
+  else $('#aboutList').innerHTML=r.forming+r.form+r.clay+r.weight+r.dims+r.firing}
+/* one-tap choices for a new piece: the forms and clays used most, then the rest of the library */
+function qchips(k){const cnt={};S.pieces.forEach(p=>{if(p[k])cnt[p[k]]=(cnt[p[k]]||0)+1});
+  const o=sortedLib(k).sort((a,b)=>(cnt[b]||0)-(cnt[a]||0)).slice(0,8);if(!o.length)return '';
+  return `<div class="qchips" role="group" aria-label="${k==='form'?'Recent forms':'Clay bodies'}">${o.map(v=>`<button type="button" class="fchip${ed[k]===v?' on':''}" data-act="edquick" data-id="${k}" data-v="${esc(v)}" aria-pressed="${ed[k]===v}"${k==='clay'?' data-noi18n':''}>${esc(v)}</button>`).join('')}</div>`}
 function renderStatusList(){
   $('#statusList').innerHTML=`<button class="erow" data-act="edstatus"><span class="ic">${IC.stat}</span><span class="gt">Status</span><span class="ev" style="display:flex;align-items:center;gap:8px;color:var(--ink)"><span style="width:16px;height:16px;border-radius:50%;background:${STATDOT[ed.status]||'var(--st-none)'}"></span>${esc(ed.status)}</span><span class="udi">${IC.ud}</span></button>
    <label class="erow"><span class="ic">${IC.tag}</span><span class="gt">Price</span><span class="ev none">${esc(S.settings.cur)}</span><input class="pricein" type="number" inputmode="decimal" min="0" data-f="price" value="${esc(ed.price||'')}" placeholder="0" aria-label="Price"></label>`}
@@ -1386,9 +1427,14 @@ function openFiring(f){
    <div class="row"><label>Cone<input type="text" data-ff="cone" value="${esc(fe.cone)}" placeholder="e.g. 06 or 6"></label><label>Top temperature<input type="text" data-ff="temp" value="${esc(fe.temp)}" placeholder="e.g. 1222 °C"></label></div>
    <label>Kiln<input type="text" data-ff="kiln" value="${esc(fe.kiln)}" placeholder="Studio kiln, electric…"></label>
    <label>Notes<textarea data-ff="notes" placeholder="Schedule, hold, cooling, results">${esc(fe.notes)}</textarea></label></fieldset>
-   <fieldset><legend>Pieces in this firing</legend>${cand.length?`<div class="pick">${cand.map(p=>`<label><input type="checkbox" data-pick="${esc(p.id)}" ${fe.pieceIds.includes(p.id)?'checked':''}><span>${esc(p.title)} <small>· ${esc(p.stage)}</small></span></label>`).join('')}</div>
+   <fieldset><legend>Pieces in this firing</legend>${cand.length?`${fpickChips(cand)}<div class="pick">${cand.map(p=>`<label><input type="checkbox" data-pick="${esc(p.id)}" ${fe.pieceIds.includes(p.id)?'checked':''}><span>${esc(p.title)} <small>· ${esc(p.stage)}</small></span></label>`).join('')}</div>
     <label class="cbx"><input type="checkbox" id="fmove" ${isNew?'checked':''}>Move the checked pieces to</label><select id="fmoveTo" aria-label="Stage to move pieces to">${opts(stages(),moveTo)}</select>`:'<p class="hint">No pieces yet.</p>'}</fieldset>
    ${isNew?'':`<div><button class="btn del" data-act="delfiring" data-id="${esc(fe.id)}">Delete firing</button></div>`}</div></div>`}
+/* select every piece on one shelf or at one stage with a single tap; tap again to clear them */
+function fpickChips(cand){const g=[],add=(lab,ids)=>{if(ids.length>1)g.push(`<button type="button" class="fchip" data-act="fpickset" data-id="${esc(ids.join(','))}"><span>${esc(lab)}</span><span class="cnt">${ids.length}</span></button>`)};
+  [...new Set(cand.map(p=>p.location).filter(Boolean))].forEach(l=>add(l,cand.filter(p=>p.location===l).map(p=>p.id)));
+  stages().forEach(s=>add(s,cand.filter(p=>p.stage===s).map(p=>p.id)));
+  return g.length?`<p class="hint" style="margin:0">Select all at once:</p><div class="qchips">${g.join('')}</div>`:''}
 async function saveFiring(){
   if(!fe)return;const f=clone(fe);const move=$('#fmove')&&$('#fmove').checked,to=$('#fmoveTo')&&$('#fmoveTo').value;
   ['cone','temp','kiln','notes'].forEach(k=>f[k]=String(f[k]||'').trim());
@@ -1428,7 +1474,7 @@ function matEditor(it,v){
 
 /* ---------- actions ---------- */
 const A={
-  tab:id=>{view=id;page=null;stEdit=false;lsSet('view',view);selectMode=false;sel.clear();render();window.scrollTo(0,0)},
+  tab:id=>{view=id;page=null;stEdit=false;lsSet('view',view);selectMode=false;sel.clear();render();window.scrollTo(0,0);if(id==='search'){const q=$('#q');if(q)q.focus()}},
   page:id=>{page={k:id};stEdit=false;render();window.scrollTo(0,0)},
   cat:id=>{page={k:'cat',c:id};render();window.scrollTo(0,0)},
   back:()=>{page=page&&page.from||null;stEdit=false;render();window.scrollTo(0,0)},
@@ -1445,11 +1491,14 @@ const A={
   edit:id=>{closeModal();const p=S.pieces.find(x=>x.id===id);if(p)openEditor(p)},
   canceledit:()=>{if(!isNew&&ed&&S.pieces.some(x=>x.id===ed.id)){const id=ed.id;ed=null;sheet={mode:'detail',id};renderDetail();$('#sheet').scrollTop=0}else closeSheet()},
   savepiece:()=>savePiece(),
-  delpiece:(id,t)=>{if(armed!==t){armed=t;t.textContent='Tap again to delete for good';return}
+  delpiece:(id,t)=>{
     const p=S.pieces.find(x=>x.id===id);if(!p)return;closeModal();closeSheet();
     undoable('Piece deleted',{ids:[id],hide:()=>{S.pieces=S.pieces.filter(x=>x.id!==id)},restore:()=>{if(!S.pieces.some(x=>x.id===id))S.pieces=[...S.pieces,p]},
       commit:async()=>{await delPiece(id);if(cloud&&assets)for(const ph of p.photos)if(ph.aid){try{await assets.delete(ph.aid)}catch(e){}}}})},
   toggle:id=>{collapsed.has(id)?collapsed.delete(id):collapsed.add(id);lsSet('collapsed',[...collapsed]);render()},
+  movesec:s=>moveSection(s),
+  fpickset:ids=>{const list=ids.split(','),boxes=list.map(id=>document.querySelector(`[data-pick="${CSS.escape(id)}"]`)).filter(Boolean),all=boxes.every(b=>b.checked);
+    boxes.forEach(b=>{b.checked=!all});fe.pieceIds=all?fe.pieceIds.filter(x=>!list.includes(x)):[...new Set([...fe.pieceIds,...list])]},
   selmode:()=>{selectMode=!selectMode;sel.clear();render()},
   chip:k=>{pickKey=k;const cur=k==='sort'?sortBy:flt[k];const label=k==='arch'?'Show':k==='sort'?'Sort by':FCHIPS.find(x=>x[0]===k)[1];
     modal(`<h3>${esc(label)}</h3><div class="qa">${chipOptions(k).map(([v,l])=>`<button class="${v===cur?'on':''}" data-act="pick" data-id="${esc(v)}">${esc(l)}${v===cur?' ✓':''}</button>`).join('')}</div><div class="mact"><button class="btn" data-act="closemodal">Close</button></div>`)},
@@ -1464,7 +1513,7 @@ const A={
     if(loc){n.location=loc;if(!lib('location').some(x=>x.name.toLowerCase()===loc.toLowerCase())){const s=clone(S.settings);s.lib.location.push({id:uid(),name:loc});try{await putSettings(s)}catch(e){}}}
     n.updated=Date.now();try{await putPiece(n);closeModal();toast('Moved to '+to);render();fireArt(p,p.stage,to)}catch(e){saveErr(e)}},
   qastage:async id=>{const p=S.pieces.find(x=>x.id===id);const to=$('#qaStage').value;if(!p||p.stage===to)return closeModal();const n=clone(p);n.stage=to;n.log[to]={...(n.log[to]||{}),date:(n.log[to]&&n.log[to].date)||today()};try{await putPiece(n);closeModal();render()}catch(e){saveErr(e)}},
-  archive:async id=>{const p=S.pieces.find(x=>x.id===id);if(!p)return;const n=clone(p);n.status=p.status==='Archived'?'Not for sale':'Archived';try{await putPiece(n);closeModal();toast(n.status==='Archived'?'Archived':'Back in progress');render()}catch(e){saveErr(e)}},
+  archive:async id=>{const p=S.pieces.find(x=>x.id===id);if(!p)return;const n=clone(p);n.status=p.status==='Archived'?'Not for sale':'Archived';const old=clone(p);try{await putPiece(n);closeModal();render();toastUndo(n.status==='Archived'?'Archived':'Back in progress',async()=>{try{await putPiece(old);render();toast('Restored')}catch(e){saveErr(e)}})}catch(e){saveErr(e)}},
   dup:id=>{const p=S.pieces.find(x=>x.id===id);modal(`<h3>Duplicate ${esc(p.title)}</h3><p class="hint">Copies keep the clay, form, stage and layers, without photos. Handy for a set of mugs.</p><label>Number of copies<input type="number" id="dupN" min="1" max="20" value="1"></label><div class="mact"><button class="btn" data-act="closemodal">Cancel</button><button class="btn pri" data-act="dupgo" data-id="${esc(id)}">Duplicate</button></div>`)},
   dupgo:async id=>{const p=S.pieces.find(x=>x.id===id);const n=Math.max(1,Math.min(20,Math.round(num($('#dupN').value)||1)));closeModal();let ok=0;
     for(let i=1;i<=n;i++){const c=clone(p);c.id=uid();c.title=p.title+' ('+(i+1)+')';c.photos=[];c.created=Date.now()+i;c.updated=Date.now();if(c.status!=='Not for sale')c.status='Not for sale';try{await putPiece(c);ok++}catch(e){saveErr(e);break}}
@@ -1472,10 +1521,10 @@ const A={
   bulk:what=>{if(!sel.size)return toast('Select some pieces first');
     const field=what==='stage'?`<select id="bk_v">${opts(stages(),stages()[0])}</select>`:what==='status'?`<select id="bk_v">${opts(STATUSES,'Not for sale')}</select>`:`<input type="text" id="bk_v" list="dl_location">`;
     modal(`<h3>Set ${what} for ${sel.size} piece${sel.size===1?'':'s'}</h3><label>${what[0].toUpperCase()+what.slice(1)}${field}</label><div class="mact"><button class="btn" data-act="closemodal">Cancel</button><button class="btn pri" data-act="bulkgo" data-id="${what}">Apply</button></div>`)},
-  bulkgo:async what=>{const v=$('#bk_v').value.trim();if(!v)return;closeModal();let n=0;
-    for(const id of sel){const p=S.pieces.find(x=>x.id===id);if(!p)continue;const c=clone(p);if(what==='stage'){c.stage=v;c.log[v]={...(c.log[v]||{}),date:(c.log[v]&&c.log[v].date)||today()}}else c[what]=v;c.updated=Date.now();try{await putPiece(c);n++}catch(e){}}
+  bulkgo:async what=>{const v=$('#bk_v').value.trim();if(!v)return;closeModal();let n=0;const olds=[];
+    for(const id of sel){const p=S.pieces.find(x=>x.id===id);if(!p)continue;olds.push(clone(p));const c=clone(p);if(what==='stage'){c.stage=v;c.log[v]={...(c.log[v]||{}),date:(c.log[v]&&c.log[v].date)||today()}}else c[what]=v;c.updated=Date.now();try{await putPiece(c);n++}catch(e){}}
     if(what==='location'&&!lib('location').some(x=>x.name.toLowerCase()===v.toLowerCase())){const s=clone(S.settings);s.lib.location.push({id:uid(),name:v});try{await putSettings(s)}catch(e){}}
-    toast(n+' updated');selectMode=false;sel.clear();render()},
+    selectMode=false;sel.clear();render();toastUndo(n+' updated',async()=>{for(const o of olds)try{await putPiece(o)}catch(e){}render();toast('Restored')})},
   closemodal:()=>closeModal(),
   showcase:id=>{const p=S.pieces.find(x=>x.id===id);if(!p)return;const f=ordered(p),last=f.length?p.log[f[f.length-1]]:{};
     modal(`<div class="show">${coverPhoto(p)?`<img src="${esc(safeSrc(coverPhoto(p).src))}" alt="">`:''}<h3 style="font-size:28px">${esc(p.title)}</h3>
@@ -1487,6 +1536,7 @@ const A={
   edstage:()=>listPicker('Current Stage',null,ed.stage,stages(),v=>{ed.stage=v;E();renderEd()},{noAdd:true,noClear:true}),
   edloc:()=>listPicker('Location','location',E().location||'',sortedLib('location'),v=>{E().location=v;ed.location=v;renderStageCard()}),
   edforming:()=>listPicker('Forming Method','forming',ed.forming,sortedLib('forming'),v=>{ed.forming=v;renderAbout()}),
+  edquick:(k,t)=>{ed[k]=ed[k]===t.dataset.v?'':t.dataset.v;renderAbout();if(k==='clay')renderXs()},
   edform:()=>listPicker('Form','form',ed.form,sortedLib('form'),v=>{ed.form=v;renderAbout()}),
   edclay:()=>listPicker('Clay Body','clay',ed.clay,sortedLib('clay'),v=>{ed.clay=v;renderAbout();renderXs()}),
   edstatus:()=>listPicker('Status',null,ed.status,STATUSES.filter(s=>s!=='Archived'||ed.status==='Archived'),v=>{ed.status=v;renderStatusList()},{noAdd:true,noClear:true}),
@@ -1519,7 +1569,7 @@ const A={
   newfiring:()=>openFiring(null),
   editfiring:id=>{const f=S.firings.find(x=>x.id===id);if(f)openFiring(f)},
   savefiring:()=>saveFiring(),
-  delfiring:(id,t)=>{if(armed!==t){armed=t;t.textContent='Tap again to delete';return}const f=S.firings.find(x=>x.id===id);if(!f)return;closeSheet();
+  delfiring:(id,t)=>{const f=S.firings.find(x=>x.id===id);if(!f)return;closeSheet();
     undoable('Firing deleted',{ids:[id],hide:()=>{S.firings=S.firings.filter(x=>x.id!==id)},restore:()=>{if(!S.firings.some(x=>x.id===id))S.firings=[...S.firings,f]},commit:()=>delFiring(id)})},
   newmat:()=>matEditor(null),
   editmat:id=>{if(String(id).startsWith('v:')){const n=id.slice(2),u=usage(matCat,n),l=KC[matCat]&&u[0]&&u[0].layers.find(x=>x.name===n);matEditor(null,{name:n,color:l&&l.color})}else matEditor(lib(matCat).find(x=>x.id===id))},
@@ -1855,7 +1905,7 @@ function sdGoals(){const list=SD.items.filter(x=>x.kind==='goal'),open=list.filt
   return (open.length?`<div class="group" style="margin-top:8px">${open.map(sdGoalRow).join('')}</div>`:'')+(done.length?`<h2 class="gh" style="font-size:15px;color:var(--mute);font-weight:600">Done</h2><div class="group">${done.map(sdGoalRow).join('')}</div>`:'')}
 function vStudio(){
   const top=(right,title)=>`<div class="lt"><div class="ltbar">${SD.list.length?'<button class="pill" data-act="page" data-id="sdmembers">Members</button>':'<span></span>'}${right||''}</div><h1${title?' data-noi18n':''}>${esc(title||'Studio')}</h1></div>`;
-  if(!SD.loaded)return top()+'<div class="status"><span>Loading…</span></div>';
+  if(!SD.loaded)return top()+'<div class="status"><span>Loading…</span></div>'+skelGrid(4);
   if(SD.err)return top()+`<div class="empty"><p>${esc(SD.err)}</p></div>`;
   const s=sdNow();
   if(!s)return top()+`<div class="empty">${pot(56)}<h2>Work together with your studio</h2><p>Share the studio’s glazes, the combinations you try with them, and goals with everyone in your studio. Photos go into the studio’s shared folder, so everyone sees them.</p><button class="bigbtn" data-act="sdjoin">Join with a code</button><button class="btn" data-act="sdcreate">Request a new studio</button></div>`;
@@ -1880,7 +1930,7 @@ async function libLoad(){if(LIB.busy)return;LIB.busy=true;const q0=LIB.q;
   LIB.loaded=true;LIB.busy=false;if(q0!==LIB.q)return libLoad();
   if(view==='studio'&&SD.tab==='library'&&!page){const r=$('#libRes');if(r)r.innerHTML=libList();else render()}else if(page&&page.k==='sdx')render()}
 function libCard(r){const d=r.data;return `<button class="gz-card" data-act="libopen" data-id="${esc(r.id)}">${sdTile(d)}<b data-noi18n>${esc(comboTitle(d))}</b>${strip(d.layers)}<small><span data-noi18n>${esc(libLabel(r))}</span>${[d.clay,d.cone?'Cone '+d.cone:''].filter(Boolean).length?' · '+esc([d.clay,d.cone?'Cone '+d.cone:''].filter(Boolean).join(' · ')):''}</small></button>`}
-function libList(){if(!LIB.loaded)return '<div class="status"><span>Loading…</span></div>';if(LIB.err)return `<div class="empty"><p>${esc(LIB.err)}</p></div>`;
+function libList(){if(!LIB.loaded)return '<div class="status"><span>Loading…</span></div>'+skelGrid(4);if(LIB.err)return `<div class="empty"><p>${esc(LIB.err)}</p></div>`;
   if(!LIB.items.length)return `<div class="empty"><p>${LIB.q?'Nothing in the library matches.':'No studio has shared its combinations yet. Yours can be the first: Members → Who sees our combinations.'}</p></div>`;
   return `<div class="gz-grid">${LIB.items.map(libCard).join('')}</div>`}
 function vLibrary(){if(!LIB.loaded&&!LIB.busy)setTimeout(libLoad,0);
@@ -1890,7 +1940,7 @@ function vLibItem(){const r=LIB.items.find(x=>x.id===page.id);if(!r)return nav('
   return nav('Library')+(ph.length?`<div class="sd-ph">${ph.map((x,i)=>`<button data-act="libview" data-id="${i}"><img src="${esc(safeSrc(x.src))}" alt="Photo ${i+1}"></button>`).join('')}</div>`:sdTile(d,true))+
    `<div class="lt" style="padding-top:16px"><div class="hint" style="margin:0 0 2px"><span data-noi18n>${esc(libLabel(r))}</span>${r.link?' · '+extLink(r.link):''}</div><h1 style="font-size:30px" data-noi18n>${esc(comboTitle(d))}</h1></div>
    <div style="display:grid;gap:16px"><div class="panel"><dl class="facts">${[['Clay body',d.clay],['Cone',d.cone],['Atmosphere',d.atmo],['Test date',d.date&&fmtDate(d.date)]].filter(x=>x[1]).map(([k,v])=>`<div><dt>${k}</dt><dd>${esc(v)}</dd></div>`).join('')}</dl></div>
-   ${d.layers.length?`<div class="panel"><h3>Layers, in the order they go on</h3><div data-noi18n>${xsecSvg(d.layers,d.clay)}</div><div class="group" style="margin:0">${d.layers.map((l,i)=>`<div class="grow"><span class="num">${i+1}</span><span class="sw" style="background:${l.color}"></span><span class="gt">${l.name?`<span data-noi18n>${esc(l.name)}</span>`:KC[l.kind][1]}<small>${esc([KC[l.kind][1],l.coats+' coat'+(l.coats===1?'':'s'),l.method].filter(Boolean).join(' · '))}</small></span></div>`).join('')}</div></div>`:''}
+   ${d.layers.length?`<div class="panel"><h3>Layers, in the order they go on</h3>${tileArt(d.layers)}<div data-noi18n>${xsecSvg(d.layers,d.clay)}</div><div class="group" style="margin:0">${d.layers.map((l,i)=>`<div class="grow"><span class="num">${i+1}</span><span class="sw" style="background:${l.color}"></span><span class="gt">${l.name?`<span data-noi18n>${esc(l.name)}</span>`:KC[l.kind][1]}<small>${esc([KC[l.kind][1],l.coats+' coat'+(l.coats===1?'':'s'),l.method].filter(Boolean).join(' · '))}</small></span></div>`).join('')}</div></div>`:''}
    ${d.notes?`<div class="panel"><h3>Result and notes</h3><div style="white-space:pre-wrap" data-noi18n>${esc(d.notes)}</div></div>`:''}</div>`}
 function vLibPage(){const it=SD.items.find(x=>x.id===page.id);if(!it)return nav('Studio')+'<div class="empty"><p>Deleted</p></div>';const d=it.data,ph=d.photos.filter(p=>safeSrc(p.src)),combos=sdCombosFor(it);
   return nav('Studio','<button class="navb r" data-act="sdedit" data-id="'+esc(it.id)+'">Edit</button>')+
@@ -1906,7 +1956,7 @@ function vComboPage(){const it=SD.items.find(x=>x.id===page.id);if(!it)return na
    (ph.length?`<div class="sd-ph">${ph.map((p,i)=>`<button data-act="sdview" data-id="${i}"><img src="${esc(safeSrc(p.src))}" alt="Photo ${i+1}"></button>`).join('')}</div>`:sdTile(d,true))+
    `<div class="lt" style="padding-top:16px"><h1 style="font-size:30px" data-noi18n>${esc(comboTitle(d))}</h1></div>
    <div style="display:grid;gap:16px"><div class="panel"><dl class="facts">${[['Clay body',d.clay],['Cone',d.cone],['Atmosphere',d.atmo],['Test date',d.date&&fmtDate(d.date)],['Added by',sdName(it.by)],['Last edited by',it.upBy&&it.upBy!==it.by?sdName(it.upBy):'']].filter(x=>x[1]).map(([k,v])=>`<div><dt>${k}</dt><dd>${esc(v)}</dd></div>`).join('')}</dl></div>
-   ${d.layers.length?`<div class="panel"><h3>Layers, in the order they go on</h3><div data-noi18n>${xsecSvg(d.layers,d.clay)}</div><div class="group" style="margin:0">${d.layers.map((l,i)=>{const g=SD.items.find(x=>x.id===l.ref)||sdFind(l.name);return `<${g?`button data-act="sdlib" data-id="${esc(g.id)}"`:'div'} class="grow"><span class="num">${i+1}</span><span class="sw" style="background:${l.color}"></span><span class="gt">${l.name?`<span data-noi18n>${esc(l.name)}</span>`:KC[l.kind][1]}<small>${esc([KC[l.kind][1],l.coats+' coat'+(l.coats===1?'':'s'),l.method].filter(Boolean).join(' · '))}</small></span>${g?CHEV+'</button>':'</div>'}`}).join('')}</div></div>`:''}
+   ${d.layers.length?`<div class="panel"><h3>Layers, in the order they go on</h3>${tileArt(d.layers)}<div data-noi18n>${xsecSvg(d.layers,d.clay)}</div><div class="group" style="margin:0">${d.layers.map((l,i)=>{const g=SD.items.find(x=>x.id===l.ref)||sdFind(l.name);return `<${g?`button data-act="sdlib" data-id="${esc(g.id)}"`:'div'} class="grow"><span class="num">${i+1}</span><span class="sw" style="background:${l.color}"></span><span class="gt">${l.name?`<span data-noi18n>${esc(l.name)}</span>`:KC[l.kind][1]}<small>${esc([KC[l.kind][1],l.coats+' coat'+(l.coats===1?'':'s'),l.method].filter(Boolean).join(' · '))}</small></span>${g?CHEV+'</button>':'</div>'}`}).join('')}</div></div>`:''}
    ${d.notes?`<div class="panel"><h3>Result and notes</h3><div style="white-space:pre-wrap" data-noi18n>${esc(d.notes)}</div></div>`:''}</div>`}
 function vMembersPage(){const s=sdNow();if(!s)return nav('Members');const own=sdOwner(),mine=SD.members.find(m=>m.user_id===me.id)||{};
   return nav('Members')+`<div style="display:grid;gap:16px;margin-top:20px">
@@ -2039,7 +2089,7 @@ Object.assign(A,{
   celrm:i=>{ce.d.layers.splice(+i,1);ceLayers()},
   cephrm:i=>{const [p]=ce.d.photos.splice(+i,1);if(p){if(ce.added.includes(p.aid)){ce.added=ce.added.filter(a=>a!==p.aid);sdRemove([p.aid])}else ce.removed.push(p.aid)}cePhotos()},
   cesave:()=>ceSave(),
-  cedel:(id,t)=>{if(armed!==t){armed=t;t.textContent='Tap again to delete';return}const c=ce,it=SD.items.find(x=>x.id===c.id);
+  cedel:(id,t)=>{const c=ce,it=SD.items.find(x=>x.id===c.id);
     if(c.added)sdRemove(c.added);ce=null;closeModal();if(!it)return render();if(page&&(page.k==='sdcombo'||page.k==='sdlib')&&page.id===c.id)page=page.from||null;
     undoable('Deleted',{ids:[c.id],hide:()=>{SD.items=SD.items.filter(x=>x.id!==c.id)},restore:()=>{if(!SD.items.some(x=>x.id===c.id))SD.items=[...SD.items,it]},
       commit:async()=>{SD.items=[...SD.items.filter(x=>x.id!==c.id),it];try{await sdDel(c.id)}catch(e){SD.items=SD.items.filter(x=>x.id!==c.id);throw e}}})},
@@ -2294,7 +2344,7 @@ const TOUR=[
   {sel:'.tab[data-id=glazes]',view:'glazes',t:'Your glazes',b:'Every glaze and underglaze you use, with a test-tile photo and the pieces you used it on, so you can see how it really came out.'},
   {sel:'.tab[data-id=studio]',view:'studio',t:'Your studio',b:'Join your studio with the code from its owner. You’ll see the studio’s glazes, the combinations everyone has tested and the house rules, and you can add your own results.',join:true},
   {sel:'[data-act=shareapp]',view:'pieces',t:'Share the app',b:'Shows a QR code and link, so classmates and studio friends can open Pottery Log on their own phone.'},
-  {sel:'.tab[data-id=settings]',view:'settings',t:'Settings',b:'Language, units, backup and your account. You can start this tour again from here at any time.'}];
+  {sel:'.pill[data-id=settings]',view:'pieces',t:'Settings',b:'Language, units, backup and your account. You can start this tour again from here at any time.'}];
 let tour=null,tourChecked=false;
 function tourStart(){closeModal();if(sheet)closeSheet();tour={i:0};tourShow()}
 function tourEnd(){tour=null;lsSet('tourDone',1);const o=$('#tour');if(o)o.remove();window.removeEventListener('resize',tourPos);document.removeEventListener('keydown',tourKey)}
@@ -2343,11 +2393,11 @@ function sdSeenNow(){if(!SD.cur||!SD.loaded)return;lsSet('sdSeen:'+SD.cur,Date.n
 const sdNew=it=>SD.newIds&&SD.newIds.has(it.id)?'<span class="newdot">New</span>':'';
 /* --- app admin: approves new studios --- */
 const ADM={is:false,pending:0,list:[],filter:'pending',loaded:false};
+function admN(){try{return ADM.pending||0}catch(e){return 0}} /* the Pieces header renders before ADM exists */
 async function admLoad(){try{const r=await sb.rpc('is_app_admin');ADM.is=!r.error&&r.data===true;if(!ADM.is)return;
   const q=await sb.rpc('admin_studio_requests',{p_status:ADM.filter==='all'?null:ADM.filter});if(q.error)throw q.error;ADM.list=q.data||[];ADM.loaded=true;
   if(ADM.filter==='pending')ADM.pending=ADM.list.length;else{const pq=await sb.rpc('admin_studio_requests',{p_status:'pending'});ADM.pending=(pq.data||[]).length}
-  const t=$('.tab[data-id=settings]');if(t){let b=t.querySelector('.tbadge');if(!ADM.pending){if(b)b.remove()}else{if(!b){b=document.createElement('span');b.className='tbadge';t.appendChild(b)}b.textContent=ADM.pending}}
-  if(view==='settings'&&!(sheet&&sheet.mode!=='detail'))render()}catch(e){}}
+  if((view==='settings'||view==='pieces')&&!page&&!(sheet&&sheet.mode!=='detail'))render()}catch(e){}}
 function vAdminPage(){if(!ADM.is)return nav('Settings');
   const card=r=>`<div class="panel adm"><div class="adm-h"><b data-noi18n>${esc(r.name)}</b><span class="adm-st ${esc(r.status)}">${r.status==='pending'?'Waiting':r.status==='approved'?'Approved':'Not approved'}</span></div>
     <dl class="facts">${[['Link',extLink(r.link)],['City',r.city&&`<span data-noi18n>${esc(r.city)}</span>`],['Owner',r.owner_email&&`<span data-noi18n>${esc(r.owner_email)}</span>`],['Members',String(r.members)],['Requested',fmtDate(String(r.created_at).slice(0,10))],['Note',r.note&&`<span data-noi18n>${esc(r.note)}</span>`],['Reason given',r.review_note&&`<span data-noi18n>${esc(r.review_note)}</span>`]].filter(x=>x[1]).map(([k,v])=>`<div><dt>${k}</dt><dd>${v}</dd></div>`).join('')}</dl>
@@ -2383,6 +2433,8 @@ const stripSrc=o=>Array.isArray(o.photos)?{...o,photos:o.photos.map(ph=>ph&&ph.a
 async function clearLocal(){try{Object.keys(localStorage).filter(k=>k.startsWith('pottery-log.cache.')).forEach(k=>localStorage.removeItem(k))}catch(e){}
   try{if(window.caches)await caches.delete('pl-photos-v1')}catch(e){}}
 let isOffline=false;
+function updOff(){try{const b=$('#offbar');if(b)b.hidden=!(cloud&&(!navigator.onLine||isOffline))}catch(e){} /* render() can run before isOffline is declared */}
+window.addEventListener('online',updOff);window.addEventListener('offline',updOff);
 const offKey=t=>'pottery-log.cache.'+me.id+'.'+t;
 function offSave(t,d){try{localStorage.setItem(offKey(t),JSON.stringify(d))}catch(e){}}
 function offPut(t,id,obj){const a=(offLoad(t)||[]).filter(r=>r.id!==id);if(obj)a.push({id,data:JSON.parse(JSON.stringify(obj))});offSave(t,a)}
@@ -2518,17 +2570,17 @@ function startApp(user){
       if(o.signal&&o.signal.aborted){const x=new Error('cancelled');x.code='cancelled';throw x}
       if(error){let code='failed';try{const j=await error.context.json();code=j.error||code}catch(e){}const x=new Error(code);x.code=code;throw x}
       aiLeft=data&&typeof data.left==='number'?data.left:null;return data&&data.names||[]}};
-  S.settings=fixSettings(null);S.pieces=[];S.firings=[];setStatus(false,'Loading your log…');render();
+  S.settings=fixSettings(null);S.pieces=[];S.firings=[];booting=true;setStatus(false,'Loading your log…');render();
   const timer=setTimeout(()=>setStatus(false,'Still loading… check your connection'),10000);
   const busyUI=()=>sheet&&sheet.mode!=='detail';
   const fixF=d=>({...d.data(),id:d.id,pieceIds:Array.isArray(d.data().pieceIds)?d.data().pieceIds:[]});
   db.doc('meta/settings').onSnapshot(d=>{if(d.exists){S.settings=fixSettings(d.data());S.pieces=S.pieces.map(normPiece)}if(!busyUI())render()},()=>{});
   db.collection('firings').onSnapshot(snap=>{S.firings=snap.docs.map(fixF).filter(f=>!pendingIds.has(f.id));if(!busyUI())render()},()=>{});
-  db.collection('pieces').onSnapshot(snap=>{clearTimeout(timer);
+  db.collection('pieces').onSnapshot(snap=>{clearTimeout(timer);booting=false;
     S.pieces=snap.docs.map(d=>normPiece({...d.data(),id:d.id})).filter(p=>!pendingIds.has(p.id));
     if(snap.metadata.fromCache)setStatus(false,'Offline: showing your log from the last time you were online. Changes can’t be saved until you’re back online.');
     else{setStatus(true,'Synced to your account');tourMaybe()}if(!busyUI())render()},
-    ()=>{clearTimeout(timer);setStatus(false,'Could not load your log. Check your connection and reload.')});
+    ()=>{clearTimeout(timer);booting=false;setStatus(false,'Could not load your log. Check your connection and reload.');render()});
   refreshAiLeft();sdInit();
   /* pick up changes made on another device when you come back to the app */
   let lastRefresh=Date.now();
