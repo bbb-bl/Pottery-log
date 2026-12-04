@@ -597,6 +597,10 @@ details.more[open]>summary::before{transform:rotate(45deg)}
 .pgear{position:relative}.pgear .tbadge{top:-4px;left:auto;right:-4px}
 .offbar{position:fixed;left:12px;right:12px;bottom:calc(80px + env(safe-area-inset-bottom));z-index:150;max-width:560px;margin:0 auto;padding:10px 16px;border-radius:16px;background:var(--ink);color:var(--dom);font-size:14px;line-height:1.35;text-align:center;pointer-events:none}
 body:has(.offbar:not([hidden])) .toast{bottom:calc(150px + env(safe-area-inset-bottom))}
+/* login: one glass bubble from above the shelf to below the footer links; the contour lines pass behind it */
+.auth .box{width:calc(100% - 24px);max-width:460px;box-sizing:border-box;margin:max(24px,env(safe-area-inset-top)) auto 24px;padding:var(--s3,24px) var(--s3,24px) var(--s2,16px);border-radius:28px;background:var(--gl);-webkit-backdrop-filter:blur(22px) saturate(180%);backdrop-filter:blur(22px) saturate(180%);border:1px solid var(--glb)}
+.auth .hl-shelf{margin-top:0}
+.auth .cfts{display:flex;justify-content:center}
 @media (prefers-reduced-motion:reduce){.prow.skel,.gz-card.skel .gz-tile{animation:none}}
 </style>
 <script src="hairline.js" defer></script>
