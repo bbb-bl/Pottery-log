@@ -601,6 +601,8 @@ body:has(.offbar:not([hidden])) .toast{bottom:calc(150px + env(safe-area-inset-b
 .auth .box{width:calc(100% - 24px);max-width:460px;box-sizing:border-box;margin:max(24px,env(safe-area-inset-top)) auto 24px;padding:var(--s3,24px) var(--s3,24px) var(--s2,16px);border-radius:28px;background:var(--gl);-webkit-backdrop-filter:blur(22px) saturate(180%);backdrop-filter:blur(22px) saturate(180%);border:1px solid var(--glb)}
 .auth .hl-shelf{margin:-56px auto -8px} /* centred; pulled up over the empty top of its drawing so the panel starts closer to the pots */
 .auth .cfts{display:flex;justify-content:center}
+.auth h1,.auth .sub{text-align:center}
+.auth .row2{justify-content:center;column-gap:var(--s3,24px)}.auth .row2>span:empty{display:none}
 @media (prefers-reduced-motion:reduce){.prow.skel,.gz-card.skel .gz-tile{animation:none}}
 </style>
 <script src="hairline.js" defer></script>

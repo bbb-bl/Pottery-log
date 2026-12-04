@@ -115,7 +115,8 @@ If something new is needed, first try to compose it from the above. Only if that
 ## 6. Forbidden
 
 - Three (or four) identical rounded cards in a row as a layout device. Piece and glaze grids are content grids of the user's photos, which is fine, but never feature, stat or "benefit" triplets.
-- Centred-everything screens: heroes, empty states, the login page. Align left with a strong title, then the action. The current `.empty` and `.auth` are centred; left-align them when touched.
+- Centred-everything screens: heroes and empty states. Align left with a strong title, then the action. The current `.empty` is centred; left-align it when touched.
+- Exception (owner's decision, 2026-12-04): the login page is centred inside its glass panel: shelf, title, subtitle, Cloudflare check and links. Form labels stay left above their fields.
 - 0.1-opacity drop shadows on everything. Glass cards get depth from blur plus a 1px `--line` hairline and **no shadow**. Only things that float above the page get one shadow: modal, toast, tab bar, bulk bar. The current `.prow` shadow and the coloured glow under primary buttons go.
 - Purple or indigo, gradients on white, multi-colour blob backgrounds.
 - Emoji as icons or decoration. ✓ and × in text controls are fine.
