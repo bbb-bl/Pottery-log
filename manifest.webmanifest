@@ -1,6 +1,6 @@
 {
-  "name": "Pottery Log",
-  "short_name": "Pottery Log",
+  "name": "Kerámia Napló",
+  "short_name": "Kerámia Napló",
   "start_url": "./",
   "scope": "./",
   "display": "standalone",

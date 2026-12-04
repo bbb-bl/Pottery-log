@@ -1,4 +1,4 @@
-<!doctype html><html><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover"><title>Vase Designer · Pottery Log</title>
+<!doctype html><html><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover"><title>Vase Designer · Kerámia Napló</title>
 <meta name="theme-color" content="#f4ede5" media="(prefers-color-scheme: light)"><meta name="theme-color" content="#15110f" media="(prefers-color-scheme: dark)">
 <meta name="apple-mobile-web-app-capable" content="yes"><link rel="apple-touch-icon" href="icon-180.png"><link rel="icon" href="icon-180.png"><link rel="manifest" href="manifest.webmanifest">
 <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2/dist/umd/supabase.js"></script>
@@ -138,7 +138,7 @@ tr.is-edge td { color: var(--accent); font-weight: 500; background: var(--accent
 .status { font-size: 13px; color: var(--accent); min-height: 1.4em; margin: 8px 0 0; }
 @media (prefers-reduced-motion: no-preference) { .chip, .seg button, .btn { transition: border-color .15s, background-color .15s; } }
 
-/* ---------- Pottery Log glass theme ---------- */
+/* ---------- Kerámia Napló glass theme ---------- */
 :root{color-scheme:light dark;
   --f-display:-apple-system,BlinkMacSystemFont,"SF Pro Display",Inter,"Segoe UI",system-ui,sans-serif;--f-body:-apple-system,BlinkMacSystemFont,"SF Pro Text",Inter,"Segoe UI",system-ui,sans-serif;
   --bg:light-dark(rgba(255,255,255,.5),rgba(255,255,255,.07));--surface:light-dark(rgba(255,255,255,.46),rgba(46,38,33,.46));--ink:light-dark(#2a1d16,#f5efe9);--muted:light-dark(#76655a,#a89a8e);
@@ -197,7 +197,7 @@ dialog.ai h3{margin:0 0 8px;font:700 19px var(--f-display)}dialog.ai p{margin:0 
 .aileft{cursor:help;font-family:inherit}
 .mkpiece{margin-top:12px;padding-top:12px;border-top:1px solid var(--line);display:grid;gap:6px}
 
-/* ---------- Pottery Log 3: DESIGN.md rules (same fonts and tokens as index.html) ---------- */
+/* ---------- Kerámia Napló 3: DESIGN.md rules (same fonts and tokens as index.html) ---------- */
 @font-face{font-family:"Vollkorn";font-weight:400;font-display:swap;src:url(fonts/vollkorn-latin-400-normal.woff2) format("woff2");unicode-range:U+0000-00FF,U+0131,U+0152-0153,U+02BB-02BC,U+02C6,U+02DA,U+02DC,U+0304,U+0308,U+0329,U+2000-206F,U+20AC,U+2122,U+2191,U+2193,U+2212,U+2215,U+FEFF,U+FFFD}
 @font-face{font-family:"Vollkorn";font-weight:400;font-display:swap;src:url(fonts/vollkorn-latin-ext-400-normal.woff2) format("woff2");unicode-range:U+0100-02BA,U+02BD-02C5,U+02C7-02CC,U+02CE-02D7,U+02DD-02FF,U+0304,U+0308,U+0329,U+1D00-1DBF,U+1E00-1E9F,U+1EF2-1EFF,U+2020,U+20A0-20AB,U+20AD-20C0,U+2113,U+2C60-2C7F,U+A720-A7FF}
 @font-face{font-family:"Vollkorn";font-weight:900;font-display:swap;src:url(fonts/vollkorn-latin-900-normal.woff2) format("woff2");unicode-range:U+0000-00FF,U+0131,U+0152-0153,U+02BB-02BC,U+02C6,U+02DA,U+02DC,U+0304,U+0308,U+0329,U+2000-206F,U+20AC,U+2122,U+2191,U+2193,U+2212,U+2215,U+FEFF,U+FFFD}
@@ -229,7 +229,7 @@ h1{font-family:var(--f-display);font-weight:900;font-size:48px;line-height:1;let
 </style>
 
 <div class="wrap">
-  <div class="topbar"><a class="back" href="./">‹ Pottery Log</a><button type="button" class="aileft" id="aiLeft" hidden data-tip-tap></button><span id="who" style="font-size:13px;color:var(--muted);overflow:hidden;text-overflow:ellipsis;white-space:nowrap"></span></div>
+  <div class="topbar"><a class="back" href="./">‹ Kerámia Napló</a><button type="button" class="aileft" id="aiLeft" hidden data-tip-tap></button><span id="who" style="font-size:13px;color:var(--muted);overflow:hidden;text-overflow:ellipsis;white-space:nowrap"></span></div>
   <header>
     <div class="eyebrow">Plan a coil-built form</div>
     <h1>Vase Designer</h1>
@@ -284,7 +284,7 @@ h1{font-family:var(--f-display);font-weight:900;font-size:48px;line-height:1;let
           <ul class="saved" id="savedList"></ul>
           <p class="empty" id="savedEmpty">Saved designs appear here. Name a form and press Save to keep it.</p>
         </div>
-        <p class="empty" id="saveUnavailable" hidden>Log in to Pottery Log to save designs. Your current form is still kept in this browser.</p>
+        <p class="empty" id="saveUnavailable" hidden>Log in to Kerámia Napló to save designs. Your current form is still kept in this browser.</p>
       </section>
     </aside>
 
@@ -1265,7 +1265,7 @@ h1{font-family:var(--f-display);font-weight:900;font-size:48px;line-height:1;let
   try { new ResizeObserver(function () { sizeCanvas(); draw3D(); }).observe(cv); } catch (e) { window.addEventListener('resize', function () { sizeCanvas(); draw3D(); }); }
   requestAnimationFrame(loop);
 
-  /* ---------- Pottery Log account ---------- */
+  /* ---------- Kerámia Napló account ---------- */
   function newId() { return Date.now().toString(36) + Math.random().toString(36).slice(2, 8); }
   var SB = window.supabase && window.supabase.createClient('https://bevwgmlsgbvgnptinisy.supabase.co', 'sb_publishable_93xtMcG6Lea4Qz5rzJEJEg_CkAdXb5z', { auth: { persistSession: true, autoRefreshToken: true } });
   var me = null;
@@ -1337,7 +1337,7 @@ h1{font-family:var(--f-display);font-weight:900;font-size:48px;line-height:1;let
       if (skURL) URL.revokeObjectURL(skURL);
       skURL = await cropToDrawing(d);
       $('#skImg').src = skURL; $('#skImg').hidden = false; $('#skBtn').disabled = !me; $('#skOver').disabled = false;
-      skNote(me ? 'Sketch ready. Tap Recreate from sketch.' : 'Log in to Pottery Log to use AI. You can still show the sketch behind the section.');
+      skNote(me ? 'Sketch ready. Tap Recreate from sketch.' : 'Log in to Kerámia Napló to use AI. You can still show the sketch behind the section.');
     } catch (e) { skNote('That image could not be opened. Try another one.'); }
   });
   $('#skOver').addEventListener('change', function () { V.sketch = this.checked; renderSection(); });
@@ -1372,7 +1372,7 @@ h1{font-family:var(--f-display);font-weight:900;font-size:48px;line-height:1;let
       skNote((r.data.note ? r.data.note + ' ' : '') + (typeof r.data.left === 'number' ? '(' + r.data.left + ' AI uses left today)' : '')); if (typeof r.data.left === 'number') showAiLeft(r.data.left);
     } catch (e) {
       var m = e && e.message;
-      skNote(m === 'timeout' ? 'Reading the sketch took too long. Try again in a moment.' : m === 'daily_limit' ? 'You’ve used today’s 20 AI uses. Try again tomorrow.' : m === 'rate_limited' ? 'Too many requests right now. Try again in a little while.' : m === 'no_form' ? 'No vase shape could be read from that image. Try a clearer side view.' : m === 'not_signed_in' ? 'Log in to Pottery Log again to use AI.' : 'The sketch could not be read. Try again.');
+      skNote(m === 'timeout' ? 'Reading the sketch took too long. Try again in a moment.' : m === 'daily_limit' ? 'You’ve used today’s 20 AI uses. Try again tomorrow.' : m === 'rate_limited' ? 'Too many requests right now. Try again in a little while.' : m === 'no_form' ? 'No vase shape could be read from that image. Try a clearer side view.' : m === 'not_signed_in' ? 'Log in to Kerámia Napló again to use AI.' : 'The sketch could not be read. Try again.');
     }
     btn.disabled = false;
   });
@@ -1462,7 +1462,7 @@ h1{font-family:var(--f-display);font-weight:900;font-size:48px;line-height:1;let
 })();
 </script>
 
-<dialog class="ai" id="aiDlg"><h3>Before using AI</h3><p>To read your sketch, Pottery Log sends a smaller copy of the image to Google’s Gemini service.</p><p>Pottery Log uses Gemini’s free version, so Google may keep what is sent, have people review it, and use it to improve its products. What has been sent cannot be called back.</p><p><a href="privacy.html" target="_blank" rel="noopener">Privacy policy</a></p><div class="row" style="justify-content:flex-end"><button type="button" class="btn" id="aiNo">Cancel</button><button type="button" class="btn btn--primary" id="aiYes">Agree and continue</button></div></dialog>
+<dialog class="ai" id="aiDlg"><h3>Before using AI</h3><p>To read your sketch, Kerámia Napló sends a smaller copy of the image to Google’s Gemini service.</p><p>Kerámia Napló uses Gemini’s free version, so Google may keep what is sent, have people review it, and use it to improve its products. What has been sent cannot be called back.</p><p><a href="privacy.html" target="_blank" rel="noopener">Privacy policy</a></p><div class="row" style="justify-content:flex-end"><button type="button" class="btn" id="aiNo">Cancel</button><button type="button" class="btn btn--primary" id="aiYes">Agree and continue</button></div></dialog>
 <div id="printArea" aria-hidden="true"></div>
 <script>
 /* ---------- tooltips: hover (mouse), long-press (touch), tap for info-only items, keyboard focus ---------- */
@@ -1521,7 +1521,7 @@ const HU={
 'Signed in as':'Bejelentkezve mint','Log out':'Kijelentkezés','Language':'Nyelv',
 'Export Backup':'Mentés exportálása','Import Backup':'Mentés importálása','Backup data':'Mentett adatok','Copy all your data as text':'Az összes adat másolása szövegként',
 'Restore from a backup':'Visszaállítás mentésből','Select all and copy':'Összes kijelölése és másolás','Restore':'Visszaállítás','Choose file':'Fájl kiválasztása','Download file':'Fájl letöltése',
-'Your pieces and photos are saved to your Pottery Log account. Only you can see them. Log in on any device to see them there.':'A darabjaid és fotóid a Pottery Log fiókodba mentődnek. Csak te látod őket. Bármelyik eszközön bejelentkezve elérheted őket.',
+'Your pieces and photos are saved to your Kerámia Napló account. Only you can see them. Log in on any device to see them there.':'A darabjaid és fotóid a Kerámia Napló fiókodba mentődnek. Csak te látod őket. Bármelyik eszközön bejelentkezve elérheted őket.',
 'Synced to your account':'Szinkronizálva a fiókoddal','Loading your log…':'Napló betöltése…','Still loading… check your connection':'Még tölt… ellenőrizd a kapcsolatot',
 'Could not load your log. Check your connection and reload.':'Nem sikerült betölteni a naplót. Ellenőrizd a kapcsolatot és töltsd újra.',
 /* pieces list */
@@ -1577,22 +1577,22 @@ const HU={
 'Nothing new to restore':'Nincs új visszaállítandó','That text is not a valid backup':'Ez a szöveg nem érvényes mentés','File loaded. Tap Restore.':'Fájl betöltve. Koppints a Visszaállításra.','Could not read that file':'Nem sikerült beolvasni a fájlt',
 'Restored':'Visszaállítva','Shrinkage Calculator':'Zsugorodás-kalkulátor','Dimensions unit':'Méret mértékegysége','Weight unit':'Tömeg mértékegysége','Restore data from a previous backup':'Adatok visszaállítása korábbi mentésből','Move to my account':'Áthelyezés a fiókomba',
 /* drive */
-'Google Drive':'Google Drive','Connect Google Drive':'Google Drive csatlakoztatása','Back up every piece to a Pottery Log folder in your Drive':'Minden darab mentése a Drive-od Pottery Log mappájába',
-'Back up now':'Mentés most','Backing up…':'Mentés…','Working…':'Folyamatban…','Up to date':'Naprakész','Open Pottery Log folder in Drive':'Pottery Log mappa megnyitása a Drive-ban','Disconnect Google Drive':'Google Drive leválasztása',
+'Google Drive':'Google Drive','Connect Google Drive':'Google Drive csatlakoztatása','Back up every piece to a Kerámia Napló folder in your Drive':'Minden darab mentése a Drive-od Kerámia Napló mappájába',
+'Back up now':'Mentés most','Backing up…':'Mentés…','Working…':'Folyamatban…','Up to date':'Naprakész','Open Kerámia Napló folder in Drive':'Kerámia Napló mappa megnyitása a Drive-ban','Disconnect Google Drive':'Google Drive leválasztása',
 'How the Drive backup works:':'Így működik a Drive mentés:','Your own folder.':'Saját mappa.','Reconnect about once an hour.':'Óránként újra kell csatlakozni.','Nothing is deleted from Drive.':'A Drive-ból semmi sem törlődik.','Private.':'Privát.',
-'Each piece gets a folder inside “Pottery Log” in your Drive, with its photos and a piece.json file holding all its details.':'Minden darab saját mappát kap a Drive-od „Pottery Log” mappájában, a fotóival és egy piece.json fájllal, ami az összes adatát tartalmazza.',
+'Each piece gets a folder inside “Kerámia Napló” in your Drive, with its photos and a piece.json file holding all its details.':'Minden darab saját mappát kap a Drive-od „Kerámia Napló” mappájában, a fotóival és egy piece.json fájllal, ami az összes adatát tartalmazza.',
 'Google keeps the connection open for about an hour. After that your saves wait here (you’ll see “waiting”). Tap':'A Google kb. egy óráig tartja nyitva a kapcsolatot. Utána a mentéseid itt várnak (ezt látod: „vár”). Koppints a',
 'and they all go to Drive.':'gombra, és mind felkerülnek a Drive-ra.',
 'Pieces and photos you delete in the app stay in Drive, because it’s a backup. Delete them in Drive yourself if you want them gone.':'Az appban törölt darabok és fotók a Drive-on maradnak, mert ez egy biztonsági mentés. Ha nem kellenek, töröld őket a Drive-ban.',
-'Pottery Log can only see the files it made itself, never anything else in your Drive.':'A Pottery Log csak az általa létrehozott fájlokat látja, a Drive-od többi részét soha.',
+'Kerámia Napló can only see the files it made itself, never anything else in your Drive.':'A Kerámia Napló csak az általa létrehozott fájlokat látja, a Drive-od többi részét soha.',
 'Privacy policy':'Adatvédelmi tájékoztató','Drive is up to date':'A Drive naprakész','Backup stopped':'A mentés megszakadt',
 'Drive disconnected. Your Drive files stay where they are.':'Drive leválasztva. A fájljaid a Drive-on maradnak.',
 'Google asked you to reconnect. Tap Back up now.':'A Google újracsatlakozást kér. Koppints a Mentés most gombra.',
 'Some pieces were not backed up. Tap Back up now to try again.':'Néhány darab mentése nem sikerült. Koppints a Mentés most gombra.',
-'Google did not allow the connection. Try again, and on Google’s screen allow Pottery Log to save its files to your Drive.':'A Google nem engedélyezte a kapcsolatot. Próbáld újra, és a Google ablakában engedd, hogy a Pottery Log fájlokat mentsen a Drive-odra.',
+'Google did not allow the connection. Try again, and on Google’s screen allow Kerámia Napló to save its files to your Drive.':'A Google nem engedélyezte a kapcsolatot. Próbáld újra, és a Google ablakában engedd, hogy a Kerámia Napló fájlokat mentsen a Drive-odra.',
 'The Google window was closed before you finished.':'A Google ablak bezárult, mielőtt befejezted volna.',
 'Your browser blocked the Google window. Allow pop-ups for this site and try again.':'A böngésző letiltotta a Google ablakot. Engedélyezd a felugró ablakokat ennél az oldalnál, és próbáld újra.',
-'Tick the box that lets Pottery Log save its files to your Drive, then try again.':'Pipáld be a négyzetet, ami engedi a Pottery Lognak a fájlmentést a Drive-ra, aztán próbáld újra.',
+'Tick the box that lets Kerámia Napló save its files to your Drive, then try again.':'Pipáld be a négyzetet, ami engedi a Kerámia Naplónak a fájlmentést a Drive-ra, aztán próbáld újra.',
 'Google sign-in did not load. Check your connection and reload.':'A Google bejelentkezés nem töltődött be. Ellenőrizd a kapcsolatot és töltsd újra.',
 'Could not reach Google Drive. Try again.':'Nem érem el a Google Drive-ot. Próbáld újra.',
 /* login */
@@ -1603,17 +1603,17 @@ const HU={
 'Wrong email or password.':'Hibás e-mail vagy jelszó.','Confirm your email first: open the link we sent you.':'Előbb erősítsd meg az e-mail címed: nyisd meg a küldött linket.',
 'There is already an account with this email. Log in instead.':'Ezzel az e-mail címmel már van fiók. Jelentkezz be.','Too many emails were sent just now. Wait a while and try again.':'Túl sok e-mail ment ki az előbb. Várj egy kicsit és próbáld újra.',
 'Use a password with at least 8 characters.':'Legalább 8 karakteres jelszót használj.','Something went wrong. Try again.':'Valami hiba történt. Próbáld újra.',
-'Pottery Log could not load. Check your internet connection and reload the page.':'A Pottery Log nem töltődött be. Ellenőrizd az internetkapcsolatot és töltsd újra az oldalt.','Email':'E-mail',
+'Kerámia Napló could not load. Check your internet connection and reload the page.':'A Kerámia Napló nem töltődött be. Ellenőrizd az internetkapcsolatot és töltsd újra az oldalt.','Email':'E-mail',
 'Added':'Hozzáadva','Firings':'Égetések','Cross-section':'Keresztmetszet','Log a Firing':'Égetés rögzítése','Move the checked pieces to':'A bejelölt darabok áthelyezése ide:','Stage…':'Szakasz…','Add photo':'Fotó hozzáadása','Select':'Kijelölés','seconds':'másodperc','Copy':'Másolás','No filters applied':'Nincs szűrő',
 'The surface layers stacked on the clay, first layer at the bottom. Thicker bands mean more coats.':'A felületi rétegek az agyagon egymásra rakva, az első legalul. A vastagabb sáv több réteget jelent.',
 'This text holds all your pieces, firings and lists. Copy it into a note or an email to yourself.':'Ez a szöveg tartalmazza az összes darabod, égetésed és listád. Másold be egy jegyzetbe, vagy küldd el magadnak e-mailben.',
 'Paste a backup here and tap Restore. Anything already in your log is kept; only missing pieces, firings and list entries are added.':'Illessz be ide egy mentést, és koppints a Visszaállításra. Ami már a naplódban van, megmarad; csak a hiányzó darabok, égetések és listaelemek kerülnek hozzá.',
 'Tap':'Koppints a','to log your first piece: photos, weight, and every glaze layer with its coats.':'gombra az első darabod rögzítéséhez: fotók, tömeg és minden mázréteg a rétegszámmal.',
 'Before naming with AI':'Mielőtt az AI elnevezi','Agree and continue':'Elfogadom és folytatom','Delete my account':'Fiókom törlése','Delete your account?':'Törlöd a fiókodat?','Delete everything':'Minden törlése','Deleting…':'Törlés…',
-'To suggest names, Pottery Log sends small copies of this piece’s photos and its details to Google’s Gemini service.':'A névjavaslatokhoz a Pottery Log elküldi a darab fotóinak kicsinyített másolatát és adatait a Google Gemini szolgáltatásának.',
-'Pottery Log uses Gemini’s free version, so Google may keep what is sent, have people review it, and use it to improve its products. What has been sent cannot be called back.':'A Pottery Log a Gemini ingyenes változatát használja, ezért a Google megőrizheti az elküldött anyagot, emberek is átnézhetik, és felhasználhatja a termékei fejlesztésére. Amit elküldtél, azt nem lehet visszavonni.',
+'To suggest names, Kerámia Napló sends small copies of this piece’s photos and its details to Google’s Gemini service.':'A névjavaslatokhoz a Kerámia Napló elküldi a darab fotóinak kicsinyített másolatát és adatait a Google Gemini szolgáltatásának.',
+'Kerámia Napló uses Gemini’s free version, so Google may keep what is sent, have people review it, and use it to improve its products. What has been sent cannot be called back.':'A Kerámia Napló a Gemini ingyenes változatát használja, ezért a Google megőrizheti az elküldött anyagot, emberek is átnézhetik, és felhasználhatja a termékei fejlesztésére. Amit elküldtél, azt nem lehet visszavonni.',
 'Only continue if you are fine with that. You can stop any time by not using this button.':'Csak akkor folytasd, ha ez rendben van számodra. Bármikor abbahagyhatod: egyszerűen ne használd ezt a gombot.',
-'This permanently deletes your login and all your pieces, photos, firings and settings from Pottery Log. It cannot be undone.':'Ez véglegesen törli a fiókodat és az összes darabodat, fotódat, égetésedet és beállításodat a Pottery Logból. Nem vonható vissza.',
+'This permanently deletes your login and all your pieces, photos, firings and settings from Kerámia Napló. It cannot be undone.':'Ez véglegesen törli a fiókodat és az összes darabodat, fotódat, égetésedet és beállításodat a Kerámia Naplóból. Nem vonható vissza.',
 'Copies in your Google Drive and backups you exported are not affected: they are yours to keep or delete.':'A Google Drive-on lévő másolatokat és az általad exportált mentéseket ez nem érinti: azokat te tartod meg vagy törlöd.',
 'Your account and everything in it have been deleted.':'A fiókodat és minden benne lévő adatot töröltük.',
 'Could not delete the account. Try again, or contact the app’s owner.':'Nem sikerült törölni a fiókot. Próbáld újra, vagy írj az app üzemeltetőjének.',
@@ -1763,12 +1763,12 @@ Object.assign(HU,{
 'Templates are at wet (build) size, 1:1. Print at 100% / “Actual size” and check the 100 mm bar before you cut them from card. Big templates are split over several A4 pages: trim one page along the dashed glue line and lay it over the next.':'A sablonok nedves (építési) méretűek, 1:1. Nyomtasd 100%-on / „Tényleges méret” beállítással, és vágás előtt ellenőrizd a 100 mm-es vonalat. A nagy sablonok több A4-es oldalra kerülnek: vágd le az egyik oldalt a szaggatott ragasztóvonal mentén, és illeszd a következőre.',
 'From a sketch':'Vázlatból','Upload a drawing or a photo of your sketch. AI reads the shape and sets the controls for you. Written measurements are used when it can read them.':'Tölts fel egy rajzot vagy a vázlatod fotóját. Az AI kiolvassa a formát és beállítja helyetted a csúszkákat. Ha talál ráírt méreteket, azokat használja.',
 'Choose sketch':'Vázlat kiválasztása','Recreate from sketch':'Újraalkotás vázlatból','Show sketch behind the section':'Vázlat mutatása a metszet mögött','Your sketch':'A vázlatod',
-'Sketch ready. Tap Recreate from sketch.':'A vázlat kész. Koppints az Újraalkotás vázlatból gombra.','Log in to Pottery Log to use AI. You can still show the sketch behind the section.':'Az AI-hoz jelentkezz be a Pottery Logba. A vázlatot így is megmutathatod a metszet mögött.',
+'Sketch ready. Tap Recreate from sketch.':'A vázlat kész. Koppints az Újraalkotás vázlatból gombra.','Log in to Kerámia Napló to use AI. You can still show the sketch behind the section.':'Az AI-hoz jelentkezz be a Kerámia Naplóba. A vázlatot így is megmutathatod a metszet mögött.',
 'That image could not be opened. Try another one.':'Ezt a képet nem sikerült megnyitni. Próbálj egy másikat.','Reading your sketch…':'Vázlat olvasása…',
 'You’ve used today’s 20 AI uses. Try again tomorrow.':'Mára elhasználtad a 20 AI-használatot. Próbáld újra holnap.','No vase shape could be read from that image. Try a clearer side view.':'Ebből a képből nem sikerült vázaformát kiolvasni. Próbálj egy tisztább oldalnézetet.',
-'Log in to Pottery Log again to use AI.':'Az AI-hoz jelentkezz be újra a Pottery Logba.','The sketch could not be read. Try again.':'A vázlatot nem sikerült beolvasni. Próbáld újra.',
-'Before using AI':'Mielőtt az AI-t használod','To read your sketch, Pottery Log sends a smaller copy of the image to Google’s Gemini service.':'A vázlat beolvasásához a Pottery Log elküldi a kép kicsinyített másolatát a Google Gemini szolgáltatásának.',
-'Pottery Log uses Gemini’s free version, so Google may keep what is sent, have people review it, and use it to improve its products. What has been sent cannot be called back.':'A Pottery Log a Gemini ingyenes változatát használja, ezért a Google megőrizheti az elküldött anyagot, emberek is átnézhetik, és felhasználhatja a termékei fejlesztésére. Amit elküldtél, azt nem lehet visszavonni.',
+'Log in to Kerámia Napló again to use AI.':'Az AI-hoz jelentkezz be újra a Kerámia Naplóba.','The sketch could not be read. Try again.':'A vázlatot nem sikerült beolvasni. Próbáld újra.',
+'Before using AI':'Mielőtt az AI-t használod','To read your sketch, Kerámia Napló sends a smaller copy of the image to Google’s Gemini service.':'A vázlat beolvasásához a Kerámia Napló elküldi a kép kicsinyített másolatát a Google Gemini szolgáltatásának.',
+'Kerámia Napló uses Gemini’s free version, so Google may keep what is sent, have people review it, and use it to improve its products. What has been sent cannot be called back.':'A Kerámia Napló a Gemini ingyenes változatát használja, ezért a Google megőrizheti az elküldött anyagot, emberek is átnézhetik, és felhasználhatja a termékei fejlesztésére. Amit elküldtél, azt nem lehet visszavonni.',
 'Plan a coil-built form':'Hurkás építésű forma tervezése','Vase Designer':'Vázatervező',
 'Set the form in fired millimetres. You see it in 3D and as a true-scale section, then get the wet sizes to build to, a ring-by-ring coil sheet and a 1:1 profile template. Turn a design into a piece in your log when you start building it.':'Add meg a formát égetett milliméterben. 3D-ben és valós léptékű metszetben látod, és megkapod a nedves építési méreteket, a soronkénti hurkalapot és egy 1:1-es profilsablont. Ha elkezded építeni, a tervből darabot készíthetsz a naplódban.',
 'Start from':'Kiindulás','Shoulder vase':'Vállas váza','Double cone':'Dupla kúp','High edge, no neck':'Magas él, nyak nélkül','Faceted twist':'Fazettás csavart','Tilted edge':'Döntött él',
@@ -1778,7 +1778,7 @@ Object.assign(HU,{
 'Saved designs':'Mentett tervek','Design name':'Terv neve','e.g. Edge high, 7 facets':'pl. Magas él, 7 fazetta','Save as new':'Mentés újként',
 'Saved designs appear here. Name a form and press Save to keep it.':'A mentett tervek itt jelennek meg. Adj nevet a formának, és nyomd meg a Mentést.',
 'Start a piece from this design':'Darab indítása ebből a tervből','Adds it to My Pieces as an Idea, with a 3D picture and the build sizes in its notes.':'Ötletként a Darabjaid közé kerül, 3D képpel és az építési méretekkel a jegyzetben.',
-'Log in to Pottery Log to save designs. Your current form is still kept in this browser.':'A tervek mentéséhez jelentkezz be a Pottery Logba. Az aktuális forma ebben a böngészőben megmarad.',
+'Log in to Kerámia Napló to save designs. Your current form is still kept in this browser.':'A tervek mentéséhez jelentkezz be a Kerámia Naplóba. Az aktuális forma ebben a böngészőben megmarad.',
 'Raw clay':'Nyers agyag','Glaze above edge':'Máz az él felett','Glaze, bare foot':'Máz, csupasz talp','Drag to turn and tilt. Glaze colours are rough stand-ins, not previews.':'Húzd a forgatáshoz és döntéshez. A mázszínek csak hozzávetőlegesek.',
 'Pause':'Szünet','Spin':'Forgatás','Section':'Metszet','Fired':'Égetett','Wet build':'Nedves építés','Numbers':'Számok','Coil sheet':'Hurkalap',
 'Wet sizes to build to, measured up from the bat. The circumference is roughly the coil length for that ring.':'Nedves építési méretek a korongfejtől felfelé mérve. A kerület nagyjából az adott sor hurkájának hossza.',
